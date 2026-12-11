@@ -70,7 +70,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
                   <li key={order.id}>
                     <Link href={`/account/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 hover:text-[var(--accent)]">
                       <div>
-                        <span className="font-mono text-sm">#{order.id.slice(0, 8).toUpperCase()}</span>
+                        <span className="font-mono text-sm">{t('orders.orderShortRef', { number: order.id.slice(0, 8).toUpperCase() })}</span>
                         <p className="mt-1 text-sm text-[var(--fg-muted)]">{new Intl.DateTimeFormat(localeStr, { dateStyle: 'medium' }).format(new Date(order.created_at))}</p>
                       </div>
                       <div className="text-right text-sm">

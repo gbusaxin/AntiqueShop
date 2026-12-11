@@ -14,6 +14,9 @@ jobs:
   snyk:
     name: Snyk Dependency & Code Scan
     runs-on: ubuntu-latest
+    # Empty on fork/Dependabot PRs and until the owner adds the secret: the scan is then skipped
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -28,16 +31,14 @@ jobs:
         run: npm ci
 
       - name: Run Snyk to check for vulnerabilities
-        uses: snyk/actions/node@master
-        continue-on-error: false
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        if: env.SNYK_TOKEN != ''
+        uses: snyk/actions/node@v1
         with:
-          args: --severity-threshold=high --fail-on=all
+          args: --severity-threshold=high --fail-on=all --sarif-file-output=snyk.sarif
 
       - name: Upload Snyk results to GitHub Code Scanning
         uses: github/codeql-action/upload-sarif@v4
-        if: always()
+        if: always() && hashFiles('snyk.sarif') != ''
         with:
           sarif_file: snyk.sarif
         continue-on-error: true

@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabaseServer'
+import { createAdminClient, requireAdminPage } from '@/lib/supabaseServer'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -21,6 +21,7 @@ export default async function AdminOrderDetail({
 }: {
   params: Promise<{ id: string }>
 }) {
+  await requireAdminPage()
   const { id } = await params
   const supabase = createAdminClient()
 
@@ -40,7 +41,10 @@ export default async function AdminOrderDetail({
 
   if (!order) notFound()
 
-  const address = order.shipping_address as Record<string, string> | null
+  // JSONB from checkout: show only plain values so an unexpected nested object can't crash the page
+  const address = order.shipping_address && typeof order.shipping_address === 'object' && !Array.isArray(order.shipping_address)
+    ? (order.shipping_address as Record<string, unknown>)
+    : null
 
   return (
     <div>
@@ -116,9 +120,9 @@ export default async function AdminOrderDetail({
               <h2 className="admin-section mb-4">Shipping Address</h2>
               <div className="space-y-1 text-xs text-[var(--fg)]">
                 {Object.entries(address).map(([k, v]) =>
-                  v ? (
+                  (typeof v === 'string' || typeof v === 'number') && v !== '' ? (
                     <p key={k}>
-                      <span className="text-[var(--fg-muted)] capitalize">{k.replace(/_/g, ' ')}:</span> {v}
+                      <span className="text-[var(--fg-muted)] capitalize">{k.replace(/_/g, ' ')}:</span> {String(v)}
                     </p>
                   ) : null
                 )}

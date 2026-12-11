@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
-  const { action, ids, value } = body
+  const { action, ids, value } = body ?? {}
 
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > 100) {
     return NextResponse.json({ error: 'Invalid ids' }, { status: 400 })
@@ -39,6 +39,9 @@ export async function POST(request: Request) {
       .select('images')
       .in('id', ids)
 
+    const { error } = await supabase.from('products').delete().in('id', ids)
+    if (error) return NextResponse.json({ error: 'Delete failed' }, { status: 500 })
+
     if (products?.length) {
       const paths: string[] = []
       for (const p of products) {
@@ -53,12 +56,10 @@ export async function POST(request: Request) {
         }
       }
       if (paths.length) {
-        await supabase.storage.from('products-images').remove(paths)
+        const { error: storageErr } = await supabase.storage.from('products-images').remove(paths)
+        if (storageErr) console.error('[admin products bulk delete] storage cleanup failed', storageErr)
       }
     }
-
-    const { error } = await supabase.from('products').delete().in('id', ids)
-    if (error) return NextResponse.json({ error: 'Delete failed' }, { status: 500 })
     return NextResponse.json({ ok: true, affected: ids.length })
   }
 
@@ -68,7 +69,7 @@ export async function POST(request: Request) {
     }
     const { error } = await supabase
       .from('products')
-      .update({ is_available: value, updated_at: new Date().toISOString() })
+      .update({ is_available: value, ...(value ? { sold_order_id: null } : {}), updated_at: new Date().toISOString() })
       .in('id', ids)
     if (error) return NextResponse.json({ error: 'Update failed' }, { status: 500 })
     return NextResponse.json({ ok: true, affected: ids.length })

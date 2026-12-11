@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { errorSummary, toMinor } from '@/lib/checkoutMoney'
 import Stripe from 'stripe'
 import { prepareOrder, checkoutError } from '@/lib/checkout'
 import { cancelOrder, CHECKOUT_HOLD_MINUTES } from '@/lib/orders'
@@ -48,15 +49,16 @@ export async function POST(request: Request) {
         line_items: items.map((item) => ({
           price_data: {
             currency: 'eur',
-            unit_amount: Math.round(productMap.get(item.productId)!.price_eur * 100),
+            unit_amount: toMinor(productMap.get(item.productId)!.price_eur),
             product_data: { name: nameOf(item.productId) },
           },
           quantity: item.quantity,
         })),
         metadata: { orderId },
         payment_intent_data: { metadata: { orderId } },
-        // The pieces are held for CHECKOUT_HOLD_MINUTES; the session closes a little earlier
-        expires_at: Math.floor(Date.now() / 1000) + (CHECKOUT_HOLD_MINUTES - 5) * 60,
+        // The pieces are held for CHECKOUT_HOLD_MINUTES; the session closes a little earlier.
+        // Stripe needs at least 30 min from its own creation time, so leave a minute for latency.
+        expires_at: Math.floor(Date.now() / 1000) + (CHECKOUT_HOLD_MINUTES - 4) * 60,
         success_url: `${origin}/${locale}/checkout/success?orderId=${orderId}&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/${locale}/checkout/failed?orderId=${orderId}&reason=cancelled`,
       },
@@ -68,7 +70,7 @@ export async function POST(request: Request) {
     await supabase.from('orders').update({ payment_session_id: session.id }).eq('id', orderId)
     return NextResponse.json({ url: session.url })
   } catch (err) {
-    console.error('[stripe checkout]', err)
+    console.error('[stripe checkout]', errorSummary(err))
     await cancelOrder(supabase, orderId)
     // A method that is switched off in the Stripe dashboard comes back as invalid_request_error
     const isMethodOff = err instanceof Stripe.errors.StripeInvalidRequestError && err.param === 'payment_method_types'

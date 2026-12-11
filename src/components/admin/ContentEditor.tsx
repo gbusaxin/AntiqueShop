@@ -73,8 +73,8 @@ export function ContentEditor({ item }: { item: ContentItem }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ address: metadata.address }),
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Failed to locate address')
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Failed to locate address')
       const settings = getContactMapSettings({ latitude: data.latitude, longitude: data.longitude })
       if (!settings) throw new Error('Invalid coordinates returned')
       setMapDraft((current) => ({ ...current, latitude: String(settings.latitude), longitude: String(settings.longitude) }))
@@ -104,8 +104,8 @@ export function ContentEditor({ item }: { item: ContentItem }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ page_key: item.page_key, ...draft, metadata: item.page_key === 'contacts' ? mapValidation.data : metadata }),
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Failed to save content')
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.item) throw new Error(typeof data.error === 'string' ? data.error : `Failed to save content (${res.status})`)
       setId(data.item.id)
       toast.success('Content saved')
       router.refresh()

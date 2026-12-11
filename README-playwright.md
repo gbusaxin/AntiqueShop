@@ -10,11 +10,38 @@ npx playwright install chromium
 ## Run all tests
 
 ```bash
-npm run test:e2e        # smoke tests (chromium project)
+npm run test:e2e        # all functional tests incl. the deploy smoke (chromium project)
 npm run test:visual     # visual regression (desktop + mobile, light + dark)
 ```
 
 The dev server starts automatically if not already running (`npm run dev`).
+To test a server that is already running (another port, a staging deploy), set
+`PLAYWRIGHT_BASE_URL` — then no server is started:
+
+```bash
+PLAYWRIGHT_BASE_URL=http://localhost:3100 npm run test:e2e
+```
+
+## Deploy smoke (`tests/critical.smoke.spec.ts`)
+
+HTTP-only checks (no browser), meant to run in well under a minute against a production build:
+
+- **Pages**: health, auth pages, cart, legal pages in ru/en/de with the right `<html lang>`,
+  home, catalog, and an unknown product slug answering 404 (not 500).
+- **Security**: every `/api/admin/*` method answers 401/403 without a session; `/admin`
+  redirects to login; an RSC request (`RSC: 1` + `Next-Router-State-Tree`) to `/admin/orders`
+  leaks no orders table; forged Stripe / malformed YooKassa webhooks get 400 (a forged
+  YooKassa payment id gets 4xx or 502, never 2xx); malformed JSON to `/api/checkout/stripe` is 400.
+- **Headers**: CSP, `frame-ancestors`/`X-Frame-Options`, `nosniff`, no `X-Powered-By`;
+  HSTS only for production runs (`CI=true` or an `https://` base URL).
+
+Home, catalog and product checks **skip** when Supabase is unreachable (the test queries
+`NEXT_PUBLIC_SUPABASE_URL` with the anon key from `.env*`; `/api/health` does not touch the DB).
+Everything else must pass even with the database paused.
+
+```bash
+npx playwright test critical.smoke --project=chromium
+```
 
 ## View HTML report
 

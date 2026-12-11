@@ -45,6 +45,8 @@ export function AboutTeaser() {
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] })
   const panelY = useTransform(scrollYProgress, [0, 1], ['6%', '-6%'])
   const ringRotate = useTransform(scrollYProgress, [0, 1], [0, 90])
+  // Scroll-linked style values aren't covered by MotionConfig's reducedMotion
+  const still = useReducedMotion()
 
   return (
     <section ref={sectionRef} data-testid="heritage-section" className="relative overflow-hidden bg-deep/60 py-24 md:py-36">
@@ -80,14 +82,14 @@ export function AboutTeaser() {
             className="relative mx-auto w-full max-w-md lg:col-span-5 lg:col-start-8"
           >
             <motion.div
-              style={{ y: panelY }}
+              style={still ? undefined : { y: panelY }}
               variants={{ hidden: { clipPath: 'inset(0% 0% 100% 0%)' }, shown: { clipPath: 'inset(0% 0% 0% 0%)' } }}
               transition={{ duration: 1.4, ease: EASE }}
               className="arch relative flex aspect-[4/5] flex-col items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#3b2d1d_0%,#1a140e_55%,#0e0b08_100%)] shadow-[var(--shadow-lux)]"
             >
               <motion.svg
                 aria-hidden="true"
-                style={{ rotate: ringRotate }}
+                style={still ? undefined : { rotate: ringRotate }}
                 viewBox="0 0 200 200"
                 className="absolute h-[85%] w-[85%] text-[#C4A06A]/25"
                 fill="none"
@@ -108,7 +110,7 @@ export function AboutTeaser() {
                 ))}
               </motion.svg>
               <div aria-hidden="true" className="arch pointer-events-none absolute inset-3 border border-[#C4A06A]/35" />
-              <p className="relative text-[10px] uppercase tracking-[0.5em] text-[#DEC08C]/80">Wien</p>
+              <p className="relative text-[10px] uppercase tracking-[0.5em] text-[#DEC08C]/80">{t('city')}</p>
               <p className="heading-display relative mt-3 text-7xl italic text-[#DEC08C] md:text-8xl">{FOUNDED}</p>
               <svg aria-hidden="true" viewBox="0 0 120 12" className="relative mt-5 w-28 text-[#C4A06A]/70" fill="none">
                 <path d="M0 6h48M72 6h48" stroke="currentColor" strokeWidth=".8" />

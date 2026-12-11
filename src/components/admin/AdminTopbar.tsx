@@ -7,6 +7,7 @@ import { Bell } from 'lucide-react'
 const BREADCRUMBS: Record<string, string[]> = {
   '/admin': ['Dashboard'],
   '/admin/products': ['Products'],
+  '/admin/categories': ['Categories'],
   '/admin/orders': ['Orders'],
   '/admin/content': ['Content'],
   '/admin/contacts': ['Contacts'],

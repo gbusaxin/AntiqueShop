@@ -18,6 +18,9 @@ interface CartState {
   clearCart: () => void
 }
 
+/** Every piece is one of a kind: checkout accepts exactly one of each */
+export const MAX_QUANTITY = 1
+
 function getTotals(items: CartItem[]) {
   return {
     totalEur: items.reduce((total, item) => total + item.priceEur * item.quantity, 0),
@@ -37,10 +40,10 @@ export const useCartStore = create<CartState>()(
           const items = existingItem
             ? state.items.map((item) =>
                 item.product.id === product.id
-                  ? { ...item, quantity: item.quantity + quantity }
+                  ? { ...item, quantity: MAX_QUANTITY }
                   : item
               )
-            : [...state.items, { product, priceEur, quantity }]
+            : [...state.items, { product, priceEur, quantity: Math.min(quantity, MAX_QUANTITY) }]
 
           return { items, ...getTotals(items) }
         }),
@@ -51,7 +54,7 @@ export const useCartStore = create<CartState>()(
         }),
       updateQuantity: (productId, quantity) =>
         set((state) => {
-          const safeQuantity = Math.max(1, Math.floor(quantity))
+          const safeQuantity = Math.min(MAX_QUANTITY, Math.max(1, Math.floor(quantity)))
           const items = state.items.map((item) =>
             item.product.id === productId ? { ...item, quantity: safeQuantity } : item
           )
@@ -59,6 +62,14 @@ export const useCartStore = create<CartState>()(
         }),
       clearCart: () => set({ items: [], totalEur: 0, totalItems: 0 }),
     }),
-    { name: 'cart-storage' }
+    {
+      name: 'cart-storage',
+      // v1: carts saved before the one-of-a-kind limit may hold quantities above 1
+      version: 1,
+      migrate: (persisted) => {
+        const items = ((persisted as { items?: CartItem[] } | null)?.items ?? []).map((i) => ({ ...i, quantity: MAX_QUANTITY }))
+        return { items, ...getTotals(items) } as CartState
+      },
+    }
   )
 )

@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: read
-  security-events: write
+  # gitleaks-action reads the PR's commits and comments on findings
   pull-requests: write
 
 jobs:
@@ -186,7 +186,6 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_BASE_URL: https://vintageempire.com
           NEXT_PUBLIC_POSTHOG_KEY: placeholder
           NEXT_PUBLIC_POSTHOG_HOST: https://eu.i.posthog.com

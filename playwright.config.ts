@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 const isCI = !!process.env.CI
 const VISUAL = /visual\.spec\.ts/
 // The standalone server binds to 127.0.0.1 explicitly (GitHub runners set HOSTNAME to the machine name).
-const BASE_URL = isCI ? 'http://127.0.0.1:3000' : 'http://localhost:3000'
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? (isCI ? 'http://127.0.0.1:3000' : 'http://localhost:3000')
 
 export default defineConfig({
   testDir: './tests',
@@ -58,7 +58,8 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
+  // PLAYWRIGHT_BASE_URL points at a server that is already running (another dev port, a deploy): start nothing.
+  webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     // CI tests the production build; locally the dev server is enough.
     command: isCI ? 'npm run start:standalone' : 'npm run dev',
     url: BASE_URL,

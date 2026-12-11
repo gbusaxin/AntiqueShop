@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabaseServer'
+import { createAdminClient, requireAdminPage } from '@/lib/supabaseServer'
 import Link from 'next/link'
 import { ShoppingCart } from 'lucide-react'
 import type { OrderStatus } from '@/types'
@@ -20,6 +20,7 @@ export default async function AdminOrders({
 }: {
   searchParams: Promise<{ status?: string; region?: string; provider?: string }>
 }) {
+  await requireAdminPage()
   const { status, region, provider } = await searchParams
   const supabase = createAdminClient()
 

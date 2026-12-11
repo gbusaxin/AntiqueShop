@@ -69,32 +69,38 @@ export function LoginClient() {
       >
         <div className="mb-8 text-center">
           <p className="heading-display text-4xl text-foreground tracking-wide">VintagEmpire</p>
-          <p className="mt-2 text-sm uppercase tracking-[0.15em] text-muted-foreground">{t('title')}</p>
+          <h1 className="mt-2 text-sm uppercase tracking-[0.15em] text-muted-foreground">{t('title')}</h1>
         </div>
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('email')}</label>
+            <label htmlFor="login-email" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('email')}</label>
             <input
+              id="login-email"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? 'login-email-error' : undefined}
               type="email"
               autoComplete="email"
               placeholder={t('emailPlaceholder')}
               {...register('email')}
               className="field-lux !px-4 !py-3 !text-sm"
             />
-            {errors.email && <p role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.email.message}</p>}
+            {errors.email && <p id="login-email-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.email.message}</p>}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('password')}</label>
+            <label htmlFor="login-password" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('password')}</label>
             <input
+              id="login-password"
+              aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? 'login-password-error' : undefined}
               type="password"
               autoComplete="current-password"
               placeholder={t('password')}
               {...register('password')}
               className="field-lux !px-4 !py-3 !text-sm"
             />
-            {errors.password && <p role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.password.message}</p>}
+            {errors.password && <p id="login-password-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.password.message}</p>}
           </div>
 
           {serverError && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{serverError}</p>}

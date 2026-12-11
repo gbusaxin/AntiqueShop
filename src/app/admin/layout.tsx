@@ -1,25 +1,11 @@
-import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabaseServer'
-import { createAdminClient } from '@/lib/supabaseServer'
+import { createAdminClient, requireAdminPage } from '@/lib/supabaseServer'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
 import { AdminTopbar } from '@/components/admin/AdminTopbar'
 import { Toaster } from 'sonner'
 import { DocumentShell } from '@/components/DocumentShell'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) redirect('/en/auth/login?next=/admin')
-
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (profileError) throw new Error('Unable to verify admin access')
-  if (profile?.role !== 'admin') redirect('/en/account/orders')
+  const user = await requireAdminPage()
 
   const adminClient = createAdminClient()
   const { count: unreadCount } = await adminClient

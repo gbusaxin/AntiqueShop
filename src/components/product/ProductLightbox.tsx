@@ -94,7 +94,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                       aria-label={t('galleryCloseZoom')}
                       className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
                     >
-                      <X size={24} />
+                      <X size={24} aria-hidden="true" />
                     </button>
                   </Dialog.Close>
 
@@ -106,7 +106,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                         onClick={() => emblaApi?.scrollPrev()}
                         className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 sm:left-4"
                       >
-                        <ChevronLeft size={28} />
+                        <ChevronLeft size={28} aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -114,7 +114,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                         onClick={() => emblaApi?.scrollNext()}
                         className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 sm:right-4"
                       >
-                        <ChevronRight size={28} />
+                        <ChevronRight size={28} aria-hidden="true" />
                       </button>
                     </>
                   )}
@@ -137,7 +137,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                   </div>
 
                   {images.length > 1 && (
-                    <div className="absolute inset-x-12 bottom-5 z-10 flex max-h-10 justify-center gap-2 overflow-x-auto sm:inset-x-20">
+                    <div className="absolute inset-x-12 bottom-5 z-10 flex max-h-10 justify-center overflow-x-auto sm:inset-x-20">
                       {images.map((_, index) => (
                         <button
                           key={index}
@@ -145,8 +145,11 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                           onClick={() => emblaApi?.scrollTo(index)}
                           aria-label={t('galleryThumbnail', { number: index + 1 })}
                           aria-current={selectedIndex === index ? 'true' : undefined}
-                          className={`h-3 shrink-0 rounded-full transition-all ${selectedIndex === index ? 'w-8 bg-white' : 'w-3 bg-white/40 hover:bg-white/70'}`}
-                        />
+                          // 24px hit area (WCAG 2.5.8) around the small visual dot
+                          className="group flex h-6 min-w-6 shrink-0 items-center justify-center px-1"
+                        >
+                          <span aria-hidden="true" className={`h-3 rounded-full transition-all ${selectedIndex === index ? 'w-8 bg-white' : 'w-3 bg-white/40 group-hover:bg-white/70'}`} />
+                        </button>
                       ))}
                     </div>
                   )}

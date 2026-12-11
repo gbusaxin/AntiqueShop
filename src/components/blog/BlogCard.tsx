@@ -26,7 +26,7 @@ export async function BlogCard({ post, locale }: { post: BlogPost; locale: strin
       )}
       <time dateTime={date} className="mb-3 text-xs tracking-wide text-[var(--fg-muted)]">{blogDate(date, locale)}</time>
       <h2 className="heading-display break-words text-3xl sm:text-4xl">
-        <Link href={href} locale={locale} className="transition-colors hover:text-primary">{title}</Link>
+        <Link href={href} locale={locale} className="transition-colors hover:text-gold">{title}</Link>
       </h2>
       <p className="mt-4 line-clamp-3 break-words text-sm leading-7 text-[var(--fg-muted)]">{localizedBlog(post, locale, 'excerpt')}</p>
       {post.tags.length > 0 && (
@@ -38,7 +38,7 @@ export async function BlogCard({ post, locale }: { post: BlogPost; locale: strin
           ))}
         </ul>
       )}
-      <Link href={href} locale={locale} aria-label={t('readArticleLabel', { title })} className="mt-auto inline-flex w-fit items-center gap-2 pt-6 text-sm font-medium text-foreground underline decoration-primary/50 underline-offset-8 transition-colors hover:text-primary">
+      <Link href={href} locale={locale} aria-label={t('readArticleLabel', { title })} className="mt-auto inline-flex w-fit items-center gap-2 pt-6 text-sm font-medium text-foreground underline decoration-primary/50 underline-offset-8 transition-colors hover:text-gold">
         {t('readArticle')} <ArrowUpRight size={16} aria-hidden="true" />
       </Link>
     </article>

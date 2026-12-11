@@ -32,7 +32,7 @@ export default async function middleware(request: NextRequest) {
   const { pathname } = safeRequest.nextUrl
 
   if (pathname.startsWith('/admin')) {
-    return updateSupabaseSession(safeRequest)
+    return updateSupabaseSession(safeRequest, { requireAdmin: true })
   }
 
   const supabaseResponse = await updateSupabaseSession(safeRequest)

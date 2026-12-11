@@ -43,8 +43,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
   const result = productSchema.safeParse(body)
-  if (!result.success || result.data.images.some((url) => !isHttpsUrl(url))) {
-    return NextResponse.json({ error: 'Required fields or image URLs are invalid', issues: result.success ? undefined : result.error.flatten() }, { status: 400 })
+  if (!result.success) {
+    const issue = result.error.issues[0]
+    return NextResponse.json({ error: `${issue.path.join('.') || 'body'}: ${issue.message}`, issues: result.error.flatten() }, { status: 400 })
+  }
+  if (result.data.images.some((url) => !isHttpsUrl(url))) {
+    return NextResponse.json({ error: 'images: use HTTPS URLs' }, { status: 400 })
   }
 
   const input = result.data

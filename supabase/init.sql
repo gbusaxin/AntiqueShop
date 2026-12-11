@@ -156,8 +156,28 @@ ALTER TABLE public.orders DROP CONSTRAINT IF EXISTS orders_status_check;
 ALTER TABLE public.orders ADD CONSTRAINT orders_status_check
   CHECK (status IN ('new', 'awaiting_payment', 'paid', 'shipped', 'completed', 'cancelled', 'refunded'));
 
--- The "condition" attribute was removed from the shop (2026-11-22)
-ALTER TABLE public.products DROP COLUMN IF EXISTS condition;
+-- The "condition" attribute was removed from the shop (2026-11-22). The old column is kept with its
+-- data (this script never destroys data); it only stops being required so new products can be saved.
+-- To delete it for good, run by hand: ALTER TABLE public.products DROP COLUMN condition;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'condition') THEN
+    ALTER TABLE public.products ALTER COLUMN condition DROP NOT NULL;
+  END IF;
+END $$;
+
+-- The order that bought a piece. Set it with `... WHERE sold_order_id IS NULL OR sold_order_id = <this order>`: when fewer rows change,
+-- the piece was already sold to another order and this payment must be refunded.
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS sold_order_id UUID REFERENCES public.orders(id) ON DELETE SET NULL;
+
+-- Money can't be negative. NOT VALID: checks new and changed rows, so an old bad row can't block this script.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'orders_money_check' AND conrelid = 'public.orders'::regclass) THEN
+    ALTER TABLE public.orders ADD CONSTRAINT orders_money_check CHECK (
+      shipping_cost_eur >= 0 AND (total_local IS NULL OR total_local >= 0) AND (exchange_rate IS NULL OR exchange_rate > 0)
+    ) NOT VALID;
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS public.order_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -199,6 +219,18 @@ CREATE INDEX IF NOT EXISTS idx_orders_payment_intent ON public.orders(payment_in
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON public.order_items(order_id);
 CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
 CREATE INDEX IF NOT EXISTS idx_webhook_events_processed_at ON public.webhook_events(processed_at DESC);
+-- Shop window queries only ever read listed pieces: home/feed/catalog "newest" and price sort.
+CREATE INDEX IF NOT EXISTS idx_products_listed_created ON public.products(created_at DESC) WHERE is_available;
+CREATE INDEX IF NOT EXISTS idx_products_listed_price ON public.products(price_eur) WHERE is_available;
+CREATE INDEX IF NOT EXISTS idx_products_sold_order ON public.products(sold_order_id) WHERE sold_order_id IS NOT NULL;
+-- Foreign key: "is this piece sold?" lookups and product deletes (ON DELETE SET NULL) scan by it.
+CREATE INDEX IF NOT EXISTS idx_order_items_product ON public.order_items(product_id);
+CREATE INDEX IF NOT EXISTS idx_orders_user_created ON public.orders(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_orders_status_created ON public.orders(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_exchange_rates_fetched ON public.exchange_rates(fetched_at DESC);
+CREATE INDEX IF NOT EXISTS idx_contact_requests_created ON public.contact_requests(created_at DESC);
+-- Matches the blog list ORDER BY (published_at DESC NULLS LAST, id DESC); idx_blog_posts_published can't serve it.
+CREATE INDEX IF NOT EXISTS idx_blog_posts_published_order ON public.blog_posts(published_at DESC NULLS LAST, id DESC) WHERE is_published;
 
 CREATE OR REPLACE FUNCTION public.is_admin() RETURNS BOOLEAN
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
@@ -238,13 +270,14 @@ BEGIN
 END;
 $$;
 
--- Резервирует все предметы заказа или ни одного; false, если что-то уже зарезервировано.
+-- Резервирует все предметы заказа или ни одного; false, если что-то уже зарезервировано
+-- или уже продано (is_available = false) — даже если продажа случилась после проверки в checkout.
 CREATE OR REPLACE FUNCTION public.reserve_products(
   p_order_id UUID,
   p_product_ids UUID[],
   p_expires_at TIMESTAMPTZ
 ) RETURNS BOOLEAN
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   wanted INT;
@@ -252,16 +285,17 @@ DECLARE
 BEGIN
   SELECT count(DISTINCT pid) INTO wanted FROM unnest(p_product_ids) AS pid;
 
-  DELETE FROM product_reservations
+  DELETE FROM public.product_reservations
   WHERE product_id = ANY (p_product_ids) AND expires_at < now();
 
-  INSERT INTO product_reservations (product_id, order_id, expires_at)
-  SELECT DISTINCT pid, p_order_id, p_expires_at FROM unnest(p_product_ids) AS pid
+  INSERT INTO public.product_reservations (product_id, order_id, expires_at)
+  SELECT p.id, p_order_id, p_expires_at FROM public.products p
+  WHERE p.id = ANY (p_product_ids) AND p.is_available
   ON CONFLICT (product_id) DO NOTHING;
   GET DIAGNOSTICS reserved = ROW_COUNT;
 
   IF reserved < wanted THEN
-    DELETE FROM product_reservations WHERE order_id = p_order_id;
+    DELETE FROM public.product_reservations WHERE order_id = p_order_id;
     RETURN FALSE;
   END IF;
   RETURN TRUE;
@@ -270,7 +304,8 @@ $$;
 
 REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated, service_role;
-REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC;
+-- Supabase grants EXECUTE on new functions to anon/authenticated directly, so revoking PUBLIC is not enough.
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.increment_views(TEXT) FROM PUBLIC;
 -- Счётчик просмотров вызывается только сервером (с лимитом по IP), не напрямую через API.
 REVOKE ALL ON FUNCTION public.increment_views(TEXT) FROM anon, authenticated;
@@ -390,9 +425,9 @@ DROP POLICY IF EXISTS site_content_admin_delete ON public.site_content;
 CREATE POLICY site_content_admin_delete ON public.site_content FOR DELETE TO authenticated
   USING ((SELECT public.is_admin()));
 
+-- Заявки пишет только сервер (/api/contact, service_role, с лимитом по IP): прямой INSERT
+-- через публичный ключ обходил бы лимит и позволял ставить is_read/created_at.
 DROP POLICY IF EXISTS contact_requests_insert ON public.contact_requests;
-CREATE POLICY contact_requests_insert ON public.contact_requests FOR INSERT TO anon, authenticated
-  WITH CHECK (true);
 DROP POLICY IF EXISTS contact_requests_admin_read ON public.contact_requests;
 CREATE POLICY contact_requests_admin_read ON public.contact_requests FOR SELECT TO authenticated
   USING ((SELECT public.is_admin()));
@@ -447,18 +482,17 @@ CREATE POLICY webhook_events_admin ON public.webhook_events FOR ALL TO authentic
 
 REVOKE ALL ON public.profiles, public.categories, public.products, public.site_content,
   public.contact_requests, public.exchange_rates, public.orders, public.order_items,
-  public.webhook_events FROM PUBLIC, anon, authenticated;
+  public.webhook_events, public.product_reservations FROM PUBLIC, anon, authenticated;
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT SELECT ON public.categories, public.products, public.site_content, public.exchange_rates TO anon, authenticated;
-GRANT INSERT ON public.contact_requests TO anon, authenticated;
 GRANT SELECT ON public.profiles, public.orders, public.order_items, public.contact_requests, public.webhook_events TO authenticated;
 GRANT UPDATE (full_name, phone, avatar_url) ON public.profiles TO authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.categories, public.products, public.site_content,
-  public.contact_requests, public.exchange_rates, public.webhook_events TO authenticated;
-GRANT UPDATE, DELETE ON public.orders, public.order_items TO authenticated;
+  public.exchange_rates, public.webhook_events TO authenticated;
+GRANT UPDATE, DELETE ON public.orders, public.order_items, public.contact_requests TO authenticated;
 GRANT ALL ON public.profiles, public.categories, public.products, public.site_content,
   public.contact_requests, public.exchange_rates, public.orders, public.order_items,
-  public.webhook_events TO service_role;
+  public.webhook_events, public.product_reservations TO service_role;
 
 -- Сохраняем существующий bucket; файлы внутри него не удаляем.
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

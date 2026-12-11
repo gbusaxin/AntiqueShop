@@ -110,7 +110,7 @@ export function RegisterClient() {
       >
         <div className="mb-8 text-center">
           <p className="heading-display text-4xl text-foreground tracking-wide">VintagEmpire</p>
-          <p className="mt-2 text-sm uppercase tracking-[0.15em] text-muted-foreground">{t('title')}</p>
+          <h1 className="mt-2 text-sm uppercase tracking-[0.15em] text-muted-foreground">{t('title')}</h1>
         </div>
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -124,17 +124,20 @@ export function RegisterClient() {
             const fieldError = key === 'name' ? errors.name : key === 'email' ? errors.email : errors.password
             return (
               <div key={key}>
-                <label className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+                <label htmlFor={`register-${key}`} className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
                   {label}
                 </label>
                 <input
+                  id={`register-${key}`}
+                  aria-invalid={!!fieldError}
+                  aria-describedby={fieldError ? `register-${key}-error` : undefined}
                   type={type}
                   autoComplete={autocomplete}
                   {...register(key)}
                   className="field-lux !px-4 !py-3 !text-sm"
                 />
                 {fieldError && (
-                  <p role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{fieldError.message}</p>
+                  <p id={`register-${key}-error`} role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{fieldError.message}</p>
                 )}
               </div>
             )
@@ -153,8 +156,8 @@ export function RegisterClient() {
               />
               <span id="terms-label" className="text-sm text-foreground/80">
                 {t.rich('termsConsent', {
-                  terms: (chunks) => <Link href="/legal/offer" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{chunks}</Link>,
-                  privacy: (chunks) => <Link href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{chunks}</Link>,
+                  terms: (chunks) => <Link href="/legal/offer" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">{chunks}</Link>,
+                  privacy: (chunks) => <Link href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">{chunks}</Link>,
                 })}
               </span>
             </div>

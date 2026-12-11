@@ -1,9 +1,10 @@
-import { createAdminClient } from '@/lib/supabaseServer'
+import { createAdminClient, requireAdminPage } from '@/lib/supabaseServer'
 import { ProductForm } from '@/components/admin/ProductForm'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 
 export default async function NewProductPage() {
+  await requireAdminPage()
   const supabase = createAdminClient()
   const { data: categories } = await supabase
     .from('categories')

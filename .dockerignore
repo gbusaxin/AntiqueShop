@@ -2,12 +2,22 @@ node_modules
 .next
 .git
 .gitignore
-.env
-.env.local
-.env.*.local
+# Real env files must never reach the image; config comes from build args / runtime env
+.env*
+!.env.example
+.claude
+.github
+.husky
+.zap
+.impeccable
+.zenflow-attachments
+playwright-report
+test-results
+tests
+.lighthouseci
 docker-compose.yml
 Dockerfile
-README.md
+README*.md
 plan.md
 .eslintrc.json
 *.tsbuildinfo

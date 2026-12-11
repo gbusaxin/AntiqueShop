@@ -52,7 +52,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ l
     <main className="min-h-screen px-4 pb-20 pt-28 text-[var(--fg)] sm:px-6">
       <div className="mx-auto max-w-4xl">
         <Link href="/account/orders" className="text-sm text-[var(--accent)] hover:underline">← {t('title')}</Link>
-        <h1 className="heading-display mt-6 text-4xl text-foreground sm:text-5xl">{t('orderNumber')} #{order.id.slice(0, 8).toUpperCase()}</h1>
+        <h1 className="heading-display mt-6 text-4xl text-foreground sm:text-5xl">{t('orderReference', { number: order.id.slice(0, 8).toUpperCase() })}</h1>
         <div className="mt-6 flex flex-wrap gap-4 text-sm text-[var(--fg-muted)]">
           <span>{t('date')}: {new Intl.DateTimeFormat(localeStr, { dateStyle: 'long' }).format(new Date(order.created_at))}</span>
           <span>{t('status')}: {statusT.has(order.status) ? statusT(order.status) : t('unknownStatus')}</span>

@@ -20,6 +20,8 @@ export function UserMenu({ user, locale }: UserMenuProps) {
   const router = useRouter()
   const t = useTranslations('nav')
 
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
@@ -27,6 +29,17 @@ export function UserMenu({ user, locale }: UserMenuProps) {
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
   }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
   async function signOut() {
     const supabase = createBrowserClient(
@@ -41,8 +54,16 @@ export function UserMenu({ user, locale }: UserMenuProps) {
   const initial = user.email[0]?.toUpperCase() ?? t('account').charAt(0).toUpperCase()
 
   return (
-    <div className="relative" ref={ref}>
+    <div
+      className="relative"
+      ref={ref}
+      onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
+    >
       <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls="user-menu"
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-1.5 text-[var(--fg-muted)] transition-colors hover:text-[var(--accent)]"
         aria-label={t('accountMenu')}
@@ -50,12 +71,13 @@ export function UserMenu({ user, locale }: UserMenuProps) {
         <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/40 bg-[var(--fg)] font-display text-[13px] font-semibold text-[var(--bg)] transition-transform duration-300 hover:scale-105">
           {initial}
         </span>
-        <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={13} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
+            id="user-menu"
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -92,8 +114,9 @@ export function UserMenu({ user, locale }: UserMenuProps) {
               </NextLink>
             )}
             <button
+              type="button"
               onClick={signOut}
-              className="flex w-full items-center gap-2.5 border-t border-[var(--border)] px-4 py-2.5 text-[12px] text-[var(--fg)] transition-colors hover:bg-red-500/10 hover:text-red-400"
+              className="flex w-full items-center gap-2.5 border-t border-[var(--border)] px-4 py-2.5 text-[12px] text-[var(--fg)] transition-colors hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400"
             >
               <LogOut size={13} />
               {t('logout')}

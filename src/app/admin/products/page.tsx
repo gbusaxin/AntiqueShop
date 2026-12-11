@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabaseServer'
+import { createAdminClient, requireAdminPage } from '@/lib/supabaseServer'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { ProductsTableClient } from '@/components/admin/ProductsTableClient'
@@ -8,6 +8,7 @@ export default async function AdminProducts({
 }: {
   searchParams: Promise<{ q?: string; available?: string }>
 }) {
+  await requireAdminPage()
   const { q, available } = await searchParams
   const supabase = createAdminClient()
 
@@ -23,7 +24,7 @@ export default async function AdminProducts({
   if (available === 'true') query = query.eq('is_available', true)
   if (available === 'false') query = query.eq('is_available', false)
 
-  const { data: products } = await query
+  const { data: products, error } = await query
 
   const rows = (products ?? []).map((p) => ({
     ...p,
@@ -82,7 +83,11 @@ export default async function AdminProducts({
         </span>
       </div>
 
-      <ProductsTableClient products={rows} />
+      {error ? (
+        <p role="alert" className="admin-status-red">Failed to load products. Please reload the page.</p>
+      ) : (
+        <ProductsTableClient products={rows} />
+      )}
     </div>
   )
 }

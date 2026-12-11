@@ -47,11 +47,12 @@ export default async function ContactsPage({
 }) {
   const { locale } = await params
   const sp = await searchParams
-  const [item, defaultMessage] = await Promise.all([
+  const [item, defaultMessage, t] = await Promise.all([
     getSiteContent('contacts'),
     getItemPrefill(locale, typeof sp.item === 'string' ? sp.item : undefined),
+    getTranslations({ locale, namespace: 'contacts' }),
   ])
-  const defaultTitle = locale === 'ru' ? 'Контакты' : locale === 'de' ? 'Kontakt' : 'Contact Us'
+  const defaultTitle = t('title')
   return (
     <ContactsClient
       locale={locale}

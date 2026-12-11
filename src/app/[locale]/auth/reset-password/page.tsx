@@ -101,13 +101,13 @@ export default function ResetPasswordPage() {
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div>
               <label htmlFor="new-password" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('password')}</label>
-              <input id="new-password" type="password" autoComplete="new-password" {...register('password')} className="field-lux !px-4 !py-3 !text-sm" />
-              {errors.password && <p role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.password.message}</p>}
+              <input id="new-password" aria-invalid={!!errors.password} aria-describedby={errors.password ? 'new-password-error' : undefined} type="password" autoComplete="new-password" {...register('password')} className="field-lux !px-4 !py-3 !text-sm" />
+              {errors.password && <p id="new-password-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.password.message}</p>}
             </div>
             <div>
               <label htmlFor="confirm-password" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('confirmPassword')}</label>
-              <input id="confirm-password" type="password" autoComplete="new-password" {...register('confirmPassword')} className="field-lux !px-4 !py-3 !text-sm" />
-              {errors.confirmPassword && <p role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.confirmPassword.message}</p>}
+              <input id="confirm-password" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? 'confirm-password-error' : undefined} type="password" autoComplete="new-password" {...register('confirmPassword')} className="field-lux !px-4 !py-3 !text-sm" />
+              {errors.confirmPassword && <p id="confirm-password-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.confirmPassword.message}</p>}
             </div>
             {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
             <button type="submit" disabled={loading} className="btn-lux">{loading ? t('submitting') : t('submit')}</button>

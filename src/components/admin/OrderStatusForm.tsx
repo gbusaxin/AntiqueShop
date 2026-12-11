@@ -5,6 +5,13 @@ import { useRouter } from 'next/navigation'
 import type { OrderStatus } from '@/types'
 
 const STATUSES: OrderStatus[] = ['new', 'awaiting_payment', 'paid', 'shipped', 'completed', 'cancelled', 'refunded']
+// Statuses that normally come from the payment webhook or end the order: ask before setting by hand.
+const CONFIRM = new Map<OrderStatus, string>([
+  ['paid', 'Mark this order as PAID by hand? Only do this if you have confirmed the payment yourself (e.g. bank transfer received).'],
+  ['refunded', 'Mark this order as REFUNDED? This only changes the status: the money is not returned automatically, refund it in the payment provider first.'],
+  ['cancelled', 'Cancel this order?'],
+])
+const label = (status: OrderStatus) => (status.charAt(0).toUpperCase() + status.slice(1)).replace(/_/g, ' ')
 
 export function OrderStatusForm({
   orderId,
@@ -20,6 +27,8 @@ export function OrderStatusForm({
 
   async function save() {
     if (status === currentStatus) return
+    const question = CONFIRM.get(status)
+    if (question && !confirm(`${question}\n\n${label(currentStatus)} → ${label(status)}`)) return
     setSaving(true)
     setError(null)
     try {
@@ -29,8 +38,8 @@ export function OrderStatusForm({
         body: JSON.stringify({ status }),
       })
       if (!res.ok) {
-        const d = await res.json()
-        setError(d.error ?? 'Failed to update')
+        const d = await res.json().catch(() => ({}))
+        setError(typeof d.error === 'string' ? d.error : `Failed to update (${res.status})`)
         return
       }
       router.refresh()
@@ -43,19 +52,22 @@ export function OrderStatusForm({
 
   return (
     <div className="space-y-3">
-      {error && <p className="text-[11px] admin-status-red">{error}</p>}
+      {error && <p role="alert" className="text-[11px] admin-status-red">{error}</p>}
       <select
         value={status}
         onChange={(e) => setStatus(e.target.value as OrderStatus)}
+        disabled={saving}
+        aria-label="Order status"
         className="admin-input"
       >
         {STATUSES.map((s) => (
           <option key={s} value={s} className="bg-[var(--admin-card)] text-[var(--fg)]">
-            {(s.charAt(0).toUpperCase() + s.slice(1)).replace('_', ' ')}
+            {label(s)}
           </option>
         ))}
       </select>
       <button
+        type="button"
         onClick={save}
         disabled={saving || status === currentStatus}
         className="admin-primary w-full disabled:opacity-40"

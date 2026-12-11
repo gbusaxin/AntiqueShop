@@ -8,7 +8,8 @@ export async function POST(
 ) {
   const { slug } = await params
 
-  if (!slug || slug.length > 200) {
+  // Product slugs are generated as lowercase words + SKU; anything else is not a product (and would bloat limiter keys)
+  if (!/^[a-z0-9-]{1,200}$/.test(slug)) {
     return NextResponse.json({ ok: false }, { status: 400 })
   }
 

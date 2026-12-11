@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabaseServer'
-import { cancelOrder, markOrderPaid } from '@/lib/orders'
+import { cancelOrder } from '@/lib/orders'
+import { errorSummary, settlePaidOrder } from '@/lib/checkoutSettlement'
 import { fetchYooKassaPayment } from '@/lib/paymentProviders'
 
 interface YooKassaNotification {
@@ -47,18 +48,24 @@ export async function POST(request: Request) {
     if (insertError.code === '23505') {
       return NextResponse.json({ received: true, duplicate: true })
     }
-    console.error('[yookassa webhook] failed to record event', insertError)
+    console.error('[yookassa webhook] failed to record event', errorSummary(insertError))
     return NextResponse.json({ error: 'DB error' }, { status: 500 })
   }
 
   try {
     if (payment.status === 'succeeded') {
-      await markOrderPaid(supabase, orderId, payment.id, 'ru')
+      // Amount, currency and order come from the API response, never from the notification body
+      await settlePaidOrder(
+        supabase,
+        orderId,
+        { provider: 'yookassa', id: payment.id, amount: payment.amount?.value ?? 0, currency: payment.amount?.currency ?? '' },
+        'ru'
+      )
     } else if (payment.status === 'canceled') {
       await cancelOrder(supabase, orderId)
     }
   } catch (err) {
-    console.error('[yookassa webhook] failed to update order', orderId, err)
+    console.error('[yookassa webhook] failed to update order', orderId, errorSummary(err))
     await supabase.from('webhook_events').delete().eq('id', eventId)
     return NextResponse.json({ error: 'DB update failed' }, { status: 500 })
   }

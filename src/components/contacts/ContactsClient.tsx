@@ -90,7 +90,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                   <div key={key} className="flex items-start gap-3">
                     <Icon size={14} className="mt-0.5 shrink-0 text-gold" />
                     {key === 'email' ? (
-                      <a href={`mailto:${text}`} className="break-all text-xs leading-relaxed text-muted-foreground hover:text-primary">{text}</a>
+                      <a href={`mailto:${text}`} className="break-all text-xs leading-relaxed text-muted-foreground hover:text-gold">{text}</a>
                     ) : (
                       <span className="whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">{text}</span>
                     )}
@@ -112,6 +112,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
 
             {status === 'success' ? (
               <motion.div
+                role="status"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="border border-primary/25 bg-primary/5 p-8 text-center"
@@ -124,37 +125,44 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                 {[
-                  { key: 'name', label: t('form.name'), type: 'text' },
-                  { key: 'email', label: t('form.email'), type: 'email' },
-                  { key: 'phone', label: t('form.phoneOptional'), type: 'tel' },
-                ].map(({ key, label, type }) => (
+                  { key: 'name', label: t('form.name'), type: 'text', autoComplete: 'name' },
+                  { key: 'email', label: t('form.email'), type: 'email', autoComplete: 'email' },
+                  { key: 'phone', label: t('form.phoneOptional'), type: 'tel', autoComplete: 'tel' },
+                ].map(({ key, label, type, autoComplete }) => (
                   <div key={key}>
-                    <label className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{label}</label>
+                    <label htmlFor={`contact-${key}`} className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{label}</label>
                     <input
+                      id={`contact-${key}`}
                       type={type}
+                      autoComplete={autoComplete}
+                      aria-invalid={!!errors[key as keyof FormData]}
+                      aria-describedby={errors[key as keyof FormData] ? `contact-${key}-error` : undefined}
                       {...register(key as keyof FormData)}
                       className="field-lux !px-4 !py-3"
                     />
                     {errors[key as keyof FormData] && (
-                      <p className="mt-1 text-[10px] text-red-700 dark:text-red-400">{errors[key as keyof FormData]?.message}</p>
+                      <p id={`contact-${key}-error`} role="alert" className="mt-1 text-[10px] text-red-700 dark:text-red-400">{errors[key as keyof FormData]?.message}</p>
                     )}
                   </div>
                 ))}
 
                 <div>
-                  <label className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('form.message')}</label>
+                  <label htmlFor="contact-message" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('form.message')}</label>
                   <textarea
+                    id="contact-message"
+                    aria-invalid={!!errors.message}
+                    aria-describedby={errors.message ? 'contact-message-error' : undefined}
                     rows={5}
                     {...register('message')}
                     className="field-lux resize-none !px-4 !py-3"
                   />
                   {errors.message && (
-                    <p className="mt-1 text-[10px] text-red-700 dark:text-red-400">{errors.message.message}</p>
+                    <p id="contact-message-error" role="alert" className="mt-1 text-[10px] text-red-700 dark:text-red-400">{errors.message.message}</p>
                   )}
                 </div>
 
                 {status === 'error' && (
-                  <p className="text-[11px] text-red-700 dark:text-red-400">{t('form.error')}</p>
+                  <p role="alert" className="text-[11px] text-red-700 dark:text-red-400">{t('form.error')}</p>
                 )}
 
                 <button

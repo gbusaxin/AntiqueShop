@@ -53,7 +53,7 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
             <label htmlFor="blog-tag" className="text-sm">{t('filterTag')}</label>
             <input id="blog-tag" name="tag" type="text" defaultValue={tag} maxLength={100} placeholder={t('tagPlaceholder')} className="field-lux min-w-0 flex-1 !text-sm placeholder:text-[var(--fg-muted)] sm:w-44 sm:flex-none" />
             <button type="submit" className="btn-ghost !px-5 !py-2">{t('applyFilter')}</button>
-            {tag && <Link href="/blog" locale={locale} className="text-sm underline underline-offset-4 hover:text-primary">{t('clearFilter')}</Link>}
+            {tag && <Link href="/blog" locale={locale} className="text-sm underline underline-offset-4 hover:text-gold">{t('clearFilter')}</Link>}
           </form>
         </div>
 
@@ -66,15 +66,15 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
           <section className="border-b border-primary/20 py-16 text-center">
             <h2 className="heading-display text-3xl sm:text-4xl">{t(tag ? 'emptyFilteredTitle' : 'emptyTitle')}</h2>
             <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[var(--fg-muted)]">{t(tag ? 'emptyFilteredDescription' : 'emptyDescription')}</p>
-            {tag && <Link href="/blog" locale={locale} className="mt-6 inline-block underline underline-offset-4 hover:text-primary">{t('allArticles')}</Link>}
+            {tag && <Link href="/blog" locale={locale} className="mt-6 inline-block underline underline-offset-4 hover:text-gold">{t('allArticles')}</Link>}
           </section>
         )}
 
         {totalPages > 1 && (
           <nav aria-label={t('pagination')} className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-primary/20 pt-8 text-sm">
-            {page > 1 ? <Link href={blogListHref(page - 1, tag)} locale={locale} rel="prev" className="px-2 py-2 underline underline-offset-4 hover:text-primary">{t('previous')}</Link> : <span aria-disabled="true" className="px-2 py-2 text-[var(--fg-muted)]">{t('previous')}</span>}
+            {page > 1 ? <Link href={blogListHref(page - 1, tag)} locale={locale} rel="prev" className="px-2 py-2 underline underline-offset-4 hover:text-gold">{t('previous')}</Link> : <span aria-disabled="true" className="px-2 py-2 text-[var(--fg-muted)]">{t('previous')}</span>}
             <span aria-current="page" className="text-[var(--fg-muted)]">{t('pageOf', { page, total: totalPages })}</span>
-            {page < totalPages ? <Link href={blogListHref(page + 1, tag)} locale={locale} rel="next" className="px-2 py-2 underline underline-offset-4 hover:text-primary">{t('next')}</Link> : <span aria-disabled="true" className="px-2 py-2 text-[var(--fg-muted)]">{t('next')}</span>}
+            {page < totalPages ? <Link href={blogListHref(page + 1, tag)} locale={locale} rel="next" className="px-2 py-2 underline underline-offset-4 hover:text-gold">{t('next')}</Link> : <span aria-disabled="true" className="px-2 py-2 text-[var(--fg-muted)]">{t('next')}</span>}
           </nav>
         )}
       </div>

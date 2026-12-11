@@ -80,7 +80,7 @@ export interface EcommerceEvent {
 
 /** GA4 ecommerce event, mirrored to Meta Pixel and PostHog */
 export function trackEcommerce(name: 'view_item' | 'add_to_cart' | 'begin_checkout' | 'purchase', event: EcommerceEvent) {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined' || !hasMarketingConsent()) return
   ensureTagQueues()
   const currency = event.currency ?? 'EUR'
   const value = Math.round(event.value * 100) / 100

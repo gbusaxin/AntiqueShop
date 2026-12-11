@@ -16,7 +16,11 @@
     "footerRegion": "Region",
     "carouselPrevious": "Zurück",
     "carouselNext": "Weiter",
-    "carouselSlide": "Zu Folie {number} wechseln"
+    "carouselSlide": "Zu Folie {number} wechseln",
+    "city": "Wien",
+    "established": "Seit {year}",
+    "pauseAnimation": "Animation anhalten",
+    "playAnimation": "Animation abspielen"
   },
   "nav": {
     "home": "Startseite",
@@ -35,7 +39,8 @@
     "switchLanguage": "Sprache zu {language} wechseln",
     "toggleTheme": "Darstellung wechseln",
     "toggleMenu": "Menü öffnen oder schließen",
-    "favorites": "Merkliste"
+    "favorites": "Merkliste",
+    "skipToContent": "Zum Hauptinhalt springen"
   },
   "hero": {
     "title": "Seltene Antiquitäten von außergewöhnlicher Schönheit",
@@ -104,7 +109,7 @@
       "Faience": "Fayence",
       "Earthenware": "Steingut",
       "Brass": "Messing",
-      "Enamel": "Emaille",
+      "Enamel": "Emaillierter Stahl",
       "Polyresin": "Polyresin"
     },
     "lot": "Los"
@@ -126,7 +131,7 @@
     "decreaseQuantity": "Anzahl verringern",
     "increaseQuantity": "Anzahl erhöhen",
     "addedToCart": "Zum Warenkorb hinzugefügt",
-    "breadcrumbs": "Seitennavigation",
+    "breadcrumbs": "Brotkrumennavigation",
     "galleryView": "{name} — Ansicht {number}",
     "galleryThumbnail": "Bild {number} anzeigen",
     "galleryZoom": "Bild vergrößern",
@@ -286,7 +291,7 @@
       "password": "Passwort",
       "submit": "Konto erstellen",
       "hasAccount": "Bereits ein Konto?",
-      "termsConsent": "Ich stimme den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu",
+      "termsConsent": "Ich stimme den <terms>Verkaufsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu",
       "termsRequired": "Sie müssen die Bedingungen akzeptieren",
       "error": "Die Registrierung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
       "submitting": "Konto wird erstellt…",
@@ -330,7 +335,7 @@
     "validation": {
       "required": "Pflichtfeld",
       "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
-      "minCharacters": "Mindestens {count} Zeichen"
+      "minCharacters": "Mindestens {count, plural, one {# Zeichen} other {# Zeichen}}"
     }
   },
   "account": {
@@ -376,7 +381,9 @@
         "payment": "Zahlungsart",
         "notSpecified": "Nicht angegeben",
         "shippingCost": "Versandkosten"
-      }
+      },
+      "orderReference": "Bestellung Nr. {number}",
+      "orderShortRef": "Nr. {number}"
     },
     "password": {
       "title": "Passwort",
@@ -435,7 +442,7 @@
         "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
         "messageMin": "Bitte schreiben Sie mindestens {min} Zeichen"
       },
-      "itemPrefill": "Guten Tag! Ich interessiere mich für „{name}“ (Artikelnr. {sku}). "
+      "itemPrefill": "Guten Tag! Ich interessiere mich für „{name}“ (Art.-Nr. {sku}). "
     },
     "eyebrow": "Kontaktieren Sie uns",
     "details": "Kontaktdaten",
@@ -446,7 +453,7 @@
   },
   "legal": {
     "offer": {
-      "title": "Öffentliches Angebot"
+      "title": "Verkaufsbedingungen"
     },
     "privacy": {
       "title": "Datenschutzerklärung"
@@ -510,7 +517,7 @@
         "description": "Helfen uns zu verstehen, wie Besucher die Website nutzen (PostHog)."
       },
       "preferences": {
-        "name": "Einstellungen",
+        "name": "Präferenzen",
         "description": "Speichern Ihre Auswahl für Sprache, Region und Währung."
       }
     }
@@ -531,7 +538,9 @@
     "klarna": "Klarna",
     "sbp": "SBP",
     "yooMoney": "YooMoney",
-    "mir": "Mir"
+    "mir": "Mir",
+    "bankCard": "Bankkarte",
+    "sepaDebit": "SEPA-Lastschrift"
   },
   "errors": {
     "general": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
@@ -541,7 +550,7 @@
     "unexpectedDescription": "Ein unerwarteter Fehler ist aufgetreten. Versuchen Sie es erneut oder kehren Sie zur Startseite zurück."
   },
   "common": {
-    "loading": "Wird geladen...",
+    "loading": "Wird geladen…",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "close": "Schließen",
@@ -588,7 +597,7 @@
   "favorites": {
     "title": "Merkliste",
     "eyebrow": "Ihre Auswahl",
-    "empty": "Sie haben noch nichts gemerkt",
+    "empty": "Sie haben sich noch nichts gemerkt",
     "emptyHint": "Tippen Sie auf das Herz eines Objekts, um es hier zu speichern.",
     "add": "Zur Merkliste hinzufügen",
     "remove": "Von der Merkliste entfernen",

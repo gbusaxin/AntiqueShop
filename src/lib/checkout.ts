@@ -4,9 +4,10 @@ import { createAdminClient, createClient } from '@/lib/supabaseServer'
 import { getRegionFromCountryCode } from '@/lib/region'
 import { getPaymentProvider, isMethodAllowed } from '@/lib/getPaymentProvidersForRegion'
 import { getProviderAvailability } from '@/lib/paymentConfig'
-import { reserveProducts } from '@/lib/orders'
+import { cancelOrder, reserveProducts } from '@/lib/orders'
 import { abandonOrder, type OrderPaymentRef } from '@/lib/paymentProviders'
-import { isPositiveInteger, isValidEmail, isValidUUID } from '@/lib/validation'
+import { errorSummary } from '@/lib/checkoutMoney'
+import { isValidEmail, isValidUUID } from '@/lib/validation'
 import { routing } from '@/i18n/routing'
 import type { PaymentProvider, Region } from '@/types'
 
@@ -61,12 +62,14 @@ export function checkoutError(code: CheckoutErrorCode, status: number, headers?:
   return NextResponse.json({ error: code }, { status, headers })
 }
 
+const MAX_BODY_CHARS = 64_000
+
 const SHIPPING_FIELDS = [
   'country', 'city', 'address_line_1', 'address_line_2', 'postal_code', 'state', 'recipient_name', 'recipient_phone',
 ] as const
 
 function cleanShippingAddress(raw: Record<string, string> | undefined): Record<string, string> | null {
-  if (!raw || typeof raw !== 'object') return null
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const clean: Record<string, string> = {}
   for (const field of SHIPPING_FIELDS) {
     // eslint-disable-next-line security/detect-object-injection -- field comes from the fixed list above
@@ -77,7 +80,9 @@ function cleanShippingAddress(raw: Record<string, string> | undefined): Record<s
     }
   }
   const required = ['country', 'city', 'address_line_1', 'recipient_name'] as const
-  return required.every((f) => f in clean) ? clean : null
+  if (!required.every((f) => f in clean) || !/^[A-Za-z]{2}$/.test(clean.country)) return null
+  clean.country = clean.country.toUpperCase()
+  return clean
 }
 
 /**
@@ -91,10 +96,14 @@ export async function prepareOrder(
 ): Promise<PreparedOrder | NextResponse> {
   let body: CheckoutBody
   try {
-    body = await request.json()
+    const raw = await request.text()
+    // A real cart is a few KB; anything far bigger is not a checkout
+    if (raw.length > MAX_BODY_CHARS) return checkoutError('invalid_request', 413)
+    body = JSON.parse(raw)
   } catch {
     return checkoutError('invalid_request', 400)
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return checkoutError('invalid_request', 400)
 
   const { items, email, paymentMethodId, deliveryMethod } = body
   const shippingAddress = cleanShippingAddress(body.shippingAddress)
@@ -107,7 +116,9 @@ export async function prepareOrder(
     !isValidEmail(email) || !shippingAddress ||
     (deliveryMethod !== 'standard' && deliveryMethod !== 'express') ||
     typeof paymentMethodId !== 'string' ||
-    items.some((i) => !isValidUUID(i?.productId) || !isPositiveInteger(i?.quantity) || typeof i?.priceEur !== 'number')
+    // Every piece is one of a kind (the order holds and sells it once), so it can't be bought twice over
+    items.some((i) => !isValidUUID(i?.productId) || i?.quantity !== 1 || typeof i?.priceEur !== 'number') ||
+    new Set(items.map((i) => i.productId)).size !== items.length
   ) {
     return checkoutError('invalid_request', 400)
   }
@@ -166,7 +177,7 @@ export async function prepareOrder(
     .single()
 
   if (orderError || !order) {
-    console.error('[checkout] failed to create order', orderError)
+    console.error('[checkout] failed to create order', errorSummary(orderError))
     return checkoutError('server_error', 500)
   }
 
@@ -183,7 +194,7 @@ export async function prepareOrder(
     })
   )
   if (itemsError) {
-    console.error('[checkout] failed to create order items', itemsError)
+    console.error('[checkout] failed to create order items', errorSummary(itemsError))
     await supabase.from('orders').update({ status: 'cancelled' }).eq('id', order.id)
     return checkoutError('server_error', 500)
   }
@@ -196,6 +207,18 @@ export async function prepareOrder(
   if (!reserved) {
     await supabase.from('orders').update({ status: 'cancelled' }).eq('id', order.id)
     return checkoutError('reserved', 409)
+  }
+
+  // A piece paid for between the availability check and the hold: the payer's hold is already gone,
+  // so the reservation above succeeded, but the piece is sold. Re-read it now that it is held.
+  const { data: stillAvailable, error: availError } = await supabase
+    .from('products')
+    .select('id')
+    .in('id', productIds)
+    .eq('is_available', true)
+  if (availError || stillAvailable?.length !== productIds.length) {
+    await cancelOrder(supabase, order.id)
+    return availError ? checkoutError('server_error', 500) : checkoutError('not_available', 409)
   }
 
   return {
@@ -236,7 +259,7 @@ async function releaseOwnAttempts(
     try {
       await abandonOrder(supabase, order)
     } catch (err) {
-      console.error('[checkout] failed to release an earlier attempt', order.id, err)
+      console.error('[checkout] failed to release an earlier attempt', order.id, errorSummary(err))
       return false
     }
   }

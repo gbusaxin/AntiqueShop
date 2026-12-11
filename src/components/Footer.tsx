@@ -78,7 +78,7 @@ export function Footer() {
               <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value as Region)}
-                className="cursor-pointer appearance-none border border-gold/30 bg-card py-1.5 pl-3 pr-8 text-xs tracking-wide text-foreground transition-colors hover:border-gold/60 focus:border-gold focus:outline-none"
+                className="cursor-pointer appearance-none border border-gold/30 bg-card py-1.5 pl-3 pr-8 text-xs tracking-wide text-foreground transition-colors hover:border-gold/60 focus:border-gold"
                 aria-label={t('footerRegion')}
               >
                 {REGIONS.map(({ value, currency, flag }) => (

@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
-import { useCartStore } from '@/store/cartStore'
+import { MAX_QUANTITY, useCartStore } from '@/store/cartStore'
 import { useRegionStore } from '@/store/regionStore'
 import { formatPrice } from '@/lib/getPriceForRegion'
 import { getLocalizedField } from '@/lib/getLocalizedField'
@@ -126,7 +126,8 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
                       <button
                         aria-label={t('increaseQuantity')}
                         onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                        className="flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:text-gold-rich"
+                        disabled={item.quantity >= MAX_QUANTITY}
+                        className="flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:text-gold-rich disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted-foreground"
                       >
                         <Plus size={12} />
                       </button>

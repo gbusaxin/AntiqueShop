@@ -8,6 +8,17 @@ import { ADS_ID, ensureTagQueues, GA_ID, hasMarketingConsent, META_PIXEL_ID } fr
 const GRANTED = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' }
 const DENIED = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }
 
+/** Deletes the cookies the Google tag, Google Ads, Meta Pixel and PostHog set, on this host and every parent domain */
+function clearTrackingCookies() {
+  const labels = location.hostname.split('.')
+  const domains = ['', ...labels.map((_, i) => `; domain=.${labels.slice(i).join('.')}`)]
+  for (const cookie of document.cookie.split(';')) {
+    const name = cookie.split('=')[0].trim()
+    if (!/^(_ga|_gid|_gat|_gcl_|_fbp|_fbc|ph_)/.test(name)) continue
+    for (const domain of domains) document.cookie = `${name}=; max-age=0; path=/${domain}`
+  }
+}
+
 /**
  * Google tag (GA4 + Google Ads) and Meta Pixel, loaded only after the visitor accepts cookies
  * (Google Consent Mode v2, basic mode). Each tag is enabled by its ID in the environment.
@@ -23,14 +34,23 @@ export function MarketingTags() {
     const apply = () => {
       const accepted = hasMarketingConsent()
       if (accepted) {
+        const firstLoad = !window.gtag
         ensureTagQueues()
-        window.gtag?.('consent', 'default', GRANTED)
+        window.gtag?.('consent', firstLoad ? 'default' : 'update', GRANTED)
         if (GA_ID) window.gtag?.('config', GA_ID, { send_page_view: false, anonymize_ip: true })
         if (ADS_ID) window.gtag?.('config', ADS_ID)
+        window.fbq?.('consent', 'grant')
         if (META_PIXEL_ID) window.fbq?.('init', META_PIXEL_ID)
       } else {
-        window.gtag?.('consent', 'update', DENIED)
-        window.fbq?.('consent', 'revoke')
+        clearTrackingCookies()
+        // Consent withdrawn after the tags loaded: gtag.js keeps sending cookieless pings and the
+        // scripts can't be unloaded, so reload into a page that never loads them.
+        if (window.gtag || window.fbq) {
+          window.gtag?.('consent', 'update', DENIED)
+          window.fbq?.('consent', 'revoke')
+          location.reload()
+          return
+        }
       }
       setConsented(accepted)
     }

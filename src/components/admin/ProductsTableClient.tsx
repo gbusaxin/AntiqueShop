@@ -6,6 +6,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Pencil, Package, Trash2, EyeOff, Eye, CheckSquare, MinusSquare, Square } from 'lucide-react'
 import { toast } from 'sonner'
+import { formatPrice } from '@/lib/getPriceForRegion'
+
+const BULK_LIMIT = 100 // matches /api/admin/products/bulk
 
 interface Product {
   id: string
@@ -32,8 +35,10 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
 
-  const allSelected = products.length > 0 && selected.size === products.length
-  const someSelected = selected.size > 0 && !allSelected
+  // Only act on rows still on screen: selection survives search/filter navigation.
+  const selectedIds = products.filter((p) => selected.has(p.id)).map((p) => p.id)
+  const allSelected = products.length > 0 && selectedIds.length === products.length
+  const someSelected = selectedIds.length > 0 && !allSelected
 
   function toggleAll() {
     if (allSelected) {
@@ -53,8 +58,12 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
   }
 
   async function bulkAction(action: string, value?: boolean) {
-    const ids = Array.from(selected)
+    const ids = selectedIds
     if (!ids.length) return
+    if (ids.length > BULK_LIMIT) {
+      toast.error(`Select at most ${BULK_LIMIT} products at a time`)
+      return
+    }
 
     startTransition(async () => {
       try {
@@ -63,12 +72,12 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action, ids, value }),
         })
-        const data = await res.json()
+        const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-          toast.error(data.error ?? 'Action failed')
+          toast.error(typeof data.error === 'string' ? data.error : 'Action failed')
           return
         }
-        toast.success(`${data.affected} product(s) updated`)
+        toast.success(`${data.affected} product(s) ${action === 'delete' ? 'deleted' : 'updated'}`)
         setSelected(new Set())
         router.refresh()
       } catch {
@@ -79,10 +88,10 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
 
   return (
     <div>
-      {selected.size > 0 && (
+      {selectedIds.length > 0 && (
         <div className="mb-3 flex items-center gap-3 border border-[var(--accent)]/30 bg-[var(--accent)]/5 px-4 py-2.5">
           <span className="text-[11px] text-[var(--admin-accent-text)]">
-            {selected.size} selected
+            {selectedIds.length} selected
           </span>
           <div className="ml-auto flex items-center gap-2">
             <button
@@ -103,7 +112,7 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
             </button>
             <button
               onClick={() => {
-                if (confirm(`Delete ${selected.size} product(s)? This cannot be undone.`)) {
+                if (confirm(`Delete ${selectedIds.length} product(s) and their photos? This cannot be undone.`)) {
                   bulkAction('delete')
                 }
               }}
@@ -123,7 +132,9 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
             <tr className="border-b border-[var(--border)] text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
               <th className="px-4 py-3 text-left">
                 <button
+                  type="button"
                   onClick={toggleAll}
+                  aria-pressed={allSelected ? true : someSelected ? 'mixed' : false}
                   className="text-[var(--fg-muted)] transition-colors hover:text-[var(--admin-accent-text)]"
                   aria-label="Select all"
                 >
@@ -164,7 +175,9 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
                 >
                   <td className="px-4 py-3">
                     <button
+                      type="button"
                       onClick={() => toggleOne(product.id)}
+                      aria-pressed={isSelected}
                       className="text-[var(--fg-muted)] transition-colors hover:text-[var(--admin-accent-text)]"
                       aria-label={`Select ${name}`}
                     >
@@ -197,7 +210,7 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
                   <td className="px-4 py-3 text-[var(--fg-muted)]">
                     {product.categories?.name_en ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-[var(--admin-accent-text)]">€{product.price_eur}</td>
+                  <td className="px-4 py-3 text-[var(--admin-accent-text)]">{formatPrice(Number(product.price_eur), 'EUR', 'en-IE')}</td>
                   <td className="px-4 py-3">
                     <span
                       className={`admin-status-text text-[11px] font-medium ${

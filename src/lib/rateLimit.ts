@@ -6,7 +6,9 @@ interface InMemoryEntry {
   resetAt: number
 }
 
-const inMemoryStore = new Map<string, InMemoryEntry>()
+// One bounded store per key scope ("view", "contact", ...) so cheap keys can't evict checkout/contact limits
+const MAX_KEYS_PER_SCOPE = 10_000
+const inMemoryStores = new Map<string, Map<string, InMemoryEntry>>()
 
 function inMemoryRateLimit(
   key: string,
@@ -14,10 +16,22 @@ function inMemoryRateLimit(
   windowMs: number
 ): { allowed: boolean; retryAfter: number } {
   const now = Date.now()
-  const entry = inMemoryStore.get(key)
+  const scope = key.split(':', 1)[0]
+  let store = inMemoryStores.get(scope)
+  if (!store) inMemoryStores.set(scope, (store = new Map()))
+  const entry = store.get(key)
 
   if (!entry || now > entry.resetAt) {
-    inMemoryStore.set(key, { count: 1, resetAt: now + windowMs })
+    if (!entry && store.size >= MAX_KEYS_PER_SCOPE) {
+      for (const [k, e] of store) if (now > e.resetAt) store.delete(k)
+      // Still full of live entries: drop the oldest (Map keeps insertion order)
+      for (const k of store.keys()) {
+        if (store.size < MAX_KEYS_PER_SCOPE) break
+        store.delete(k)
+      }
+    }
+    store.delete(key)
+    store.set(key, { count: 1, resetAt: now + windowMs })
     return { allowed: true, retryAfter: 0 }
   }
 
@@ -30,9 +44,7 @@ function inMemoryRateLimit(
 }
 
 let redis: Redis | null = null
-let contactLimiter: Ratelimit | null = null
-let checkoutLimiter: Ratelimit | null = null
-let authLimiter: Ratelimit | null = null
+const redisLimiters = new Map<string, Ratelimit>()
 
 function getRedis(): Redis | null {
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
@@ -51,50 +63,22 @@ function getRedis(): Redis | null {
   return redis
 }
 
-function getContactLimiter(): Ratelimit | null {
+/** Shared (multi-instance) limiter for the scopes worth a Redis call, using the caller's own limit */
+function getRedisLimiter(key: string, maxRequests: number, windowMs: number): Ratelimit | null {
+  if (!/^(contact|checkout|auth):/.test(key)) return null
   const r = getRedis()
   if (!r) return null
-  if (!contactLimiter) {
-    contactLimiter = new Ratelimit({
+  const id = `${maxRequests}:${windowMs}`
+  let limiter = redisLimiters.get(id)
+  if (!limiter) {
+    limiter = new Ratelimit({
       redis: r,
-      limiter: Ratelimit.slidingWindow(5, '10 m'),
-      prefix: 'rl:contact',
+      limiter: Ratelimit.slidingWindow(maxRequests, `${windowMs} ms`),
+      prefix: `rl:${id}`,
     })
+    redisLimiters.set(id, limiter)
   }
-  return contactLimiter
-}
-
-function getCheckoutLimiter(): Ratelimit | null {
-  const r = getRedis()
-  if (!r) return null
-  if (!checkoutLimiter) {
-    checkoutLimiter = new Ratelimit({
-      redis: r,
-      limiter: Ratelimit.slidingWindow(10, '1 m'),
-      prefix: 'rl:checkout',
-    })
-  }
-  return checkoutLimiter
-}
-
-function getAuthLimiter(): Ratelimit | null {
-  const r = getRedis()
-  if (!r) return null
-  if (!authLimiter) {
-    authLimiter = new Ratelimit({
-      redis: r,
-      limiter: Ratelimit.slidingWindow(20, '1 m'),
-      prefix: 'rl:auth',
-    })
-  }
-  return authLimiter
-}
-
-function getLimiterForKey(key: string): Ratelimit | null {
-  if (key.startsWith('contact:')) return getContactLimiter()
-  if (key.startsWith('checkout:')) return getCheckoutLimiter()
-  if (key.startsWith('auth:')) return getAuthLimiter()
-  return null
+  return limiter
 }
 
 export async function rateLimit(
@@ -102,7 +86,7 @@ export async function rateLimit(
   maxRequests: number,
   windowMs: number
 ): Promise<{ allowed: boolean; retryAfter: number }> {
-  const limiter = getLimiterForKey(key)
+  const limiter = getRedisLimiter(key, maxRequests, windowMs)
 
   if (!limiter) {
     return inMemoryRateLimit(key, maxRequests, windowMs)
@@ -117,15 +101,11 @@ export async function rateLimit(
   }
 }
 
+/**
+ * Assumes the app is reached only through Railway's edge, which sets X-Real-IP to the client address
+ * (docs.railway.com/networking/public-networking/specs-and-limits). X-Forwarded-For and Vercel headers are
+ * client-controlled there and must not be trusted. Behind another proxy/CDN, read that proxy's header instead.
+ */
 export function getClientIp(request: Request): string {
-  const vercelIp = request.headers.get('x-vercel-forwarded-for')
-  if (vercelIp) return vercelIp.split(',')[0].trim()
-
-  const realIp = request.headers.get('x-real-ip')
-  if (realIp) return realIp.trim()
-
-  const xff = request.headers.get('x-forwarded-for')
-  if (xff) return xff.split(',')[0].trim()
-
-  return 'unknown'
+  return request.headers.get('x-real-ip')?.trim() || 'unknown'
 }

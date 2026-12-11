@@ -14,8 +14,12 @@ export async function POST(request: Request) {
     )
   }
 
+  const body = await request.json().catch(() => null)
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+  }
+
   try {
-    const body = await request.json()
     const name = sanitizeString(body.name, 100)
     const email = sanitizeString(body.email, 254)
     const phone = sanitizeString(body.phone, 30)
@@ -43,7 +47,8 @@ export async function POST(request: Request) {
     })
 
     if (error) {
-      console.error('[contact]', error)
+      // error.details can echo the visitor's row (PII): log only code and message
+      console.error('[contact]', error.code, error.message)
       return NextResponse.json({ error: 'Failed to save message' }, { status: 500 })
     }
 

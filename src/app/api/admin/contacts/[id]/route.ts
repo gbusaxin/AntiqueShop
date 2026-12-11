@@ -17,12 +17,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id } = await params
   if (!isValidUUID(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
 
-  const body = await request.json()
+  const body = await request.json().catch(() => null)
+  if (typeof body?.is_read !== 'boolean') return NextResponse.json({ error: 'is_read must be boolean' }, { status: 400 })
 
   const supabase = createAdminClient()
   const { error } = await supabase
     .from('contact_requests')
-    .update({ is_read: body.is_read === true })
+    .update({ is_read: body.is_read })
     .eq('id', id)
 
   if (error) {

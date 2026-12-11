@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { errorSummary } from '@/lib/checkoutMoney'
 import { createAdminClient } from '@/lib/supabaseServer'
 import { abandonOrder } from '@/lib/paymentProviders'
 import { isValidUUID } from '@/lib/validation'
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
   try {
     await abandonOrder(supabase, order)
   } catch (err) {
-    console.error('[checkout cancel]', orderId, err)
+    console.error('[checkout cancel]', orderId, errorSummary(err))
   }
 
   const { data: fresh } = await supabase.from('orders').select('status').eq('id', orderId).maybeSingle()

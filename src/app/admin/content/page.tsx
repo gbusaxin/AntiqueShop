@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabaseServer'
+import { createAdminClient, requireAdminPage } from '@/lib/supabaseServer'
 import { ContentEditor } from '@/components/admin/ContentEditor'
 import { CONTENT_PAGES, type ContentItem } from '@/components/admin/MarkdownEditor'
 
@@ -7,6 +7,7 @@ export default async function AdminContent({
 }: {
   searchParams: Promise<{ page?: string }>
 }) {
+  await requireAdminPage()
   const { page } = await searchParams
   const activePage = CONTENT_PAGES.find((item) => item.key === page || item.path === page) ?? CONTENT_PAGES[0]
   const supabase = createAdminClient()

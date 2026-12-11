@@ -16,7 +16,11 @@
     "footerRegion": "Регион",
     "carouselPrevious": "Назад",
     "carouselNext": "Вперёд",
-    "carouselSlide": "Перейти к слайду {number}"
+    "carouselSlide": "Перейти к слайду {number}",
+    "city": "Вена",
+    "established": "С {year} года",
+    "pauseAnimation": "Остановить анимацию",
+    "playAnimation": "Запустить анимацию"
   },
   "nav": {
     "home": "Главная",
@@ -35,7 +39,8 @@
     "switchLanguage": "Переключить язык на {language}",
     "toggleTheme": "Переключить тему",
     "toggleMenu": "Открыть или закрыть меню",
-    "favorites": "Избранное"
+    "favorites": "Избранное",
+    "skipToContent": "Перейти к основному содержанию"
   },
   "hero": {
     "title": "Редкие антикварные предметы исключительной красоты",
@@ -67,7 +72,7 @@
     "loadMore": "Загрузить ещё",
     "pagination": "Страницы каталога",
     "previous": "Назад",
-    "next": "Далее",
+    "next": "Вперёд",
     "pageOf": "Страница {page} из {total}",
     "searchPlaceholder": "Поиск предметов",
     "description": "Откройте для себя коллекцию редких антикварных предметов, собранных по всей Европе.",
@@ -75,7 +80,7 @@
     "categoryNotFound": "Категория не найдена",
     "selectedCategory": "Категория: {name}",
     "clearCategoryFilter": "Сбросить фильтр по категории",
-    "itemCount": "{count, plural, =0 {Товары не найдены} one {Найден # товар} few {Найдено # товара} many {Найдено # товаров} other {Найдено # товара}}",
+    "itemCount": "{count, plural, =0 {Ничего не найдено} one {Найден # предмет} few {Найдено # предмета} many {Найдено # предметов} other {Найдено # предмета}}",
     "sortOptions": {
       "newest": "Сначала новые",
       "priceAscending": "Цена: по возрастанию",
@@ -102,9 +107,9 @@
       "Pewter": "Олово",
       "Ceramic": "Керамика",
       "Faience": "Фаянс",
-      "Earthenware": "Фаянс (ironstone)",
+      "Earthenware": "Каменный фаянс",
       "Brass": "Латунь",
-      "Enamel": "Эмаль",
+      "Enamel": "Эмалированная сталь",
       "Polyresin": "Полирезин"
     },
     "lot": "Лот"
@@ -184,7 +189,7 @@
       "thankYou": "Спасибо за ваш заказ! Мы свяжемся с вами для подтверждения деталей доставки.",
       "continueShopping": "Продолжить покупки",
       "heading": "Спасибо за покупку!",
-      "orderReference": "Заказ №{orderId}",
+      "orderReference": "Заказ № {orderId}",
       "processingDescription": "Мы обработаем заказ в течение 24 часов, сообщим подробности доставки и подтвердим документацию о происхождении предмета.",
       "viewOrders": "Мои заказы",
       "checking": "Подтверждаем оплату…",
@@ -286,7 +291,7 @@
       "password": "Пароль",
       "submit": "Создать аккаунт",
       "hasAccount": "Уже есть аккаунт?",
-      "termsConsent": "Я согласен с <terms>Условиями использования</terms> и <privacy>Политикой конфиденциальности</privacy>",
+      "termsConsent": "Я принимаю условия <terms>Публичной оферты</terms> и <privacy>Политики конфиденциальности</privacy>",
       "termsRequired": "Необходимо принять условия",
       "error": "Не удалось зарегистрироваться. Попробуйте ещё раз.",
       "submitting": "Создаём аккаунт…",
@@ -330,7 +335,7 @@
     "validation": {
       "required": "Обязательное поле",
       "invalidEmail": "Укажите действительный адрес электронной почты",
-      "minCharacters": "Минимум {count} символов"
+      "minCharacters": "Минимум {count, plural, one {# символ} few {# символа} many {# символов} other {# символа}}"
     }
   },
   "account": {
@@ -340,7 +345,7 @@
     "signOut": "Выйти",
     "profile": {
       "title": "Мои данные",
-      "email": "Email",
+      "email": "Электронная почта",
       "name": "Имя",
       "phone": "Телефон (необязательно)",
       "save": "Сохранить изменения",
@@ -366,7 +371,7 @@
       "next": "Вперёд",
       "pageOf": "Страница {page} из {total}",
       "details": {
-        "items": "Товары",
+        "items": "Предметы",
         "quantity": "Количество",
         "shippingAddress": "Адрес доставки",
         "noAddress": "Адрес доставки не указан",
@@ -376,7 +381,9 @@
         "payment": "Способ оплаты",
         "notSpecified": "Не указан",
         "shippingCost": "Стоимость доставки"
-      }
+      },
+      "orderReference": "Заказ № {number}",
+      "orderShortRef": "№ {number}"
     },
     "password": {
       "title": "Пароль",
@@ -430,10 +437,10 @@
       "phoneOptional": "Телефон (необязательно)",
       "sending": "Отправляем…",
       "validation": {
-        "nameMin": "Введите не менее {min} символов",
-        "maxLength": "Не более {max} символов",
+        "nameMin": "Введите не менее {min, plural, one {# символа} other {# символов}}",
+        "maxLength": "Не более {max, plural, one {# символа} other {# символов}}",
         "email": "Укажите действительный адрес электронной почты",
-        "messageMin": "Напишите не менее {min} символов"
+        "messageMin": "Напишите не менее {min, plural, one {# символа} other {# символов}}"
       },
       "itemPrefill": "Здравствуйте! Меня интересует предмет «{name}» (артикул {sku}). "
     },
@@ -531,7 +538,9 @@
     "klarna": "Klarna",
     "sbp": "СБП",
     "yooMoney": "ЮMoney",
-    "mir": "Мир"
+    "mir": "Мир",
+    "bankCard": "Банковская карта",
+    "sepaDebit": "SEPA (списание со счёта)"
   },
   "errors": {
     "general": "Произошла ошибка. Попробуйте ещё раз.",
@@ -541,7 +550,7 @@
     "unexpectedDescription": "Произошла непредвиденная ошибка. Попробуйте ещё раз или вернитесь на главную."
   },
   "common": {
-    "loading": "Загрузка...",
+    "loading": "Загрузка…",
     "save": "Сохранить",
     "cancel": "Отмена",
     "close": "Закрыть",
@@ -572,7 +581,7 @@
     "allArticles": "Все статьи",
     "pagination": "Страницы журнала",
     "previous": "Назад",
-    "next": "Далее",
+    "next": "Вперёд",
     "pageOf": "Страница {page, number} из {total, number}",
     "backToBlog": "Вернуться в журнал",
     "tags": "Темы",
@@ -592,7 +601,7 @@
     "emptyHint": "Нажмите на сердце на карточке предмета, чтобы сохранить его здесь.",
     "add": "Добавить в избранное",
     "remove": "Убрать из избранного",
-    "unavailable": "Больше не доступен",
+    "unavailable": "Больше недоступен",
     "clear": "Очистить список",
     "recentlyViewed": "Вы недавно смотрели"
   },

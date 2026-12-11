@@ -4,11 +4,11 @@ import { cancelOrder } from '@/lib/orders'
 import { YOOKASSA_METHOD_TYPES } from '@/lib/getPaymentProvidersForRegion'
 import { getProviderAvailability } from '@/lib/paymentConfig'
 import { getSiteOrigin } from '@/lib/siteOrigin'
+import { getFreshRates } from '@/lib/exchangeRates'
+import { errorSummary, minorToValue, rubAmounts } from '@/lib/checkoutMoney'
 import { rateLimit, getClientIp } from '@/lib/rateLimit'
 
 const YOOKASSA_API = 'https://api.yookassa.ru/v3/payments'
-// Used only when no fresh rate has been cached by the exchange-rates job
-const FALLBACK_RUB_RATE = 95
 
 export async function POST(request: Request) {
   const ip = getClientIp(request)
@@ -27,20 +27,27 @@ export async function POST(request: Request) {
   const { supabase, orderId, items, productMap, email, locale, paymentMethodId } = prepared
 
   try {
-    const { data: rates } = await supabase
-      .from('exchange_rates')
-      .select('rates')
-      .gte('expires_at', new Date().toISOString())
-      .order('fetched_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-    const rubRate: number = (rates?.rates as Record<string, number> | undefined)?.RUB ?? FALLBACK_RUB_RATE
+    // Never charge at a guessed rate: without a current one the buyer is asked to contact the shop
+    const rubRate = (await getFreshRates())?.RUB
+    if (typeof rubRate !== 'number' || !Number.isFinite(rubRate) || rubRate <= 0) {
+      console.error('[yookassa checkout] no current EUR→RUB rate, refusing to charge')
+      await cancelOrder(supabase, orderId)
+      return checkoutError('not_configured', 503)
+    }
 
-    // Each line is rounded first: YooKassa rejects receipts whose lines don't add up to the amount
-    const unitRub = (productId: string) => Math.round(productMap.get(productId)!.price_eur * rubRate * 100) / 100
-    const totalRub = Math.round(items.reduce((sum, i) => sum + unitRub(i.productId) * 100 * i.quantity, 0)) / 100
+    // Each line is rounded first and the total is their sum: YooKassa rejects receipts that don't add up
+    const { unitKopecks, totalKopecks } = rubAmounts(
+      items.map((i) => ({ priceEur: productMap.get(i.productId)!.price_eur, quantity: i.quantity })),
+      rubRate
+    )
+    const totalRub = minorToValue(totalKopecks)
 
-    await supabase.from('orders').update({ total_local: totalRub, exchange_rate: rubRate }).eq('id', orderId)
+    const { error: totalError } = await supabase
+      .from('orders')
+      .update({ total_local: totalRub, exchange_rate: rubRate })
+      .eq('id', orderId)
+    // The webhook checks the paid amount against total_local, so it must be stored before charging
+    if (totalError) throw totalError
 
     const ykResponse = await fetch(YOOKASSA_API, {
       method: 'POST',
@@ -51,7 +58,7 @@ export async function POST(request: Request) {
         'Idempotence-Key': `order-${orderId}`,
       },
       body: JSON.stringify({
-        amount: { value: totalRub.toFixed(2), currency: 'RUB' },
+        amount: { value: totalRub, currency: 'RUB' },
         confirmation: {
           type: 'redirect',
           // YooKassa returns here after success and after cancellation alike; the page asks for the real status
@@ -63,12 +70,12 @@ export async function POST(request: Request) {
         metadata: { orderId },
         receipt: {
           customer: { email },
-          items: items.map((item) => {
+          items: items.map((item, n) => {
             const p = productMap.get(item.productId)!
             return {
               description: (p.name_ru ?? p.name_en ?? 'Антикварный предмет').slice(0, 128),
               quantity: String(item.quantity),
-              amount: { value: unitRub(item.productId).toFixed(2), currency: 'RUB' },
+              amount: { value: minorToValue(unitKopecks.at(n) ?? 0), currency: 'RUB' },
               vat_code: 1,
             }
           }),
@@ -78,7 +85,7 @@ export async function POST(request: Request) {
 
     const ykData = await ykResponse.json()
     if (!ykResponse.ok || !ykData.confirmation?.confirmation_url) {
-      console.error('[yookassa checkout]', ykResponse.status, ykData)
+      console.error('[yookassa checkout]', ykResponse.status, ykData?.code, ykData?.description)
       await cancelOrder(supabase, orderId)
       return checkoutError('provider_error', 502)
     }
@@ -86,7 +93,7 @@ export async function POST(request: Request) {
     await supabase.from('orders').update({ payment_session_id: ykData.id }).eq('id', orderId)
     return NextResponse.json({ url: ykData.confirmation.confirmation_url })
   } catch (err) {
-    console.error('[yookassa checkout]', err)
+    console.error('[yookassa checkout]', errorSummary(err))
     await cancelOrder(supabase, orderId)
     return checkoutError('server_error', 500)
   }

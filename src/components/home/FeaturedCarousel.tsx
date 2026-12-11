@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
 import { useTranslations } from 'next-intl'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { TransitionLink } from '@/components/transitions/ViewTransitions'
 import { ProductCard } from '@/components/ProductCard'
 import type { Product } from '@/types'
@@ -32,6 +32,8 @@ export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselPr
     },
   })
   const [paused, setPaused] = useState(false)
+  // Explicit pause control for the auto-advancing slides (WCAG 2.2.2)
+  const [stopped, setStopped] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [scrollSnaps, setScrollSnaps] = useState<number[]>([])
 
@@ -55,10 +57,10 @@ export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselPr
   }, [emblaApi])
 
   useEffect(() => {
-    if (!emblaApi || paused || reduceMotion || scrollSnaps.length < 2) return
+    if (!emblaApi || paused || stopped || reduceMotion || scrollSnaps.length < 2) return
     const id = setInterval(() => emblaApi.scrollNext(), 4500)
     return () => clearInterval(id)
-  }, [emblaApi, paused, reduceMotion, scrollSnaps.length])
+  }, [emblaApi, paused, stopped, reduceMotion, scrollSnaps.length])
 
   if (!products.length) return null
   // When every item fits on screen there is nothing to scroll: hide arrows, pager and autoplay
@@ -87,11 +89,16 @@ export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselPr
               <ArrowRight size={13} aria-hidden="true" className="text-gold transition-transform duration-500 ease-lux group-hover:translate-x-1" />
             </TransitionLink>
             <div className={`flex items-center gap-2 ${scrollable ? '' : 'hidden'}`}>
+              {!reduceMotion && (
+                <button type="button" onClick={() => setStopped((v) => !v)} className={navButton} aria-label={stopped ? t('playAnimation') : t('pauseAnimation')}>
+                  {stopped ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+                </button>
+              )}
               <button type="button" onClick={scrollPrev} className={navButton} aria-label={t('carouselPrevious')}>
-                <ChevronLeft size={16} className="transition-transform duration-500 ease-lux group-hover:-translate-x-0.5" />
+                <ChevronLeft size={16} aria-hidden="true" className="transition-transform duration-500 ease-lux group-hover:-translate-x-0.5" />
               </button>
               <button type="button" onClick={scrollNext} className={navButton} aria-label={t('carouselNext')}>
-                <ChevronRight size={16} className="transition-transform duration-500 ease-lux group-hover:translate-x-0.5" />
+                <ChevronRight size={16} aria-hidden="true" className="transition-transform duration-500 ease-lux group-hover:translate-x-0.5" />
               </button>
             </div>
           </div>

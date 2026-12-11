@@ -46,8 +46,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     images: z.array(z.string().url()).max(30),
   }).partial().strict()
   const parsed = schema.safeParse(body)
-  if (!parsed.success || (parsed.success && parsed.data.images?.some((url) => !isHttpsUrl(url)))) {
-    return NextResponse.json({ error: 'Invalid product fields' }, { status: 400 })
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    return NextResponse.json({ error: `${issue.path.join('.') || 'body'}: ${issue.message}` }, { status: 400 })
+  }
+  if (parsed.data.images?.some((url) => !isHttpsUrl(url))) {
+    return NextResponse.json({ error: 'images: use HTTPS URLs' }, { status: 400 })
   }
 
   const input = parsed.data
@@ -75,6 +79,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (input.category_id !== undefined) update.category_id = input.category_id
   if (input.sku !== undefined) update.sku = input.sku
   if (input.is_available !== undefined) update.is_available = input.is_available
+  // Re-listing a sold piece frees it, otherwise every new payment for it is refused as a double sale
+  if (input.is_available === true) update.sold_order_id = null
   if (input.images !== undefined) update.images = input.images
 
   if (Object.keys(update).length === 0) return NextResponse.json({ error: 'No fields to update' }, { status: 400 })
@@ -120,6 +126,13 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     .eq('id', id)
     .single()
 
+  const { error } = await supabase.from('products').delete().eq('id', id)
+
+  if (error) {
+    console.error('[admin products DELETE]', error)
+    return NextResponse.json({ error: 'Failed to delete product' }, { status: 500 })
+  }
+
   if (product?.images?.length) {
     const paths = (product.images as string[]).map((url) => {
       try {
@@ -139,13 +152,6 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
         console.error('[admin products DELETE] storage cleanup failed', storageErr)
       }
     }
-  }
-
-  const { error } = await supabase.from('products').delete().eq('id', id)
-
-  if (error) {
-    console.error('[admin products DELETE]', error)
-    return NextResponse.json({ error: 'Failed to delete product' }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true })

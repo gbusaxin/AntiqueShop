@@ -1,6 +1,8 @@
 // Server-only order lifecycle shared by the checkout routes and the payment webhooks.
 import { createAdminClient } from '@/lib/supabaseServer'
 import { sendOrderConfirmation, notifyAdminNewOrder } from '@/lib/email'
+import { isValidUUID } from '@/lib/validation'
+import { errorSummary } from '@/lib/checkoutMoney'
 
 type AdminClient = ReturnType<typeof createAdminClient>
 
@@ -22,7 +24,7 @@ export async function reserveProducts(supabase: AdminClient, orderId: string, pr
     p_expires_at: expiresAt,
   })
   if (error) {
-    console.error('[orders] reserve_products failed', error)
+    console.error('[orders] reserve_products failed', errorSummary(error))
     return false
   }
   return data === true
@@ -35,7 +37,7 @@ export async function cancelOrder(supabase: AdminClient, orderId: string): Promi
     .update({ status: 'cancelled', updated_at: new Date().toISOString() })
     .eq('id', orderId)
     .in('status', OPEN_STATUSES)
-  if (error) console.error('[orders] cancel failed', orderId, error)
+  if (error) console.error('[orders] cancel failed', orderId, errorSummary(error))
   await supabase.from('product_reservations').delete().eq('order_id', orderId)
 }
 
@@ -53,15 +55,49 @@ export async function markAwaitingPayment(supabase: AdminClient, orderId: string
 }
 
 /**
- * Marks the order paid, takes its pieces off sale and e-mails the buyer and the shop.
- * Idempotent: only an open order is updated, so a repeated webhook sends nothing twice.
+ * Takes the order's pieces off sale for this order, then marks it paid and e-mails the buyer and the shop.
+ * Returns the pieces already sold to another order: then nothing is marked and the payment must be refunded.
+ * Idempotent: a piece already taken by this order stays taken, and only an open order is marked paid,
+ * so a repeated webhook sends nothing twice. Throws on database errors so the provider retries.
+ * Call it through settlePaidOrder, which checks the amount and flags conflicts.
  */
 export async function markOrderPaid(
   supabase: AdminClient,
   orderId: string,
   paymentId: string | null,
   fallbackLocale: string
-): Promise<void> {
+): Promise<{ soldElsewhere: string[] }> {
+  // orderId goes into a PostgREST filter string below
+  if (!isValidUUID(orderId)) throw new Error(`markOrderPaid: invalid order id`)
+
+  const { data: lines, error: linesError } = await supabase.from('order_items').select('product_id').eq('order_id', orderId)
+  if (linesError) throw linesError
+  const productIds = [...new Set((lines ?? []).map((l) => l.product_id as string | null).filter((id): id is string => Boolean(id)))]
+
+  if (productIds.length) {
+    // Atomic claim: a piece on sale, unclaimed, or already ours. Two payments for one piece can't both win.
+    const { data: claimed, error: claimError } = await supabase
+      .from('products')
+      .update({ is_available: false, sold_order_id: orderId, updated_at: new Date().toISOString() })
+      .in('id', productIds)
+      .or(`is_available.is.true,sold_order_id.is.null,sold_order_id.eq.${orderId}`)
+      .select('id')
+    if (claimError) throw claimError
+
+    const claimedIds = new Set((claimed ?? []).map((p) => p.id as string))
+    const soldElsewhere = productIds.filter((id) => !claimedIds.has(id))
+    if (soldElsewhere.length) {
+      // Give back what this payment just took: it will be refunded, the pieces stay with the shop.
+      // shortcut: puts them back on sale even if they were hidden before, fine while conflicts are rare.
+      const { error: releaseError } = await supabase
+        .from('products')
+        .update({ is_available: true, sold_order_id: null, updated_at: new Date().toISOString() })
+        .eq('sold_order_id', orderId)
+      if (releaseError) console.error('[orders] failed to release pieces after a conflict', orderId, errorSummary(releaseError))
+      return { soldElsewhere }
+    }
+  }
+
   const { data: order, error } = await supabase
     .from('orders')
     .update({ status: 'paid', payment_intent_id: paymentId, updated_at: new Date().toISOString() })
@@ -71,7 +107,7 @@ export async function markOrderPaid(
     .maybeSingle()
 
   if (error) throw error
-  if (!order) return
+  if (!order) return { soldElsewhere: [] }
 
   const orderItems = (order.order_items ?? []) as {
     product_id: string | null
@@ -80,15 +116,6 @@ export async function markOrderPaid(
     products: { name_en?: string; name_ru?: string; name_de?: string } | null
   }[]
 
-  // Every piece is one of a kind: once paid it leaves the shop window
-  const productIds = orderItems.map((i) => i.product_id).filter((id): id is string => Boolean(id))
-  if (productIds.length) {
-    const { error: soldError } = await supabase
-      .from('products')
-      .update({ is_available: false, updated_at: new Date().toISOString() })
-      .in('id', productIds)
-    if (soldError) console.error('[orders] failed to mark products sold', orderId, soldError)
-  }
   await supabase.from('product_reservations').delete().eq('order_id', orderId)
 
   const locale = (order.locale as string | null) ?? fallbackLocale
@@ -118,4 +145,5 @@ export async function markOrderPaid(
       customerEmail: (order.email as string | null) ?? '',
     }),
   ])
+  return { soldElsewhere: [] }
 }

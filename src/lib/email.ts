@@ -1,4 +1,6 @@
 import { Resend } from 'resend'
+import { errorSummary } from '@/lib/checkoutMoney'
+import { formatPrice } from '@/lib/getPriceForRegion'
 
 let resend: Resend | null = null
 
@@ -25,7 +27,7 @@ export async function sendOrderConfirmation(opts: {
   const itemsHtml = opts.items
     .map(
       (i) =>
-        `<tr><td style="padding:6px 0">${i.name}</td><td style="padding:6px 0;text-align:right">× ${i.quantity}</td><td style="padding:6px 0;text-align:right">€${(i.priceEur * i.quantity).toFixed(2)}</td></tr>`
+        `<tr><td style="padding:6px 0">${i.name}</td><td style="padding:6px 0;text-align:right">× ${i.quantity}</td><td style="padding:6px 0;text-align:right">${formatPrice(i.priceEur * i.quantity, 'EUR', opts.locale)}</td></tr>`
     )
     .join('')
 
@@ -57,14 +59,14 @@ export async function sendOrderConfirmation(opts: {
           <tfoot>
             <tr>
               <td colspan="2" style="padding-top:16px;border-top:1px solid #E5E2DC;font-weight:bold">Total</td>
-              <td style="padding-top:16px;border-top:1px solid #E5E2DC;text-align:right;font-weight:bold">€${opts.totalEur.toFixed(2)}</td>
+              <td style="padding-top:16px;border-top:1px solid #E5E2DC;text-align:right;font-weight:bold">${formatPrice(opts.totalEur, 'EUR', opts.locale)}</td>
             </tr>
           </tfoot>
         </table>
         <p style="margin-top:32px;color:#5A5A5A;font-size:14px">Your order will be processed within 24 hours.</p>
       </div>
     `,
-  }).catch((err) => console.error('[email] sendOrderConfirmation failed', err))
+  }).catch((err) => console.error('[email] sendOrderConfirmation failed', errorSummary(err)))
 }
 
 export async function notifyAdminNewOrder(opts: {
@@ -80,20 +82,49 @@ export async function notifyAdminNewOrder(opts: {
   await client.emails.send({
     from: FROM,
     to: ADMIN_EMAIL,
-    subject: `New order #${opts.orderNumber} — €${opts.totalEur.toFixed(2)}`,
+    subject: `New order #${opts.orderNumber} — ${formatPrice(opts.totalEur, 'EUR', 'en')}`,
     html: `
       <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:40px 20px;color:#1A1A1A">
         <h2>New order received</h2>
         <ul>
           <li>Order: <strong>#${opts.orderNumber}</strong></li>
-          <li>Total: <strong>€${opts.totalEur.toFixed(2)}</strong></li>
+          <li>Total: <strong>${formatPrice(opts.totalEur, 'EUR', 'en')}</strong></li>
           <li>Region: ${opts.region}</li>
           <li>Provider: ${opts.provider}</li>
           <li>Customer: ${opts.customerEmail}</li>
         </ul>
       </div>
     `,
-  }).catch((err) => console.error('[email] notifyAdminNewOrder failed', err))
+  }).catch((err) => console.error('[email] notifyAdminNewOrder failed', errorSummary(err)))
+}
+
+/** Money arrived for an order that can't be fulfilled as is: somebody has to refund or resolve it by hand */
+export async function notifyAdminPaymentProblem(opts: {
+  orderNumber: string
+  provider: string
+  paymentId: string | null
+  problem: string
+}) {
+  const client = getResend()
+  if (!client || !ADMIN_EMAIL) return
+
+  await client.emails.send({
+    from: FROM,
+    to: ADMIN_EMAIL,
+    subject: `ACTION NEEDED: payment for order #${opts.orderNumber} must be refunded or resolved`,
+    html: `
+      <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:40px 20px;color:#1A1A1A">
+        <h2>Payment needs manual action</h2>
+        <ul>
+          <li>Order: <strong>#${opts.orderNumber}</strong></li>
+          <li>Provider: ${opts.provider}</li>
+          <li>Payment: ${opts.paymentId ?? 'unknown'}</li>
+          <li>Problem: ${opts.problem}</li>
+        </ul>
+        <p>The order was not marked paid. Refund the payment in the provider dashboard or arrange it with the buyer.</p>
+      </div>
+    `,
+  }).catch((err) => console.error('[email] notifyAdminPaymentProblem failed', errorSummary(err)))
 }
 
 export async function notifyAdminContactRequest(opts: {
@@ -117,5 +148,5 @@ export async function notifyAdminContactRequest(opts: {
         <p style="white-space:pre-wrap;color:#5A5A5A">${opts.message}</p>
       </div>
     `,
-  }).catch((err) => console.error('[email] notifyAdminContactRequest failed', err))
+  }).catch((err) => console.error('[email] notifyAdminContactRequest failed', errorSummary(err)))
 }

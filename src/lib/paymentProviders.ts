@@ -2,7 +2,8 @@
 // Used when the buyer comes back from the payment page, so orders settle even before (or without) a webhook.
 import Stripe from 'stripe'
 import { createAdminClient } from '@/lib/supabaseServer'
-import { cancelOrder, markAwaitingPayment, markOrderPaid } from '@/lib/orders'
+import { cancelOrder, markAwaitingPayment } from '@/lib/orders'
+import { settlePaidOrder } from '@/lib/checkoutSettlement'
 import { getStripeSecretKey } from '@/lib/paymentConfig'
 
 type AdminClient = ReturnType<typeof createAdminClient>
@@ -54,7 +55,12 @@ export async function syncOrderWithProvider(supabase: AdminClient, order: OrderP
     const session = await stripe.checkout.sessions.retrieve(order.payment_session_id)
     const paymentId = typeof session.payment_intent === 'string' ? session.payment_intent : (session.payment_intent?.id ?? null)
     if (session.status === 'complete' && session.payment_status === 'paid') {
-      await markOrderPaid(supabase, order.id, paymentId, 'en')
+      await settlePaidOrder(
+        supabase,
+        order.id,
+        { provider: 'stripe', id: paymentId, amount: (session.amount_total ?? 0) / 100, currency: session.currency ?? '' },
+        'en'
+      )
     } else if (session.status === 'complete' && order.status === 'new') {
       await markAwaitingPayment(supabase, order.id, paymentId)
     } else if (session.status === 'expired') {
@@ -66,7 +72,14 @@ export async function syncOrderWithProvider(supabase: AdminClient, order: OrderP
   if (order.payment_provider === 'yookassa') {
     const payment = await fetchYooKassaPayment(order.payment_session_id)
     if (!payment || payment.metadata?.orderId !== order.id) return
-    if (payment.status === 'succeeded') await markOrderPaid(supabase, order.id, payment.id, 'ru')
+    if (payment.status === 'succeeded') {
+      await settlePaidOrder(
+        supabase,
+        order.id,
+        { provider: 'yookassa', id: payment.id, amount: payment.amount?.value ?? 0, currency: payment.amount?.currency ?? '' },
+        'ru'
+      )
+    }
     else if (payment.status === 'canceled') await cancelOrder(supabase, order.id)
   }
 }

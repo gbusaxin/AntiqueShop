@@ -129,7 +129,8 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
                 }}
                 aria-label={t('galleryThumbnail', { number: i + 1 })}
                 aria-pressed={i === selected}
-                className={`relative h-20 w-20 shrink-0 overflow-hidden bg-deep transition-[opacity,outline-color] duration-500 ease-lux ${
+                // Inset, high-contrast focus ring: the outer gold outline already marks the selected photo
+                className={`relative h-20 w-20 shrink-0 overflow-hidden bg-deep transition-[opacity,outline-color] duration-500 ease-lux focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground ${
                   i === selected ? 'outline outline-1 outline-offset-2 outline-gold' : 'opacity-55 hover:opacity-100'
                 }`}
               >

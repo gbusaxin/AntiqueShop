@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
-import { ShoppingBag, Plus, Minus, Check } from 'lucide-react'
+import { ShoppingBag, Minus, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { useCartStore } from '@/store/cartStore'
 import { trackEcommerce } from '@/lib/analytics'
@@ -16,7 +16,8 @@ interface AddToCartButtonProps {
 
 export function AddToCartButton({ product, label, inCartLabel }: AddToCartButtonProps) {
   const t = useTranslations('product')
-  const { items, addItem, updateQuantity, removeItem } = useCartStore()
+  const tCart = useTranslations('cart')
+  const { items, addItem, removeItem } = useCartStore()
   const cartItem = items.find((i) => i.product.id === product.id)
   const quantity = cartItem?.quantity ?? 0
 
@@ -27,25 +28,20 @@ export function AddToCartButton({ product, label, inCartLabel }: AddToCartButton
         animate={{ opacity: 1, scale: 1 }}
         className="flex items-center gap-0 border border-gold/50 bg-card"
       >
+        {/* One-off antiques: the cart caps quantity at 1, so the only action here is removing it */}
         <button
-          onClick={() => quantity === 1 ? removeItem(product.id) : updateQuantity(product.id, quantity - 1)}
+          type="button"
+          onClick={() => removeItem(product.id)}
           className="flex h-12 w-12 items-center justify-center text-gold transition-colors hover:bg-gold/10 hover:text-gold-rich"
-          aria-label={t('decreaseQuantity')}
+          aria-label={tCart('remove')}
         >
-          <Minus size={14} />
+          <Minus size={14} aria-hidden="true" />
         </button>
-        <div className="flex flex-1 items-center justify-center gap-2 border-x border-gold/30 py-3">
-          <Check size={14} className="text-gold-rich" />
+        <div className="flex flex-1 items-center justify-center gap-2 border-l border-gold/30 py-3 pr-12">
+          <Check size={14} aria-hidden="true" className="text-gold-rich" />
           <span className="text-xs uppercase tracking-[0.15em] text-gold">{inCartLabel ?? t('inCart')}</span>
           <span className="font-serif text-base text-gold-rich">{quantity}</span>
         </div>
-        <button
-          onClick={() => updateQuantity(product.id, quantity + 1)}
-          className="flex h-12 w-12 items-center justify-center text-gold transition-colors hover:bg-gold/10 hover:text-gold-rich"
-          aria-label={t('increaseQuantity')}
-        >
-          <Plus size={14} />
-        </button>
       </motion.div>
     )
   }

@@ -1,7 +1,8 @@
-import { createAdminClient } from '@/lib/supabaseServer'
+import { createAdminClient, requireAdminPage } from '@/lib/supabaseServer'
 import { ContactRow } from '@/components/admin/ContactRow'
 
 export default async function AdminContacts() {
+  await requireAdminPage()
   const supabase = createAdminClient()
   const { data: contacts } = await supabase
     .from('contact_requests')

@@ -19,7 +19,8 @@
     "security:audit": "npm audit --audit-level=high --omit=dev",
     "security:secrets": "gitleaks detect --config=.gitleaks.toml --verbose",
     "security:semgrep": "semgrep --config=.semgrep.yml --config=p/owasp-top-ten --config=p/react --config=p/typescript --error --severity=ERROR src/",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:smoke": "playwright test critical.smoke --project=chromium"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

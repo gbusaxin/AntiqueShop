@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { errorSummary } from '@/lib/checkoutMoney'
 import { createAdminClient } from '@/lib/supabaseServer'
 import { syncOrderWithProvider } from '@/lib/paymentProviders'
 import { isValidUUID } from '@/lib/validation'
@@ -31,7 +32,7 @@ export async function GET(request: Request) {
     try {
       await syncOrderWithProvider(supabase, order)
     } catch (err) {
-      console.error('[checkout status] provider sync failed', orderId, err)
+      console.error('[checkout status] provider sync failed', orderId, errorSummary(err))
     }
   }
 

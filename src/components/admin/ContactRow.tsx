@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 interface Contact {
   id: string
@@ -20,15 +21,18 @@ export function ContactRow({ contact }: { contact: Contact }) {
   const [marking, setMarking] = useState(false)
 
   async function markRead() {
-    if (contact.is_read) return
+    if (contact.is_read || marking) return
     setMarking(true)
     try {
-      await fetch(`/api/admin/contacts/${contact.id}`, {
+      const res = await fetch(`/api/admin/contacts/${contact.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_read: true }),
       })
+      if (!res.ok) throw new Error()
       router.refresh()
+    } catch {
+      toast.error('Could not mark the message as read')
     } finally {
       setMarking(false)
     }
@@ -40,7 +44,8 @@ export function ContactRow({ contact }: { contact: Contact }) {
     >
       <button
         type="button"
-        onClick={() => { setExpanded((v) => !v); if (!contact.is_read) markRead() }}
+        onClick={() => { setExpanded((v) => !v); if (!contact.is_read) void markRead() }}
+        aria-expanded={expanded}
         className="flex w-full items-center gap-4 px-5 py-4 text-left"
       >
         <div className="flex-1 min-w-0">
@@ -68,6 +73,10 @@ export function ContactRow({ contact }: { contact: Contact }) {
       {expanded && (
         <div className="border-t border-[var(--border)] px-5 pb-5 pt-4">
           <div className="grid grid-cols-2 gap-4 text-xs md:grid-cols-4">
+            <div>
+              <p className="text-[10px] uppercase text-[var(--admin-accent-text)]">Email</p>
+              <a href={`mailto:${contact.email}`} className="break-all text-[var(--fg)] underline underline-offset-4">{contact.email}</a>
+            </div>
             {contact.phone && (
               <div>
                 <p className="text-[10px] uppercase text-[var(--admin-accent-text)]">Phone</p>

@@ -1,11 +1,22 @@
 import { NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createAdminClient } from '@/lib/supabaseServer'
-import { cancelOrder, markAwaitingPayment, markOrderPaid } from '@/lib/orders'
+import { cancelOrder, markAwaitingPayment } from '@/lib/orders'
+import { errorSummary, settlePaidOrder } from '@/lib/checkoutSettlement'
 import { getStripe } from '@/lib/paymentProviders'
 
 function paymentIntentId(session: Stripe.Checkout.Session): string | null {
   return typeof session.payment_intent === 'string' ? session.payment_intent : (session.payment_intent?.id ?? null)
+}
+
+/** The money Stripe collected, checked against the order before it is marked paid */
+function settleSession(supabase: ReturnType<typeof createAdminClient>, orderId: string, session: Stripe.Checkout.Session) {
+  return settlePaidOrder(
+    supabase,
+    orderId,
+    { provider: 'stripe', id: paymentIntentId(session), amount: (session.amount_total ?? 0) / 100, currency: session.currency ?? '' },
+    'en'
+  )
 }
 
 export async function POST(request: Request) {
@@ -26,7 +37,7 @@ export async function POST(request: Request) {
   try {
     event = stripe.webhooks.constructEvent(body, signature, webhookSecret)
   } catch (err) {
-    console.error('[stripe webhook] signature verification failed', err)
+    console.error('[stripe webhook] signature verification failed', errorSummary(err))
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
@@ -40,7 +51,7 @@ export async function POST(request: Request) {
     if (insertError.code === '23505') {
       return NextResponse.json({ received: true, duplicate: true })
     }
-    console.error('[stripe webhook] failed to record event', insertError)
+    console.error('[stripe webhook] failed to record event', errorSummary(insertError))
     return NextResponse.json({ error: 'DB error' }, { status: 500 })
   }
 
@@ -52,7 +63,7 @@ export async function POST(request: Request) {
         const orderId = session.metadata?.orderId
         if (!orderId) break
         if (session.payment_status === 'paid' || session.payment_status === 'no_payment_required') {
-          await markOrderPaid(supabase, orderId, paymentIntentId(session), 'en')
+          await settleSession(supabase, orderId, session)
         } else {
           await markAwaitingPayment(supabase, orderId, paymentIntentId(session))
         }
@@ -62,7 +73,7 @@ export async function POST(request: Request) {
       case 'checkout.session.async_payment_succeeded': {
         const session = event.data.object
         const orderId = session.metadata?.orderId
-        if (orderId) await markOrderPaid(supabase, orderId, paymentIntentId(session), 'en')
+        if (orderId) await settleSession(supabase, orderId, session)
         break
       }
 
@@ -74,9 +85,10 @@ export async function POST(request: Request) {
         break
       }
 
+      // Fires for partial refunds too; only a full refund closes the order
       case 'charge.refunded': {
         const pi = event.data.object.payment_intent
-        if (pi) {
+        if (pi && event.data.object.refunded) {
           await supabase
             .from('orders')
             .update({ status: 'refunded', updated_at: new Date().toISOString() })
@@ -87,7 +99,7 @@ export async function POST(request: Request) {
       }
     }
   } catch (err) {
-    console.error(`[stripe webhook] failed to handle ${event.type}`, err)
+    console.error(`[stripe webhook] failed to handle ${event.type}`, event.id, errorSummary(err))
     // Forget the event so Stripe's retry is processed instead of skipped as a duplicate
     await supabase.from('webhook_events').delete().eq('id', event.id)
     return NextResponse.json({ error: 'Handler failed' }, { status: 500 })

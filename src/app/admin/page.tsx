@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabaseServer'
+import { createAdminClient, requireAdminPage } from '@/lib/supabaseServer'
 import { DashboardChartsClient } from '@/components/admin/DashboardChartsClient'
 import Link from 'next/link'
 import type { OrderStatus } from '@/types'
@@ -35,6 +35,7 @@ function StatCard({
 }
 
 export default async function AdminDashboard() {
+  await requireAdminPage()
   const supabase = createAdminClient()
 
   const now = new Date()

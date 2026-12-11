@@ -20,7 +20,6 @@ export function FavoriteButton({ item, className = '' }: { item: ProductCardItem
     <button
       type="button"
       data-testid="favorite-toggle"
-      aria-pressed={active}
       aria-label={active ? t('remove') : t('add')}
       title={active ? t('remove') : t('add')}
       onClick={(event) => {

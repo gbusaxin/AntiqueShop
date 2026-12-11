@@ -58,7 +58,7 @@ export default async function LocaleLayout({
               <div className="storefront relative flex min-h-screen flex-col">
                 <ScrollProgress />
                 <Navbar locale={locale} user={navUser} />
-                <main className="flex-1">{children}</main>
+                <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
                 <Footer />
                 <CookieBanner initialConsent={consentCookie === 'accepted' || consentCookie === 'declined' ? consentCookie : null} />
                 <Suspense fallback={null}>

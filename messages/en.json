@@ -2,7 +2,7 @@
   "home": {
     "featured": "Featured Pieces",
     "heritageEyebrow": "Our Heritage",
-    "heritageTitle": "A Century of Curating Exceptional Objects",
+    "heritageTitle": "Decades of Curating Exceptional Objects",
     "heritageFirst": "Founded in 1987 in the heart of Vienna, VintagEmpire has spent decades sourcing and authenticating the finest antique objects from across Europe and beyond. Each piece in our collection is selected for its historical significance, artistic merit, and exceptional condition.",
     "heritageSecond": "We work directly with private estates, auction houses, and specialist dealers to bring you objects that carry genuine provenance — items with stories as beautiful as their form.",
     "heritageLink": "Discover Our Story",
@@ -16,7 +16,11 @@
     "footerRegion": "Region",
     "carouselPrevious": "Previous",
     "carouselNext": "Next",
-    "carouselSlide": "Go to slide {number}"
+    "carouselSlide": "Go to slide {number}",
+    "city": "Vienna",
+    "established": "Est. {year}",
+    "pauseAnimation": "Pause animation",
+    "playAnimation": "Play animation"
   },
   "nav": {
     "home": "Home",
@@ -26,8 +30,8 @@
     "contacts": "Contact",
     "account": "Account",
     "admin": "Administration",
-    "login": "Log in",
-    "logout": "Log out",
+    "login": "Sign in",
+    "logout": "Sign out",
     "register": "Register",
     "myOrders": "My Orders",
     "profile": "Profile",
@@ -35,7 +39,8 @@
     "switchLanguage": "Switch language to {language}",
     "toggleTheme": "Toggle theme",
     "toggleMenu": "Toggle menu",
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "skipToContent": "Skip to main content"
   },
   "hero": {
     "title": "Rare Antique Objects of Exceptional Beauty",
@@ -75,7 +80,7 @@
     "categoryNotFound": "Category not found",
     "selectedCategory": "Category: {name}",
     "clearCategoryFilter": "Clear category filter",
-    "itemCount": "{count, plural, one {# item found} other {# items found}}",
+    "itemCount": "{count, plural, =0 {No items found} one {# item found} other {# items found}}",
     "sortOptions": {
       "newest": "Newest First",
       "priceAscending": "Price: Low to High",
@@ -192,7 +197,7 @@
       "awaitingTitle": "Order received",
       "awaitingHeading": "Awaiting your payment",
       "awaitingDescription": "Your bank is processing the payment — this usually takes a few business days. The piece is reserved for you; we’ll write as soon as the funds arrive and prepare shipping.",
-      "pendingDescription": "Your payment is still being processed. We’ll e-mail a confirmation as soon as it arrives."
+      "pendingDescription": "Your payment is still being processed. We’ll email a confirmation as soon as it arrives."
     },
     "eyebrow": "Secure Purchase",
     "paymentStep": "Payment",
@@ -230,7 +235,7 @@
     },
     "validation": {
       "required": "Required",
-      "invalidEmail": "Invalid email",
+      "invalidEmail": "Please enter a valid email address",
       "selectDeliveryMethod": "Select a delivery method",
       "selectPaymentMethod": "Select a payment method"
     },
@@ -264,10 +269,10 @@
   },
   "auth": {
     "login": {
-      "title": "Log In",
+      "title": "Sign In",
       "email": "Email",
       "password": "Password",
-      "submit": "Log In",
+      "submit": "Sign In",
       "forgotPassword": "Forgot your password?",
       "noAccount": "Don't have an account?",
       "emailPlaceholder": "Email address",
@@ -286,7 +291,7 @@
       "password": "Password",
       "submit": "Create Account",
       "hasAccount": "Already have an account?",
-      "termsConsent": "I agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>",
+      "termsConsent": "I agree to the <terms>Terms of Sale</terms> and <privacy>Privacy Policy</privacy>",
       "termsRequired": "You must accept the terms",
       "error": "Registration failed. Please try again.",
       "submitting": "Creating…",
@@ -329,15 +334,15 @@
     },
     "validation": {
       "required": "Required",
-      "invalidEmail": "Invalid email",
-      "minCharacters": "Min {count} characters"
+      "invalidEmail": "Please enter a valid email address",
+      "minCharacters": "At least {count, plural, one {# character} other {# characters}}"
     }
   },
   "account": {
     "title": "My Account",
     "breadcrumbs": "Breadcrumbs",
     "allOrders": "All orders",
-    "signOut": "Log out",
+    "signOut": "Sign out",
     "profile": {
       "title": "Profile",
       "email": "Email",
@@ -376,7 +381,9 @@
         "payment": "Payment method",
         "notSpecified": "Not specified",
         "shippingCost": "Delivery cost"
-      }
+      },
+      "orderReference": "Order #{number}",
+      "orderShortRef": "#{number}"
     },
     "password": {
       "title": "Password",
@@ -430,10 +437,10 @@
       "phoneOptional": "Phone (optional)",
       "sending": "Sending…",
       "validation": {
-        "nameMin": "Please enter at least {min} characters",
-        "maxLength": "Please enter no more than {max} characters",
-        "email": "Invalid email",
-        "messageMin": "Please write at least {min} characters"
+        "nameMin": "Please enter at least {min, plural, one {# character} other {# characters}}",
+        "maxLength": "Please enter no more than {max, plural, one {# character} other {# characters}}",
+        "email": "Please enter a valid email address",
+        "messageMin": "Please write at least {min, plural, one {# character} other {# characters}}"
       },
       "itemPrefill": "Hello! I am interested in “{name}” (SKU {sku}). "
     },
@@ -446,7 +453,7 @@
   },
   "legal": {
     "offer": {
-      "title": "Public Offer"
+      "title": "Terms of Sale"
     },
     "privacy": {
       "title": "Privacy Policy"
@@ -531,7 +538,9 @@
     "klarna": "Klarna",
     "sbp": "SBP",
     "yooMoney": "YooMoney",
-    "mir": "Mir"
+    "mir": "Mir",
+    "bankCard": "Bank card",
+    "sepaDebit": "SEPA Direct Debit"
   },
   "errors": {
     "general": "Something went wrong. Please try again.",
@@ -541,7 +550,7 @@
     "unexpectedDescription": "An unexpected error occurred. Please try again or return to the homepage."
   },
   "common": {
-    "loading": "Loading...",
+    "loading": "Loading…",
     "save": "Save",
     "cancel": "Cancel",
     "close": "Close",

@@ -13,7 +13,7 @@ export default function BlogError({ reset }: { error: Error & { digest?: string 
       <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[var(--fg-muted)]">{t('errorDescription')}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-5">
         <button onClick={reset} className="border border-primary/40 px-5 py-3 text-sm transition-colors hover:bg-primary/10 active:bg-primary/20">{t('retry')}</button>
-        <Link href="/blog" locale={locale} className="px-2 py-3 text-sm underline underline-offset-4 hover:text-primary">{t('backToBlog')}</Link>
+        <Link href="/blog" locale={locale} className="px-2 py-3 text-sm underline underline-offset-4 hover:text-gold">{t('backToBlog')}</Link>
       </div>
     </section>
   )

@@ -97,7 +97,8 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
                         {
                           name: t('categories.preferences.name'),
                           desc: t('categories.preferences.description'),
-                          always: false,
+                          // Language/region cookies are set on the visitor's own choice whatever the consent, so not "optional"
+                          always: true,
                         },
                       ].map((cat) => (
                         <div key={cat.name} className="rounded border border-input p-3">

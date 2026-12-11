@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { usePathname, useRouter } from '@/i18n/navigation'
 import { TransitionLink } from '@/components/transitions/ViewTransitions'
@@ -42,6 +42,7 @@ export function Navbar({ locale, user }: NavbarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const [mounted, setMounted] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
@@ -61,7 +62,11 @@ export function Navbar({ locale, user }: NavbarProps) {
     if (!open) return
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      toggleRef.current?.focus()
+    }
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = previous
@@ -90,7 +95,15 @@ export function Navbar({ locale, user }: NavbarProps) {
         solid ? 'border-gold/15 shadow-[0_8px_30px_-20px_rgb(0_0_0/0.35)] backdrop-blur-xl' : 'border-transparent'
       }`}
       style={{ backgroundColor: solid ? 'color-mix(in srgb, var(--bg) 86%, transparent)' : 'transparent', viewTransitionName: 'site-header' }}
+      // The open mobile sheet covers the page, so close it once keyboard focus leaves the header (WCAG 2.4.11)
+      onBlur={(event) => { if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-card focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-[0.2em] focus:text-foreground focus:shadow-[var(--shadow-lux)]"
+      >
+        {t('skipToContent')}
+      </a>
       <div
         className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-[padding] duration-500 ease-lux sm:px-6 lg:px-8 ${
           scrolled ? 'py-3' : 'py-5'
@@ -136,7 +149,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                   aria-label={t('switchLanguage', { language: l.toUpperCase() })}
                   aria-pressed={l === activeLocale}
                   onClick={() => router.replace(pathname, { locale: l })}
-                  className={`px-1.5 py-1 text-[10px] uppercase tracking-[0.18em] transition-colors ${
+                  className={`min-h-6 min-w-6 px-1.5 py-1 text-[10px] uppercase tracking-[0.18em] transition-colors ${
                     l === activeLocale
                       ? 'font-semibold text-gold'
                       : 'text-muted-foreground hover:text-foreground'
@@ -172,7 +185,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           <TransitionLink
             href="/favorites"
             data-testid="favorites-link"
-            aria-label={t('favorites')}
+            aria-label={collectionHydrated && favoritesCount > 0 ? `${t('favorites')} (${favoritesCount})` : t('favorites')}
             aria-current={isActive('/favorites') ? 'page' : undefined}
             className={`${iconButton} !hidden sm:!flex`}
           >
@@ -196,7 +209,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           <TransitionLink
             href="/cart"
             data-testid="cart-link"
-            aria-label={t('cart')}
+            aria-label={totalItems > 0 ? `${t('cart')} (${totalItems})` : t('cart')}
             className={iconButton}
           >
             <ShoppingBag size={19} aria-hidden="true" />
@@ -230,13 +243,15 @@ export function Navbar({ locale, user }: NavbarProps) {
           )}
 
           <button
+            ref={toggleRef}
             type="button"
             className={`${iconButton} md:hidden`}
             onClick={() => setOpen((v) => !v)}
             aria-label={t('toggleMenu')}
             aria-expanded={open}
+            aria-controls="mobile-menu"
           >
-            {open ? <X size={20} /> : <Menu size={20} />}
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -244,6 +259,7 @@ export function Navbar({ locale, user }: NavbarProps) {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -292,7 +308,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                         router.replace(pathname, { locale: l })
                         setOpen(false)
                       }}
-                      className={`text-xs uppercase tracking-[0.2em] ${
+                      className={`min-h-6 min-w-6 text-xs uppercase tracking-[0.2em] ${
                         l === activeLocale ? 'font-semibold text-gold' : 'text-muted-foreground'
                       }`}
                     >

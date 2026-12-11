@@ -67,7 +67,7 @@ export default async function BlogArticlePage({ params }: ArticlePageProps) {
       <JsonLd data={jsonLd} />
       <article className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-3xl">
-          <Link href="/blog" locale={locale} className="mb-10 inline-flex items-center gap-2 text-sm underline decoration-primary/40 underline-offset-4 hover:text-primary">
+          <Link href="/blog" locale={locale} className="mb-10 inline-flex items-center gap-2 text-sm underline decoration-primary/40 underline-offset-4 hover:text-gold">
             <ArrowLeft size={16} aria-hidden="true" /> {t('backToBlog')}
           </Link>
           <header>
@@ -91,7 +91,7 @@ export default async function BlogArticlePage({ params }: ArticlePageProps) {
           <ContentText content={localizedBlog(post, locale, 'content')} />
         </div>
         <footer className="mx-auto mt-16 max-w-3xl border-t border-primary/20 pt-8">
-          <Link href="/blog" locale={locale} className="inline-flex items-center gap-2 text-sm underline underline-offset-4 hover:text-primary">
+          <Link href="/blog" locale={locale} className="inline-flex items-center gap-2 text-sm underline underline-offset-4 hover:text-gold">
             <ArrowLeft size={16} aria-hidden="true" /> {t('allArticles')}
           </Link>
         </footer>

@@ -115,7 +115,7 @@ function CategoryFields({ category, saving, setSaving, onOpenChange, onSaved }: 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      const data = await response.json()
+      const data = await response.json().catch(() => ({}))
       if (!response.ok || !data.category) throw new Error(typeof data.error === 'string' ? data.error : 'Unable to save category. Please try again.')
       savedCategory = data.category
     } catch (failure) {

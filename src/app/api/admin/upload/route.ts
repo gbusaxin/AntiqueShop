@@ -52,7 +52,12 @@ export async function POST(request: Request) {
   const user = await requireAdmin()
   if (!user) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const formData = await request.formData()
+  let formData: FormData
+  try {
+    formData = await request.formData()
+  } catch {
+    return NextResponse.json({ error: 'Invalid upload' }, { status: 400 })
+  }
   const file = formData.get('file')
 
   if (!(file instanceof File)) {

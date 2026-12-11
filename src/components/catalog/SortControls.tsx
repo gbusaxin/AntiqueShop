@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter, usePathname } from '@/i18n/navigation'
 
@@ -13,6 +14,7 @@ export function SortControls({ currentSort }: { currentSort: string }) {
   const t = useTranslations('catalog')
   const router = useRouter()
   const pathname = usePathname()
+  const id = useId()
 
   const handleChange = (value: string) => {
     const url = new URL(window.location.href)
@@ -23,10 +25,10 @@ export function SortControls({ currentSort }: { currentSort: string }) {
 
   return (
     <div className="flex items-center gap-3">
-      <label className="shrink-0 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{t('sort')}</label>
+      <label htmlFor={id} className="shrink-0 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{t('sort')}</label>
       <select
+        id={id}
         value={currentSort}
-        aria-label={t('sort')}
         onChange={(e) => handleChange(e.target.value)}
         className="field-lux w-auto cursor-pointer pr-8"
       >

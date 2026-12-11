@@ -1,6 +1,8 @@
 'use client'
 
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Pause, Play } from 'lucide-react'
 import { TransitionLink } from '@/components/transitions/ViewTransitions'
 
 const MATERIALS = ['Porcelain', 'Crystal', 'Pewter', 'Faience', 'Silver', 'Glass', 'Ceramic', 'Wood'] as const
@@ -16,6 +18,9 @@ function Ornament() {
 /** Endless ribbon of materials; each one is a shortcut into the filtered catalogue. */
 export function MaterialsMarquee() {
   const t = useTranslations('catalog')
+  const tHome = useTranslations('home')
+  // Explicit pause for the endlessly scrolling ribbon (WCAG 2.2.2); hover/focus pausing alone isn't enough
+  const [paused, setPaused] = useState(false)
 
   const renderRow = (hidden: boolean) => (
     <ul
@@ -30,7 +35,7 @@ export function MaterialsMarquee() {
             className={`heading-display whitespace-nowrap text-4xl italic transition-colors duration-500 md:text-6xl ${
               i % 2 === 0
                 ? 'text-foreground/85 hover:text-gold'
-                : 'text-transparent [-webkit-text-stroke:1px_rgb(var(--gold-rgb)/0.7)] hover:text-gold'
+                : 'text-transparent [-webkit-text-stroke:1px_rgb(var(--gold-rgb))] hover:text-gold'
             }`}
           >
             {t(`materials.${material}`)}
@@ -43,10 +48,18 @@ export function MaterialsMarquee() {
 
   return (
     <section data-testid="materials-marquee" aria-label={t('filters.material')} className="mask-fade-x group relative overflow-hidden border-y border-gold/15 bg-deep/60 py-8 md:py-10">
-      <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
+      <div className={`flex w-max animate-marquee group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] ${paused ? '[animation-play-state:paused]' : ''}`}>
         {renderRow(false)}
         {renderRow(true)}
       </div>
+      <button
+        type="button"
+        onClick={() => setPaused((v) => !v)}
+        aria-label={paused ? tHome('playAnimation') : tHome('pauseAnimation')}
+        className="absolute bottom-1.5 right-2 flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-gold motion-reduce:hidden"
+      >
+        {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+      </button>
     </section>
   )
 }

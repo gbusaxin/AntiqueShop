@@ -2,8 +2,9 @@
 
 import { useRef } from 'react'
 import Image from 'next/image'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { TransitionLink } from '@/components/transitions/ViewTransitions'
 
 export interface HeroItem {
@@ -25,6 +26,7 @@ interface HeroSectionProps {
 
 /** Circular engraved seal that slowly turns — pure decoration. */
 function RotatingSeal() {
+  const t = useTranslations('home')
   return (
     <div aria-hidden="true" className="relative h-28 w-28 sm:h-32 sm:w-32">
       <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full animate-spin-slow text-gold">
@@ -32,7 +34,7 @@ function RotatingSeal() {
           <path id="seal-circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
         </defs>
         <text fontSize="9.5" letterSpacing="3.2" fill="currentColor" className="font-sans uppercase">
-          <textPath href="#seal-circle">VintagEmpire · Wien · Est. 1987 ·</textPath>
+          <textPath href="#seal-circle">VintagEmpire · {t('city')} · {t('established', { year: 1987 })} ·</textPath>
         </text>
       </svg>
       <div className="absolute inset-[30%] flex items-center justify-center rounded-full border border-gold/40 bg-card/80 backdrop-blur-sm">
@@ -69,6 +71,7 @@ export function HeroSection({
   yearsLabel,
   items = [],
 }: HeroSectionProps) {
+  const t = useTranslations('home')
   const sectionRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] })
   const archY = useTransform(scrollYProgress, [0, 1], ['0%', '12%'])
@@ -76,6 +79,8 @@ export function HeroSection({
   const medallionY = useTransform(scrollYProgress, [0, 1], ['0%', '-40%'])
   const textY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
   const textOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0])
+  // MotionConfig's reducedMotion doesn't cover scroll-linked style values, so drop the parallax here
+  const still = useReducedMotion()
 
   const words = title.trim().split(/\s+/)
   const [main, secondary] = items
@@ -92,9 +97,9 @@ export function HeroSection({
 
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-16 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         {/* Copy */}
-        <motion.div style={{ y: textY, opacity: textOpacity }} className="relative lg:col-span-6">
+        <motion.div style={still ? undefined : { y: textY, opacity: textOpacity }} className="relative lg:col-span-6">
           <p className="hero-rise eyebrow">
-            VintagEmpire · Est. 1987
+            VintagEmpire · {t('established', { year: 1987 })}
           </p>
 
           <h1
@@ -151,11 +156,11 @@ export function HeroSection({
         {/* Exhibit */}
         <div className="relative mx-auto w-full max-w-[26rem] lg:col-span-6 lg:max-w-[30rem]">
           <motion.div
-            style={{ y: archY, animationDelay: '150ms' }}
+            style={{ y: still ? 0 : archY, animationDelay: '150ms' }}
             className="hero-reveal arch relative aspect-[4/5] overflow-hidden bg-deep shadow-[var(--shadow-lux)]"
           >
             {main ? (
-              <motion.div style={{ y: imageY }} className="absolute -inset-y-[8%] inset-x-0">
+              <motion.div style={still ? undefined : { y: imageY }} className="absolute -inset-y-[8%] inset-x-0">
                 <div className="hero-zoom relative h-full w-full" style={{ animationDelay: '150ms' }}>
                   <Image
                     src={main.src}
@@ -178,7 +183,7 @@ export function HeroSection({
 
           {secondary && (
             <motion.div
-              style={{ y: medallionY }}
+              style={still ? undefined : { y: medallionY }}
               className="absolute -left-6 bottom-16 hidden sm:block lg:-left-14"
             >
               <div className="hero-pop" style={{ animationDelay: '800ms' }}>

@@ -93,7 +93,7 @@ export default async function AccountOrdersPage({
                       {t('orderNumber')}
                     </p>
                     <p className="mt-1 font-mono text-sm text-foreground">
-                      #{order.id.slice(0, 8).toUpperCase()}
+                      {t('orderShortRef', { number: order.id.slice(0, 8).toUpperCase() })}
                     </p>
                   </div>
                   <div className="text-right">

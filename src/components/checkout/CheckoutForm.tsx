@@ -66,6 +66,12 @@ function detectWallets(): WalletSupport {
   return { apple_pay: apple, google_pay: !isSafari }
 }
 
+// Payment method id → key in the `payment` messages namespace
+const METHOD_LABEL_KEYS = new Map<string, string>([
+  ['card', 'card'], ['apple_pay', 'applePay'], ['google_pay', 'googlePay'], ['sepa', 'sepaDebit'], ['klarna', 'klarna'],
+  ['bank_card', 'bankCard'], ['sbp', 'sbp'], ['yoo_money', 'yooMoney'], ['mir', 'mir'],
+])
+
 const CHECKOUT_ERRORS = [
   'invalid_request', 'method_unavailable', 'not_available', 'reserved', 'price_changed',
   'not_configured', 'provider_error', 'server_error', 'rate_limited',
@@ -107,6 +113,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
   const [wallets, setWallets] = useState<WalletSupport | null>(null)
   const errorsT = useTranslations('checkout.errors')
   const hintsT = useTranslations('checkout.methodHints')
+  const paymentT = useTranslations('payment')
   const router = useRouter()
   const { items, totalEur } = useCartStore()
   const { region: storeRegion } = useRegionStore()
@@ -358,7 +365,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                         </span>
                         <span className="flex flex-col gap-1">
                           <span className={`text-xs ${checked ? 'text-foreground' : 'text-muted-foreground'}`}>
-                            {locale === 'ru' ? method.label.ru : locale === 'de' ? method.label.de : method.label.en}
+                            {paymentT(METHOD_LABEL_KEYS.get(method.id) ?? method.id)}
                           </span>
                           {hint && checked && (
                             <span className="text-[11px] leading-relaxed text-muted-foreground">{hint}</span>
