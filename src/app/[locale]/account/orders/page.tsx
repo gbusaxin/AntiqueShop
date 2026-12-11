@@ -89,7 +89,7 @@ export default async function AccountOrdersPage({
               <div key={order.id} className="border border-gold/15 p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gold/10 pb-4">
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+                    <p className="text-[11px] uppercase tracking-wide-sm text-muted-foreground">
                       {t('orderNumber')}
                     </p>
                     <p className="mt-1 font-mono text-sm text-foreground">
@@ -97,7 +97,7 @@ export default async function AccountOrdersPage({
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+                    <p className="text-[11px] uppercase tracking-wide-sm text-muted-foreground">
                       {t('date')}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -105,7 +105,7 @@ export default async function AccountOrdersPage({
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+                    <p className="text-[11px] uppercase tracking-wide-sm text-muted-foreground">
                       {t('total')}
                     </p>
                     <p className="mt-1 font-serif text-base text-gold-rich">
@@ -114,7 +114,7 @@ export default async function AccountOrdersPage({
                   </div>
                   <div className="flex items-start">
                     <span
-                      className={`border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${
+                      className={`border px-2.5 py-1 text-[11px] uppercase tracking-wide-sm ${
                         STATUS_STYLES[order.status] ?? 'text-muted-foreground border-gold/20'
                       }`}
                     >
@@ -137,17 +137,17 @@ export default async function AccountOrdersPage({
                           />
                         )}
                         <div>
-                          <p className="text-[10px] text-muted-foreground line-clamp-1">
+                          <p className="text-[11px] text-muted-foreground line-clamp-1">
                             {(item.product && getLocalizedField(item.product as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)) || item.product_snapshot?.name || commonT('item')}
                           </p>
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             {formatPrice(item.price_eur, 'EUR', localeStr)} × {item.quantity}
                           </p>
                         </div>
                       </div>
                     ))}
                     {order.items.length > 3 && (
-                      <p className="self-center text-[10px] text-muted-foreground">
+                      <p className="self-center text-[11px] text-muted-foreground">
                         {t('moreItems', { count: order.items.length - 3 })}
                       </p>
                     )}

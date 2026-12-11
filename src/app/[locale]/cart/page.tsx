@@ -25,8 +25,8 @@ export default async function CartPage({
 
   return (
     <div className="min-h-screen bg-background pt-20 text-foreground">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-12 border-b border-gold/15 pb-10">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-12">
           <p className="eyebrow">{t('eyebrow')}</p>
           <h1 className="heading-display mt-5 text-5xl text-foreground md:text-6xl">{t('title')}</h1>
         </div>

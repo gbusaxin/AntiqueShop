@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react'
 import { useTranslations } from 'next-intl'
-import { motion } from 'framer-motion'
 import { ProductCard, type ProductCardItem } from '@/components/ProductCard'
 import { useCollectionStore } from '@/store/collectionStore'
 import { useCollectionHydrated } from '@/store/useStoreHydrated'
@@ -25,19 +24,13 @@ export function RecentlyViewed({ current, locale }: { current: ProductCardItem; 
   if (!hydrated || !others.length) return null
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className="mt-28 border-t border-gold/15 pt-20"
-    >
+    <section className="mt-28 border-t border-gold/15 pt-20">
       <h2 className="heading-display mb-12 text-4xl text-foreground md:text-5xl">{t('recentlyViewed')}</h2>
       <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {others.map((item) => (
           <ProductCard key={item.id} product={item} locale={locale} />
         ))}
       </div>
-    </motion.section>
+    </section>
   )
 }

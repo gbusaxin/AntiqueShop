@@ -24,7 +24,13 @@
   --card-rgb: 255 253 248;
   --deep-rgb: 236 228 214;
   --grain-opacity: .045;
-  --shadow-lux: 0 1px 2px rgb(60 40 15 / .06), 0 18px 40px -18px rgb(60 40 15 / .28);
+  /* One soft shadow, kept for floating layers only (menus, toasts, lightbox) — surfaces use hairlines */
+  --shadow-lux: 0 1px 2px rgb(60 40 15 / .05), 0 16px 36px -22px rgb(60 40 15 / .3);
+  /* Motion: one curve, three durations. Everything slow and decelerating, nothing bouncy. */
+  --ease-lux: cubic-bezier(.22, 1, .36, 1);
+  --dur-press: 160ms;
+  --dur-ui: 450ms;
+  --dur-reveal: 800ms;
   color-scheme: light;
 }
 
@@ -44,7 +50,7 @@
   --card-rgb: 27 23 19;
   --deep-rgb: 10 9 7;
   --grain-opacity: .06;
-  --shadow-lux: 0 1px 2px rgb(0 0 0 / .4), 0 24px 48px -20px rgb(0 0 0 / .7);
+  --shadow-lux: 0 1px 2px rgb(0 0 0 / .35), 0 20px 44px -24px rgb(0 0 0 / .7);
   color-scheme: dark;
 }
 
@@ -94,7 +100,7 @@ body {
     gap: .75rem;
     font-size: 11px;
     font-weight: 500;
-    letter-spacing: .32em;
+    letter-spacing: .24em;
     text-transform: uppercase;
     color: rgb(var(--gold-rgb));
   }
@@ -125,53 +131,11 @@ body {
     text-wrap: balance;
   }
 
-  /* Primary CTA: inverted ink button with a light sweep on hover */
-  .btn-lux {
-    position: relative;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .75rem;
-    overflow: hidden;
-    background: var(--fg);
-    color: var(--bg);
-    padding: 1rem 2.25rem;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: .25em;
-    text-transform: uppercase;
-    transition: background-color .4s ease, color .4s ease, box-shadow .4s ease, transform .4s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .btn-lux::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(110deg, transparent 30%, rgb(var(--gold-rgb) / .55) 50%, transparent 70%);
-    transform: translateX(-110%);
-    transition: transform .9s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .btn-lux:hover {
-    box-shadow: var(--shadow-lux);
-  }
-
-  .btn-lux:hover::after {
-    transform: translateX(110%);
-  }
-
-  .btn-lux:active {
-    transform: translateY(1px);
-  }
-
-  .btn-lux:disabled {
-    opacity: .55;
-    cursor: not-allowed;
-  }
-
-  /* Secondary CTA: hairline with a fill rising from the bottom */
+  /*
+   * Buttons — one pair, square, letter-spaced. Hover is a solid wipe (a curtain drawn across, not a
+   * shine); press settles the button by 2%. Hover is gated to real pointers so taps don't stick.
+   */
+  .btn-lux,
   .btn-ghost {
     position: relative;
     isolation: isolate;
@@ -180,43 +144,78 @@ body {
     justify-content: center;
     gap: .75rem;
     overflow: hidden;
-    border: 1px solid rgb(var(--gold-rgb) / .55);
-    color: var(--fg);
-    padding: calc(1rem - 1px) 2.25rem;
+    padding: 1rem 2.25rem;
     font-size: 11px;
     font-weight: 500;
-    letter-spacing: .25em;
+    letter-spacing: .24em;
     text-transform: uppercase;
-    transition: color .45s ease, border-color .45s ease;
+    transition: transform var(--dur-press) var(--ease-lux), color var(--dur-ui) ease, border-color var(--dur-ui) ease;
   }
 
+  .btn-lux::before,
   .btn-ghost::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: rgb(var(--gold-rgb) / .12);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 600ms var(--ease-lux);
   }
 
-  .btn-ghost:hover {
-    border-color: rgb(var(--gold-rgb));
+  /* Primary: ink, with bronze drawn in from the left */
+  .btn-lux {
+    background: var(--fg);
+    color: var(--bg);
   }
 
-  .btn-ghost:hover::before {
-    transform: scaleY(1);
+  .btn-lux::before {
+    background: rgb(var(--gold-rich-rgb));
   }
 
-  /* Underline that draws itself on hover */
+  /* Secondary: a hairline, filled with ink on hover */
+  .btn-ghost {
+    border: 1px solid rgb(var(--gold-rgb) / .6);
+    color: var(--fg);
+    padding: calc(1rem - 1px) calc(2.25rem - 1px);
+  }
+
+  .btn-ghost::before {
+    background: var(--fg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-lux:hover:not(:disabled)::before,
+    .btn-ghost:hover:not(:disabled)::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--fg);
+      color: var(--bg);
+    }
+  }
+
+  .btn-lux:active:not(:disabled),
+  .btn-ghost:active:not(:disabled) {
+    transform: scale(.98);
+  }
+
+  .btn-lux:disabled,
+  .btn-ghost:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  /* Underline that draws itself on hover (left to right in, out to the right) */
   .link-lux {
     background-image: linear-gradient(currentColor, currentColor);
     background-position: 100% 100%;
     background-repeat: no-repeat;
     background-size: 0 1px;
     padding-bottom: 2px;
-    transition: background-size .5s cubic-bezier(.22, 1, .36, 1), color .3s ease;
+    transition: background-size 600ms var(--ease-lux), color .3s ease;
   }
 
   .link-lux:hover,
@@ -250,11 +249,57 @@ body {
     border-radius: 999px 999px 0 0;
   }
 
-  .text-gilded {
-    background: linear-gradient(100deg, rgb(var(--gold-rich-rgb)) 0%, rgb(var(--gold-rgb)) 45%, rgb(var(--gold-rich-rgb)) 90%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  /* Prices and figures: lining, tabular in columns (totals line up); serif display prices keep old-style */
+  .num {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .num-oldstyle {
+    font-variant-numeric: oldstyle-nums proportional-nums;
+  }
+
+  /* Long-form copy from the CMS (ContentText): book measure, display-face headings, hairline rules */
+  .prose-lux > div {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  }
+
+  .prose-lux :is(h1, h2, h3, h4) {
+    margin-top: 2.5rem;
+    font-family: var(--font-cormorant), 'Cormorant Garamond', serif;
+    font-size: 1.875rem;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--fg);
+  }
+
+  .prose-lux hr {
+    margin-block: 2.5rem;
+    border-color: rgb(var(--gold-rgb) / .2);
+  }
+
+  .prose-lux blockquote {
+    border-left: 1px solid rgb(var(--gold-rgb));
+    font-family: var(--font-cormorant), 'Cormorant Garamond', serif;
+    font-size: 1.375rem;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .prose-lux a {
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--gold-rgb) / .5);
+    text-underline-offset: 4px;
+  }
+
+  /* Small-caps label: the one quiet label style for definition lists and table heads */
+  .label-caps {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
   }
 
   .mask-fade-x {
@@ -274,17 +319,18 @@ body {
     color: var(--fg);
     padding: .6rem .75rem;
     font-size: 12px;
-    transition: border-color .3s ease, box-shadow .3s ease;
+    transition: border-color .3s ease;
   }
 
   .field-lux::placeholder {
     color: var(--fg-muted);
   }
 
+  /* A crisp 1px ring that sits on the border — no glow */
   .field-lux:focus {
     border-color: rgb(var(--gold-rgb));
-    box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / .15);
-    outline: none;
+    outline: 1px solid rgb(var(--gold-rgb));
+    outline-offset: 0;
   }
 }
 
@@ -292,17 +338,52 @@ body {
   .animate-marquee,
   .animate-spin-slow,
   .animate-scroll-cue,
-  .animate-shimmer,
-  .animate-page-in {
+  .animate-shimmer {
     animation: none !important;
   }
 
-  .btn-lux::after,
+  .btn-lux::before,
   .btn-ghost::before,
   .frame-gilt::after,
-  .link-lux {
+  .link-lux,
+  .header-rule,
+  .header-bar {
     transition: none !important;
   }
+
+  .btn-lux:active,
+  .btn-ghost:active {
+    transform: none !important;
+  }
+}
+
+/* Site header: condenses on scroll by sliding up 8px (transform only), its ground fades in and a
+   hairline draws out from the centre. Classes are toggled by Navbar.tsx via data-scrolled. */
+.header-bar {
+  transition: transform 700ms var(--ease-lux);
+}
+
+.header-ground {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.header-rule {
+  transform: scaleX(0);
+  transition: transform 900ms var(--ease-lux);
+}
+
+[data-scrolled='true'].header-bar {
+  transform: translateY(-8px);
+}
+
+[data-scrolled='true'] .header-ground,
+[data-menu='true'] .header-ground {
+  opacity: 1;
+}
+
+[data-scrolled='true'] .header-rule {
+  transform: scaleX(1);
 }
 
 /* Scroll reveal, driven by the scroll position on the compositor (no JS, works in server components).
@@ -527,34 +608,30 @@ body {
 
 /* ───────────── Page transitions (View Transitions API, see ViewTransitions.tsx) ───────────── */
 
+/* A turned leaf: the old page dims and drifts up a little, the new one rises 12px into place.
+   No delay and no blur, so the new page is readable from the first frame (and scroll restoration is
+   untouched — the browser only animates snapshots). */
 @keyframes vt-leaf-out {
   to {
     opacity: 0;
-    transform: translateY(-14px) scale(.992);
-    filter: blur(3px);
+    transform: translateY(-8px);
   }
 }
 
 @keyframes vt-leaf-in {
   from {
     opacity: 0;
-    transform: translateY(28px);
-    clip-path: inset(8% 0 0 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    clip-path: inset(0 0 0 0);
+    transform: translateY(12px);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
-    animation: vt-leaf-out 420ms cubic-bezier(.4, 0, .2, 1) both;
+    animation: vt-leaf-out 280ms cubic-bezier(.4, 0, 1, 1) both;
   }
 
   ::view-transition-new(root) {
-    animation: vt-leaf-in 900ms cubic-bezier(.22, 1, .36, 1) 140ms both;
+    animation: vt-leaf-in 700ms var(--ease-lux) both;
   }
 
   /* The photo of the chosen piece travels from its card into the gallery */
@@ -579,45 +656,85 @@ body {
   z-index: 70;
 }
 
-/* Home hero entrance — CSS, not JS, so it plays from the first paint (faster LCP than waiting for hydration) */
+/* Cookie banner entrance — CSS, so it plays from the first paint without waiting for hydration */
 @keyframes hero-rise {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes hero-word {
-  from { transform: translateY(110%); }
-  to { transform: none; }
-}
-@keyframes hero-line {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-@keyframes hero-reveal {
-  from { clip-path: inset(100% 0% 0% 0%); }
-  to { clip-path: inset(0% 0% 0% 0%); }
-}
-@keyframes hero-zoom {
-  from { transform: scale(1.15); }
-  to { transform: scale(1); }
-}
-@keyframes hero-pop {
-  from { opacity: 0; transform: scale(.85); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes hero-seal {
-  from { opacity: 0; transform: rotate(-40deg); }
-  to { opacity: 1; transform: none; }
-}
 .hero-rise { animation: hero-rise .9s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.hero-word { animation: hero-word 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.hero-line { animation: hero-line 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.hero-reveal { animation: hero-reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.hero-zoom { animation: hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.hero-pop { animation: hero-pop 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.hero-seal { animation: hero-seal 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-rise, .hero-word, .hero-line, .hero-reveal, .hero-zoom, .hero-pop, .hero-seal {
+  .hero-rise {
     animation: none !important;
   }
 }
+
+/* === home === */
+/* Home hero entrance: plain CSS so it plays from the first paint, before hydration (LCP). */
+@keyframes hm-mask-up { from { transform: translateY(105%); } }
+@keyframes hm-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes hm-fade { from { opacity: 0; } }
+/* Starts 70% open, not fully clipped: a zero-area first paint would push LCP to the end of the reveal */
+@keyframes hm-unveil { from { clip-path: inset(0 0 30% 0); } }
+@keyframes hm-settle { from { transform: scale(1.14); } }
+@keyframes hm-rule { from { transform: scaleX(0); } }
+
+.hm-mask-up { animation: hm-mask-up 1s cubic-bezier(.22, 1, .36, 1) both; }
+.hm-rise { animation: hm-rise .9s cubic-bezier(.22, 1, .36, 1) both; }
+.hm-fade { animation: hm-fade .8s ease both; }
+.hm-unveil { animation: hm-unveil 1.2s cubic-bezier(.22, 1, .36, 1) both; }
+.hm-settle { animation: hm-settle 2s cubic-bezier(.22, 1, .36, 1) both; }
+.hm-rule { animation: hm-rule 1.1s cubic-bezier(.22, 1, .36, 1) both; transform-origin: left; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-mask-up, .hm-rise, .hm-fade, .hm-unveil, .hm-settle, .hm-rule {
+    animation: none !important;
+  }
+}
+/* === /home === */
+
+/* === catalog === */
+/* Catalogue + product page motion. Entrances are CSS so they play from the first paint (no wait for
+   hydration), run on the compositor, and fill only `backwards` so hover transforms take over after. */
+@keyframes cat-rise { from { transform: translateY(105%); } }
+@keyframes cat-draw { from { transform: scaleX(0); } }
+@keyframes cat-fade { from { opacity: 0; } }
+/* Partly open from the first frame so the first-row photo (catalog LCP) paints immediately */
+@keyframes cat-unveil { from { clip-path: inset(0 0 30% 0); } }
+@keyframes cat-settle { from { transform: scale(1.12); } }
+@keyframes cat-photo-in { from { opacity: 0; transform: scale(1.02); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A line of display type rising out of its own mask (parent needs overflow:hidden) */
+  .cat-rise { animation: cat-rise 1s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .cat-draw { transform-origin: left; animation: cat-draw 1.2s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .cat-fade { animation: cat-fade .9s cubic-bezier(.22, 1, .36, 1) backwards; }
+
+  /* Grid lots: the vitrine is unveiled bottom-up while the photo settles, then the label appears.
+     Plays once when a card mounts (first load, filter or page change); --i staggers the first rows. */
+  .cat-lot { animation: cat-unveil 1s cubic-bezier(.22, 1, .36, 1) calc(var(--i, 0) * 70ms) backwards; }
+  .cat-lot [data-vt-photo] { animation: cat-settle 1.4s cubic-bezier(.22, 1, .36, 1) calc(var(--i, 0) * 70ms) backwards; }
+  .cat-lot-label { animation: cat-fade .8s cubic-bezier(.22, 1, .36, 1) calc(var(--i, 0) * 70ms + 250ms) backwards; }
+
+  /* Gallery: the next photo crossfades over the previous one */
+  .cat-photo-in { animation: cat-photo-in .8s cubic-bezier(.22, 1, .36, 1) both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-photo-in { animation: cat-fade .3s ease both; }
+}
+
+/* Add-to-cart curtain: the dark button wipes away to reveal the "in cart" state beneath */
+.cat-curtain {
+  clip-path: inset(0 0 0 0);
+}
+.cat-curtain[data-state='off'] {
+  clip-path: inset(0 0 0 100%);
+}
+.cat-curtain[data-animate] {
+  transition: clip-path .75s cubic-bezier(.22, 1, .36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-curtain[data-animate] { transition: none; }
+}
+/* === /catalog === */

@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabaseServer'
 import { getLocalizedField } from '@/lib/getLocalizedField'
 import type { Locale } from '@/types'
 import { getSiteContent } from '@/components/SiteContentPage'
-import { ContentText, contentPlaceholder, localizedContent } from '@/components/admin/MarkdownEditor'
+import { ContentText, localizedContent } from '@/components/admin/MarkdownEditor'
 import { pageMetadata } from '@/lib/seo'
 
 
@@ -53,11 +53,14 @@ export default async function ContactsPage({
     getTranslations({ locale, namespace: 'contacts' }),
   ])
   const defaultTitle = t('title')
+  // The intro is optional: hidden until the owner writes real copy in the admin (no placeholder on the live page)
+  const intro = localizedContent(item, locale, 'content')?.trim()
+  const hasIntro = !!intro && !intro.includes('/admin/content')
   return (
     <ContactsClient
       locale={locale}
       title={localizedContent(item, locale, 'title') || defaultTitle}
-      content={<ContentText content={localizedContent(item, locale, 'content') || contentPlaceholder(locale)} />}
+      content={hasIntro ? <ContentText content={intro} /> : null}
       metadata={item?.metadata ?? {}}
       defaultMessage={defaultMessage}
     />

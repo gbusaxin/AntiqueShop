@@ -17,8 +17,9 @@ interface PhotoGalleryProps {
 
 export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
   const [selected, setSelected] = useState(0)
-  // Crossfade only when the visitor switches photos — the first photo arrives via the page transition
-  const [switched, setSwitched] = useState(false)
+  // The photo being replaced stays underneath while the new one crossfades in over it.
+  // null = nothing to crossfade (the first photo arrives via the page transition).
+  const [previous, setPrevious] = useState<number | null>(null)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const imageButtonRef = useRef<HTMLButtonElement>(null)
   const loupeRef = useRef<HTMLDivElement>(null)
@@ -57,6 +58,12 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
     if (imageButtonRef.current) delete imageButtonRef.current.dataset.loupe
   }
 
+  function select(index: number) {
+    if (index === selected) return
+    setPrevious(selected)
+    setSelected(index)
+  }
+
   if (!images.length) {
     return (
       <div className="flex aspect-[4/5] items-center justify-center bg-deep">
@@ -83,6 +90,16 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
           aria-label={t('galleryZoom')}
           className="group frame-gilt relative aspect-[4/5] max-h-[min(72vh,42rem)] w-full min-w-0 flex-1 cursor-zoom-in overflow-hidden bg-deep [@media(hover:hover)_and_(pointer:fine)]:data-[loupe=on]:cursor-none"
         >
+          {previous !== null && (
+            <Image
+              key={`previous-${previous}`}
+              src={images.at(previous) ?? images[0]}
+              alt=""
+              fill
+              sizes="(max-width: 640px) 80vw, (max-width: 1024px) 90vw, 55vw"
+              className="object-contain p-6"
+            />
+          )}
           <Image
             key={selected}
             src={images.at(selected) ?? images[0]}
@@ -90,7 +107,8 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
             fill
             // Real width on phones is the screen minus page padding and the frame's inset
             sizes="(max-width: 640px) 80vw, (max-width: 1024px) 90vw, 55vw"
-            className={`object-contain p-6 ${switched ? 'animate-fade-in' : ''}`}
+            className={`object-contain p-6 ${previous !== null ? 'cat-photo-in' : ''}`}
+            onAnimationEnd={() => setPrevious(null)}
             priority={selected === 0}
             // The first photo is the page's LCP element: fetch it ahead of scripts and other images
             fetchPriority={selected === 0 ? 'high' : 'auto'}
@@ -101,7 +119,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
             className="pointer-events-none absolute left-0 top-0 z-10 hidden [@media(hover:hover)_and_(pointer:fine)]:block"
             style={{ width: LOUPE_SIZE, height: LOUPE_SIZE }}
           >
-            <div className="h-full w-full scale-90 overflow-hidden rounded-full bg-deep opacity-0 shadow-[0_18px_50px_-12px_rgb(0_0_0/0.55),inset_0_0_0_1px_rgb(var(--gold-rgb)/0.9),0_0_0_5px_rgb(var(--gold-rgb)/0.18)] transition-[transform,opacity] duration-200 ease-lux group-data-[loupe=on]:scale-100 group-data-[loupe=on]:opacity-100 motion-reduce:scale-100">
+            <div className="h-full w-full scale-90 overflow-hidden border border-gold/80 bg-deep opacity-0 transition-[transform,opacity] duration-200 ease-lux group-data-[loupe=on]:scale-100 group-data-[loupe=on]:opacity-100 motion-reduce:scale-100">
               <div ref={lensRef} className="relative origin-top-left">
                 {loupeArmed && (
                   <Image
@@ -123,15 +141,12 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
               <button
                 key={i}
                 type="button"
-                onClick={() => {
-                  setSwitched(true)
-                  setSelected(i)
-                }}
+                onClick={() => select(i)}
                 aria-label={t('galleryThumbnail', { number: i + 1 })}
                 aria-pressed={i === selected}
                 // Inset, high-contrast focus ring: the outer gold outline already marks the selected photo
-                className={`relative h-20 w-20 shrink-0 overflow-hidden bg-deep transition-[opacity,outline-color] duration-500 ease-lux focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground ${
-                  i === selected ? 'outline outline-1 outline-offset-2 outline-gold' : 'opacity-55 hover:opacity-100'
+                className={`relative h-20 w-20 shrink-0 overflow-hidden bg-deep outline outline-1 transition-[opacity,outline-color,outline-offset] duration-500 ease-lux focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground ${
+                  i === selected ? 'outline-offset-2 outline-gold' : 'outline-offset-[-1px] outline-transparent opacity-55 hover:opacity-100'
                 }`}
               >
                 <Image src={img} alt="" fill sizes="80px" className="object-contain p-1" />
@@ -147,10 +162,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
         open={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
         triggerRef={imageButtonRef}
-        onSelect={(index) => {
-          setSwitched(true)
-          setSelected(index)
-        }}
+        onSelect={select}
       />
     </>
   )

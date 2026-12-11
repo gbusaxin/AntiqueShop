@@ -7,6 +7,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 
 const COOKIE_KEY = 'cookie_consent'
+/** Dispatched by the footer's "Cookie settings" link to reopen the choices */
+export const OPEN_COOKIE_SETTINGS = 'cookie-settings-open'
 
 type ConsentState = 'accepted' | 'declined' | null
 
@@ -32,8 +34,14 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
       setConsent(e.newValue === 'accepted' || e.newValue === 'declined' ? e.newValue : null)
     }
 
+    const onOpen = () => setShowChoices(true)
+
     window.addEventListener('storage', onStorageChange)
-    return () => window.removeEventListener('storage', onStorageChange)
+    window.addEventListener(OPEN_COOKIE_SETTINGS, onOpen)
+    return () => {
+      window.removeEventListener('storage', onStorageChange)
+      window.removeEventListener(OPEN_COOKIE_SETTINGS, onOpen)
+    }
   }, [])
 
   function choose(consent: 'accepted' | 'declined') {
@@ -44,29 +52,20 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
     window.dispatchEvent(new CustomEvent('cookie-consent-changed', { detail: { consent } }))
   }
 
-  if (consent !== null && !showChoices) {
-    return (
-      <button
-        type="button"
-        onClick={() => setShowChoices(true)}
-        className="fixed bottom-4 left-4 z-[100] border border-input bg-background px-3 py-2 text-sm text-foreground hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        {t('settings')}
-      </button>
-    )
-  }
+  // Once chosen, the banner is gone; the footer's "Cookie settings" link reopens it
+  if (consent !== null && !showChoices) return null
 
   return (
       <div
-        className="hero-rise fixed bottom-0 left-0 right-0 z-[100] border-t border-gold/25 bg-card text-foreground shadow-[0_-20px_40px_-30px_rgb(0_0_0/0.4)]"
+        className="hero-rise fixed bottom-0 left-0 right-0 z-[100] border-t border-gold/30 bg-card text-foreground"
       >
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex-1 pr-4">
-              <p className="text-sm leading-relaxed text-foreground">
+              <p className="max-w-[68ch] text-sm leading-relaxed text-foreground">
                 {t.rich('disclosure', {
                   privacy: (chunks) => (
-                    <Link href="/legal/privacy" className="underline decoration-primary/50 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                    <Link href="/legal/privacy" className="underline decoration-gold/50 underline-offset-4 transition-colors hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                       {chunks}
                     </Link>
                   ),
@@ -79,10 +78,10 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     className="overflow-hidden"
                   >
-                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-gold/15 pt-4 sm:grid-cols-3">
                       {[
                         {
                           name: t('categories.essential.name'),
@@ -101,14 +100,12 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
                           always: true,
                         },
                       ].map((cat) => (
-                        <div key={cat.name} className="rounded border border-input p-3">
+                        <div key={cat.name}>
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium uppercase tracking-wider text-primary">
+                            <span className="label-caps !text-foreground">
                               {cat.name}
                             </span>
-                            <span
-                              className="text-xs text-muted-foreground"
-                            >
+                            <span className="text-xs italic text-muted-foreground">
                               {cat.always ? t('alwaysOn') : t('optional')}
                             </span>
                           </div>
@@ -122,7 +119,7 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
 
               <button
                 onClick={() => setShowDetails((v) => !v)}
-                className="mt-2 text-sm text-foreground underline decoration-primary/50 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="mt-2 min-h-6 text-sm text-foreground underline decoration-gold/50 underline-offset-4 transition-colors hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {showDetails ? t('hideDetails') : t('details')}
               </button>
@@ -131,7 +128,7 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => choose('declined')}
-                className="border border-primary/40 px-5 py-2 text-sm uppercase tracking-wider text-primary transition-colors hover:border-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="btn-ghost !px-5 !py-2.5"
               >
                 {t('decline')}
               </button>
@@ -143,10 +140,10 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
               </button>
               <button
                 onClick={() => choose('declined')}
-                className="text-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex h-10 w-10 items-center justify-center text-foreground transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 aria-label={tCommon('close')}
               >
-                <X size={16} />
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
           </div>

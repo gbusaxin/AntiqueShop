@@ -92,7 +92,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                     <button
                       type="button"
                       aria-label={t('galleryCloseZoom')}
-                      className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
+                      className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center border border-white/25 text-white transition-colors hover:border-white/70"
                     >
                       <X size={24} aria-hidden="true" />
                     </button>
@@ -104,7 +104,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                         type="button"
                         aria-label={t('galleryPrevious')}
                         onClick={() => emblaApi?.scrollPrev()}
-                        className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 sm:left-4"
+                        className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/25 bg-black/40 text-white transition-colors hover:border-white/70 sm:left-4"
                       >
                         <ChevronLeft size={28} aria-hidden="true" />
                       </button>
@@ -112,7 +112,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                         type="button"
                         aria-label={t('galleryNext')}
                         onClick={() => emblaApi?.scrollNext()}
-                        className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 sm:right-4"
+                        className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/25 bg-black/40 text-white transition-colors hover:border-white/70 sm:right-4"
                       >
                         <ChevronRight size={28} aria-hidden="true" />
                       </button>
@@ -148,7 +148,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                           // 24px hit area (WCAG 2.5.8) around the small visual dot
                           className="group flex h-6 min-w-6 shrink-0 items-center justify-center px-1"
                         >
-                          <span aria-hidden="true" className={`h-3 rounded-full transition-all ${selectedIndex === index ? 'w-8 bg-white' : 'w-3 bg-white/40 group-hover:bg-white/70'}`} />
+                          <span aria-hidden="true" className={`h-px w-6 transition-colors duration-500 ${selectedIndex === index ? 'bg-white' : 'bg-white/30 group-hover:bg-white/70'}`} />
                         </button>
                       ))}
                     </div>

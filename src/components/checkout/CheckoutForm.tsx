@@ -36,7 +36,7 @@ function InputField({
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
   return (
     <div>
-      <label className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{label}</label>
+      <label className="mb-1.5 block text-[11px] uppercase tracking-wide-sm text-muted-foreground">{label}</label>
       <input
         {...props}
         className="field-lux !px-4 !py-3 !text-sm"
@@ -239,7 +239,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               >
                 {s}
               </div>
-              <span className={`text-[10px] uppercase tracking-[0.15em] ${s === step ? 'text-foreground' : 'text-muted-foreground'}`}>
+              <span className={`text-[11px] uppercase tracking-wide-sm ${s === step ? 'text-foreground' : 'text-muted-foreground'}`}>
                 {s === 1 ? cartT('shipping') : t('paymentStep')}
               </span>
               {s < 2 && <div className="h-px w-8 bg-primary/15" />}
@@ -287,7 +287,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               </div>
 
               <div>
-                <p className="mb-3 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('shippingMethod')}</p>
+                <p className="mb-3 text-[11px] uppercase tracking-wide-sm text-muted-foreground">{t('shippingMethod')}</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {[
                     { value: 'standard', label: t('delivery.standard'), time: t('delivery.days', { min: 7, max: 14 }) },
@@ -303,7 +303,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                     >
                       <input type="radio" value={opt.value} {...register('deliveryMethod')} className="sr-only" />
                       <span className="text-xs text-foreground">{opt.label}</span>
-                      <span className="text-[10px] text-muted-foreground">{opt.time}</span>
+                      <span className="text-[11px] text-muted-foreground">{opt.time}</span>
                     </label>
                   ))}
                 </div>
@@ -312,7 +312,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <button
                 type="button"
                 onClick={goToStep2}
-                className="mt-2 flex items-center justify-center border border-primary/40 bg-primary/10 py-4 text-xs uppercase tracking-[0.2em] text-foreground transition-colors hover:bg-primary/20"
+                className="mt-2 flex items-center justify-center border border-primary/40 bg-primary/10 py-4 text-xs uppercase tracking-label text-foreground transition-colors hover:bg-primary/20"
               >
                 {t('continueToPayment')} →
               </button>
@@ -329,9 +329,9 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               className="flex flex-col gap-6"
             >
               <div data-testid="payment-section">
-                <p className="mb-4 text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('paymentMethod')}</p>
+                <p className="mb-4 text-[11px] uppercase tracking-wide-sm text-muted-foreground">{t('paymentMethod')}</p>
                 {provider === 'yookassa' && (
-                  <p className="mb-3 text-[10px] text-muted-foreground">
+                  <p className="mb-3 text-[11px] text-muted-foreground">
                     {t('yookassaNotice')}
                   </p>
                 )}
@@ -422,10 +422,10 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                     />
                   )}
                   <div>
-                    <p className="text-[10px] text-muted-foreground line-clamp-1">
+                    <p className="text-[11px] text-muted-foreground line-clamp-1">
                       {getLocalizedField(item.product as unknown as Record<string, string | null | undefined>, 'name', locale) || commonT('item')}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">×{item.quantity}</p>
+                    <p className="text-[11px] text-muted-foreground">×{item.quantity}</p>
                   </div>
                 </div>
                 <p className="shrink-0 text-xs text-foreground">
@@ -440,7 +440,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <span>{formatPrice(totalEur, 'EUR', localeStr)}</span>
             </div>
             <div className="flex justify-between border-t border-primary/10 pt-2">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{cartT('total')}</span>
+              <span className="text-[11px] uppercase tracking-wide-sm text-muted-foreground">{cartT('total')}</span>
               <span className="font-serif text-base text-foreground">
                 {formatPrice(totalEur, 'EUR', localeStr)}
               </span>

@@ -17,7 +17,6 @@ import { ProductViewEvent } from '@/components/analytics/ProductViewEvent'
 import { RecentlyViewed } from '@/components/favorites/RecentlyViewed'
 import { FavoriteButton } from '@/components/favorites/FavoriteButton'
 import { ProductCard, type ProductCardItem } from '@/components/ProductCard'
-import { AnimatedSection } from '@/components/ui/AnimatedSection'
 import { JsonLd } from '@/components/JsonLd'
 import { cookies, headers } from 'next/headers'
 import type { Product, Locale, Region } from '@/types'
@@ -177,6 +176,7 @@ export default async function ProductPage({
   const cardItem: ProductCardItem = {
     id: product.id,
     slug: product.slug,
+    sku: product.sku,
     name_ru: product.name_ru,
     name_en: product.name_en,
     name_de: product.name_de,
@@ -185,13 +185,16 @@ export default async function ProductPage({
     price_eur: product.price_eur,
   }
 
+  const country = countryName(product.country_of_origin, locale)
+  // The lot's particulars, in the order a printed catalogue gives them
   const specs = [
+    { label: t('year'), value: product.year_circa ? t('circa', { year: product.year_circa }) : null },
+    { label: t('country'), value: country },
     { label: t('material'), value: product.material ? material : null },
     { label: t('size'), value: product.size },
+    { label: catalog('filters.category'), value: categoryName || null },
   ].filter((spec): spec is { label: string; value: string } => Boolean(spec.value))
 
-  const country = countryName(product.country_of_origin, locale)
-  const subtitle = [product.year_circa ? t('circa', { year: product.year_circa }) : null, country].filter(Boolean).join(' · ')
   const [leadParagraph, ...restParagraphs] = (description ?? '').split('\n').map((para) => para.trim()).filter(Boolean)
 
   return (
@@ -203,7 +206,7 @@ export default async function ProductPage({
         <ProductViewEvent item={{ id: product.sku || product.id, name, price: product.price_eur ?? 0, category: categoryName || null }} />
       )}
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
-        <nav aria-label={t('breadcrumbs')} className="mb-10 flex min-w-0 items-center gap-3 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+        <nav aria-label={t('breadcrumbs')} className="mb-10 flex min-w-0 items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
           <TransitionLink href="/" className="link-lux shrink-0 transition-colors hover:text-foreground">{nav('home')}</TransitionLink>
           <span aria-hidden="true" className="h-px w-4 shrink-0 bg-gold/40" />
           <TransitionLink href="/catalog" className="link-lux shrink-0 transition-colors hover:text-foreground">{nav('catalog')}</TransitionLink>
@@ -225,24 +228,40 @@ export default async function ProductPage({
 
           {/* Catalogue entry */}
           <article className="flex flex-col lg:col-span-5">
-            <header className="animate-page-in [animation-delay:200ms]">
+            <header>
               <div className="flex items-center justify-between gap-4">
-                <p className="font-display text-lg italic text-gold">{t('lotNumber', { sku: product.sku })}</p>
+                <p className="cat-fade font-display text-lg italic text-gold [animation-delay:150ms]">{t('lotNumber', { sku: product.sku })}</p>
                 <FavoriteButton item={cardItem} className="h-11 w-11 shrink-0 border border-gold/25" />
               </div>
-              <h1 className="heading-display mt-4 text-4xl text-foreground md:text-[3.4rem]">{name}</h1>
-              {subtitle && <p className="mt-4 font-display text-xl italic text-muted-foreground">{subtitle}</p>}
+              <div className="mt-4 overflow-hidden pb-[0.12em]">
+                <h1 className="heading-display cat-rise text-4xl leading-[1.04] text-foreground [animation-delay:120ms] md:text-[3.4rem]">{name}</h1>
+              </div>
             </header>
 
             {/* Double rule, as in a printed auction catalogue */}
-            <div aria-hidden="true" className="my-8 animate-page-in space-y-[3px] [animation-delay:280ms]">
-              <div className="h-px bg-gold/40" />
-              <div className="h-px bg-gold/20" />
+            <div aria-hidden="true" className="mb-2 mt-8 space-y-[3px]">
+              <div className="cat-draw h-px bg-gold/40 [animation-delay:300ms]" />
+              <div className="cat-draw h-px bg-gold/20 [animation-delay:380ms]" />
             </div>
 
-            <div className="animate-page-in [animation-delay:340ms]">
-              <p className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground">{sold ? t('soldLabel') : t('priceLabel')}</p>
-              <p className={`heading-display mt-2 text-5xl ${sold ? 'text-muted-foreground line-through decoration-1' : 'text-gold-rich'}`}>
+            {specs.length > 0 && (
+              <section className="cat-fade [animation-delay:450ms]">
+                <h2 className="sr-only">{t('detailsTitle')}</h2>
+                <dl className="flex flex-col">
+                  {specs.map((spec) => (
+                    <div key={spec.label} className="flex items-baseline gap-3 border-b border-gold/10 py-3 text-sm">
+                      <dt className="shrink-0 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{spec.label}</dt>
+                      <span aria-hidden="true" className="reveal-line mb-1 min-w-4 flex-1 border-b border-dotted border-gold/30" />
+                      <dd className="text-right font-display text-[17px] text-foreground">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
+            <div className="cat-fade mt-8 [animation-delay:550ms]">
+              <p className="text-[11px] uppercase tracking-[0.32em] text-muted-foreground">{sold ? t('soldLabel') : t('priceLabel')}</p>
+              <p className={`heading-display mt-2 text-5xl tabular-nums ${sold ? 'text-muted-foreground line-through decoration-1' : 'text-gold-rich'}`}>
                 {formatPrice(priceInfo.amount, priceInfo.currency, localeStr)}
               </p>
               {priceInfo.isConverted && priceInfo.originalEur && (
@@ -252,10 +271,10 @@ export default async function ProductPage({
               )}
             </div>
 
-            <div className="mt-8 animate-page-in [animation-delay:400ms]">
+            <div className="cat-fade mt-8 [animation-delay:650ms]">
               {sold ? (
                 <>
-                  <p className="border border-gold/25 bg-gold/[0.04] p-4 text-sm leading-relaxed text-muted-foreground">{t('soldNotice')}</p>
+                  <p className="border-y border-gold/25 py-4 font-display text-lg italic leading-relaxed text-muted-foreground">{t('soldNotice')}</p>
                   <TransitionLink
                     href={product.categories ? `/catalog?category=${encodeURIComponent(product.categories.slug)}` : '/catalog'}
                     className="btn-lux mt-3 w-full"
@@ -289,33 +308,17 @@ export default async function ProductPage({
               </section>
             )}
 
-            {specs.length > 0 && (
-              <section className="mt-12">
-                <h2 className="eyebrow mb-3">{t('detailsTitle')}</h2>
-                <dl className="flex flex-col">
-                  {specs.map((spec) => (
-                    <div key={spec.label} className="reveal flex items-baseline gap-3 border-b border-gold/10 py-3 text-sm">
-                      <dt className="shrink-0 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{spec.label}</dt>
-                      <span aria-hidden="true" className="reveal-line mb-1 flex-1 border-b border-dotted border-gold/30" />
-                      <dd className="text-right text-foreground">{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
-
             {provenance && (
-              <figure className="reveal relative mt-12 bg-deep/70 px-6 py-6">
-                <span aria-hidden="true" className="heading-display absolute -top-5 left-4 text-6xl leading-none text-gold/40">“</span>
-                <figcaption className="eyebrow mb-3">{t('provenance')}</figcaption>
-                <blockquote className="font-display text-lg italic leading-relaxed text-foreground/90">{provenance}</blockquote>
-              </figure>
+              <section className="reveal mt-12 border-l border-gold/40 pl-6">
+                <h2 className="eyebrow mb-3">{t('provenance')}</h2>
+                <p className="font-display text-lg italic leading-relaxed text-foreground/90">{provenance}</p>
+              </section>
             )}
           </article>
         </div>
 
         {related.length > 0 && (
-          <AnimatedSection className="mt-28 border-t border-gold/15 pt-20">
+          <section className="mt-28 border-t border-gold/15 pt-20">
             <div className="mb-12 flex items-end justify-between gap-6">
               <h2 className="heading-display text-4xl text-foreground md:text-5xl">{t('similarItems')}</h2>
               <TransitionLink href="/catalog" className="link-lux hidden text-[11px] uppercase tracking-[0.22em] text-gold sm:inline">{nav('catalog')}</TransitionLink>
@@ -325,7 +328,7 @@ export default async function ProductPage({
                 <ProductCard key={p.id} product={p} locale={locale as Locale} />
               ))}
             </div>
-          </AnimatedSection>
+          </section>
         )}
 
         <RecentlyViewed current={cardItem} locale={locale as Locale} />

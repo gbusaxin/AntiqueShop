@@ -28,6 +28,7 @@ export function toCardItem(item: ProductCardItem): ProductCardItem {
     images: (item.images ?? []).slice(0, 2),
     year_circa: item.year_circa,
     price_eur: item.price_eur,
+    sku: item.sku,
   }
 }
 

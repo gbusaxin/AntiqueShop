@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div>
-              <label htmlFor="recovery-email" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('email')}</label>
+              <label htmlFor="recovery-email" className="mb-1.5 block text-[11px] uppercase tracking-wide-sm text-muted-foreground">{t('email')}</label>
               <input id="recovery-email" aria-invalid={!!errors.email} aria-describedby={errors.email ? 'recovery-email-error' : undefined} type="email" autoComplete="email" {...register('email')} className="field-lux !px-4 !py-3 !text-sm" />
               {errors.email && <p id="recovery-email-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.email.message}</p>}
             </div>

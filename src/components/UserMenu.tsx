@@ -65,26 +65,25 @@ export function UserMenu({ user, locale }: UserMenuProps) {
         aria-expanded={open}
         aria-controls="user-menu"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 text-[var(--fg-muted)] transition-colors hover:text-[var(--accent)]"
+        className="group flex min-h-10 items-center gap-1.5 text-[var(--fg-muted)] transition-colors hover:text-[var(--accent)]"
         aria-label={t('accountMenu')}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/40 bg-[var(--fg)] font-display text-[13px] font-semibold text-[var(--bg)] transition-transform duration-300 hover:scale-105">
+        <span className="flex h-8 w-8 items-center justify-center border border-gold/50 font-display text-[15px] font-medium text-foreground transition-colors duration-300 group-hover:border-gold">
           {initial}
         </span>
-        <ChevronDown size={13} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={13} aria-hidden="true" className={`transition-transform duration-300 ease-lux ${open ? 'rotate-180' : ''}`} />
       </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
             id="user-menu"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.15 }}
-            className="absolute right-0 top-11 z-50 min-w-[200px] border border-gold/20 bg-card py-1 shadow-[var(--shadow-lux)]"
+            initial={{ opacity: 0, scale: 0.97, y: -4 }}
+            animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.14 } }}
+            className="absolute right-0 top-12 z-50 min-w-[220px] origin-top-right border border-gold/20 bg-card py-1 shadow-[var(--shadow-lux)]"
           >
-            <p className="truncate border-b border-[var(--border)] px-4 py-2 text-[10px] text-[var(--fg-muted)]">
+            <p className="truncate border-b border-[var(--border)] px-4 py-3 text-[11px] text-[var(--fg-muted)]">
               {user.email}
             </p>
             <Link

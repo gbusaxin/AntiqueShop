@@ -12,7 +12,7 @@ export async function BlogCard({ post, locale }: { post: BlogPost; locale: strin
   const href = `/blog/${encodeURIComponent(post.slug)}`
 
   return (
-    <article className="reveal group flex min-w-0 flex-col border-b border-primary/20 pb-8">
+    <article className="group flex min-w-0 flex-col border-b border-gold/20 pb-8">
       {post.images[0] && (
         <Link href={href} locale={locale} tabIndex={-1} aria-hidden="true" className="relative mb-6 block aspect-[4/3] overflow-hidden bg-primary/5">
           <Image
@@ -20,13 +20,13 @@ export async function BlogCard({ post, locale }: { post: BlogPost; locale: strin
             alt=""
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+            className="object-cover transition-transform duration-[900ms] ease-lux motion-safe:group-hover:scale-[1.03]"
           />
         </Link>
       )}
       <time dateTime={date} className="mb-3 text-xs tracking-wide text-[var(--fg-muted)]">{blogDate(date, locale)}</time>
       <h2 className="heading-display break-words text-3xl sm:text-4xl">
-        <Link href={href} locale={locale} className="transition-colors hover:text-gold">{title}</Link>
+        <Link href={href} locale={locale} className="link-lux">{title}</Link>
       </h2>
       <p className="mt-4 line-clamp-3 break-words text-sm leading-7 text-[var(--fg-muted)]">{localizedBlog(post, locale, 'excerpt')}</p>
       {post.tags.length > 0 && (

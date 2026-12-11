@@ -103,14 +103,14 @@ export function RegisterClient() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-sm"
       >
-        <div className="mb-8 text-center">
-          <p className="heading-display text-4xl text-foreground tracking-wide">VintagEmpire</p>
-          <h1 className="mt-2 text-sm uppercase tracking-[0.15em] text-muted-foreground">{t('title')}</h1>
+        <div className="mb-10 border-b border-gold/20 pb-8 text-center">
+          <p className="label-caps">VintagEmpire</p>
+          <h1 className="heading-display mt-3 text-5xl text-foreground">{t('title')}</h1>
         </div>
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -124,7 +124,7 @@ export function RegisterClient() {
             const fieldError = key === 'name' ? errors.name : key === 'email' ? errors.email : errors.password
             return (
               <div key={key}>
-                <label htmlFor={`register-${key}`} className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+                <label htmlFor={`register-${key}`} className="label-caps mb-2 block">
                   {label}
                 </label>
                 <input

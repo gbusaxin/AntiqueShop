@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ProductCard, type ProductCardItem } from '@/components/ProductCard'
 import { SkeletonCard } from '@/components/ui/SkeletonCard'
 import type { Locale } from '@/types'
@@ -11,15 +11,17 @@ interface ProductGridProps {
   locale: Locale
   total: number
   loading?: boolean
-  /** Index of the first product on this page, for lot numbers */
-  offset?: number
 }
 
-export function ProductGrid({ products, locale, total, loading, offset = 0 }: ProductGridProps) {
+const EASE = [0.22, 1, 0.36, 1] as const
+// The lead lot spans two columns and two rows on wide screens: it is drawn at about 40% of the viewport
+const LEAD_SIZES = '(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 40vw'
+
+export function ProductGrid({ products, locale, total, loading }: ProductGridProps) {
   const t = useTranslations('catalog')
   if (loading) {
     return (
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
           <SkeletonCard key={i} />
         ))}
@@ -29,31 +31,43 @@ export function ProductGrid({ products, locale, total, loading, offset = 0 }: Pr
 
   if (!products.length) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-        <svg width="56" height="56" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="text-gold/40">
-          <circle cx="24" cy="24" r="22" stroke="currentColor" strokeWidth="1" />
-          <path d="M16 24h16M24 16v16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-        <p className="heading-display text-2xl italic text-muted-foreground">{t('noResults')}</p>
+      <div className="border-y border-gold/20 py-24">
+        <p className="heading-display max-w-md text-3xl italic text-muted-foreground">{t('noResults')}</p>
       </div>
     )
   }
 
+  // A lead lot only when there are enough pieces to fill the column beside it
+  const lead = products.length >= 5
+
   return (
     <div>
       <p data-visual="dynamic" className="sr-only">{t('itemCount', { count: total })}</p>
+      {/* Cards unveil once on mount (CSS, see .cat-lot); on a filter change the pieces that stay glide
+          to their new places, the ones that leave fade, and the new ones unveil */}
       <div data-testid="products-grid" className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 xl:grid-cols-3">
-        {products.map((product, i) => (
-          <motion.div
-            key={product.id}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.8, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <ProductCard product={product} locale={locale} lot={offset + i + 1} />
-          </motion.div>
-        ))}
+        <AnimatePresence initial={false} mode="popLayout">
+          {products.map((product, i) => {
+            const feature = lead && i === 0
+            return (
+              <motion.div
+                key={product.id}
+                layout="position"
+                exit={{ opacity: 0, transition: { duration: 0.3, ease: EASE } }}
+                transition={{ layout: { duration: 0.7, ease: EASE } }}
+                className={feature ? 'xl:col-span-2 xl:row-span-2' : undefined}
+              >
+                <ProductCard
+                  product={product}
+                  locale={locale}
+                  enter={i}
+                  feature={feature}
+                  sizes={feature ? LEAD_SIZES : undefined}
+                />
+              </motion.div>
+            )
+          })}
+        </AnimatePresence>
       </div>
     </div>
   )

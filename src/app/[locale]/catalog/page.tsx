@@ -119,7 +119,7 @@ export default async function CatalogPage({
   }
   let query = supabase
     .from('products')
-    .select('id, slug, name_ru, name_en, name_de, images, year_circa, price_eur', { count: 'exact' })
+    .select('id, slug, sku, name_ru, name_en, name_de, images, year_circa, price_eur', { count: 'exact' })
     .eq('is_available', true)
 
   if (selectedCategory) query = query.eq('category_id', selectedCategory.id)
@@ -175,27 +175,33 @@ export default async function CatalogPage({
     <div className="min-h-screen bg-background pt-20 text-foreground">
       <JsonLd data={breadcrumbs} />
       {products.length > 0 && <JsonLd data={itemList} />}
-      <header data-testid="catalog-header" className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[30rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(var(--gold-rgb)/0.12),transparent)]" />
-        <div className="relative mx-auto max-w-5xl px-4 pb-12 pt-16 text-center sm:px-6 md:pb-16 md:pt-24 lg:px-8">
-          <svg aria-hidden="true" viewBox="0 0 120 24" className="mx-auto w-28 text-gold/70" fill="none">
-            <path d="M0 12h44M76 12h44" stroke="currentColor" strokeWidth=".8" />
-            <path d="M60 3l3.2 6.3L70 12l-6.8 2.7L60 21l-3.2-6.3L50 12l6.8-2.7z" fill="currentColor" />
-          </svg>
-          <p className="eyebrow eyebrow-center mt-6 justify-center">{t('eyebrow')}</p>
-          <h1 className="heading-display mx-auto mt-5 max-w-3xl text-5xl text-foreground md:text-7xl">{categoryName || t('title')}</h1>
-          <p className="mx-auto mt-6 max-w-xl font-display text-lg italic leading-relaxed text-muted-foreground">{categoryDescription || t('description')}</p>
-          <p data-visual="dynamic" className="mt-8 text-[10px] uppercase tracking-[0.32em] text-gold">{t('itemCount', { count: total })}</p>
+      <header data-testid="catalog-header" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 md:pt-20 lg:px-8">
+        {/* Title page of a sale catalogue: the title set large on the left, the note and count on the right */}
+        <div className="grid grid-cols-1 gap-8 pb-10 md:pb-14 lg:grid-cols-12 lg:items-end lg:gap-14">
+          <div className="lg:col-span-8">
+            <p className="eyebrow cat-fade">{t('eyebrow')}</p>
+            <div className="mt-6 overflow-hidden pb-[0.12em]">
+              {/* Keyed so the title rises again when the visitor moves to another category */}
+              <h1 key={categorySlug || 'all'} className="heading-display cat-rise text-[clamp(2.75rem,7vw,6.25rem)] leading-[0.98] text-foreground">
+                {categoryName || t('title')}
+              </h1>
+            </div>
+          </div>
+          <div className="cat-fade [animation-delay:250ms] lg:col-span-4 lg:pb-4">
+            <p className="max-w-sm font-display text-lg italic leading-relaxed text-muted-foreground">{categoryDescription || t('description')}</p>
+            <p data-visual="dynamic" className="mt-6 text-[11px] uppercase tracking-[0.32em] text-gold">{t('itemCount', { count: total })}</p>
+          </div>
         </div>
+        <div aria-hidden="true" className="cat-draw h-px bg-gold/40 [animation-delay:150ms]" />
 
         {categories.length > 0 && (
-          <nav aria-label={t('filters.category')} className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <ul className="mask-fade-x flex items-center gap-8 overflow-x-auto border-y border-gold/20 px-10 py-4 md:justify-center [scrollbar-width:none]">
+          <nav aria-label={t('filters.category')}>
+            <ul className="mask-fade-x flex items-baseline gap-x-8 overflow-x-auto py-5 [scrollbar-width:none] md:[-webkit-mask-image:none] md:[mask-image:none] md:flex-wrap md:gap-y-3 md:overflow-visible">
               <li className="shrink-0">
                 <TransitionLink
-                  href="/catalog"
+                  href={`/catalog${remainingParams.size ? `?${remainingParams.toString()}` : ''}`}
                   aria-current={!categorySlug ? 'page' : undefined}
-                  className={`link-lux text-[11px] uppercase tracking-[0.24em] transition-colors ${!categorySlug ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`link-lux font-display text-[19px] transition-colors ${!categorySlug ? 'italic text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   {t('allCategories')}
                 </TransitionLink>
@@ -207,7 +213,7 @@ export default async function CatalogPage({
                     <TransitionLink
                       href={`/catalog?category=${encodeURIComponent(category.slug)}`}
                       aria-current={active ? 'page' : undefined}
-                      className={`link-lux text-[11px] uppercase tracking-[0.24em] transition-colors ${active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                      className={`link-lux font-display text-[19px] transition-colors ${active ? 'italic text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                     >
                       {getLocalizedField(category as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)}
                     </TransitionLink>
@@ -215,38 +221,30 @@ export default async function CatalogPage({
                 )
               })}
             </ul>
-            <div aria-hidden="true" className="mt-[3px] h-px bg-gold/15" />
+            <div aria-hidden="true" className="h-px bg-gold/15" />
           </nav>
         )}
       </header>
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-8 lg:flex-row lg:gap-14">
-          <aside data-testid="catalog-filters" className="w-full shrink-0 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:w-56 lg:self-start lg:overflow-y-auto lg:pr-2 xl:w-64">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:gap-14">
+          <aside data-testid="catalog-filters" className="w-full shrink-0 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:w-56 lg:self-start lg:overflow-y-auto lg:pr-2 xl:w-60">
             <FilterSidebar
               selectedMaterials={materials}
               priceMin={priceMin}
               priceMax={priceMax}
-              categories={categories}
               categorySlug={categorySlug}
               search={search}
             />
           </aside>
 
-          <div className="flex-1">
-            {categorySlug && (
-              <div className="mb-6 inline-flex items-center gap-3 border border-gold/30 bg-card px-4 py-2 text-sm text-foreground">
-                <span>{t('selectedCategory', { name: categoryName })}</span>
-                <TransitionLink href={`/catalog${remainingParams.size ? `?${remainingParams.toString()}` : ''}`} className="inline-block text-gold transition-transform duration-300 hover:rotate-90" aria-label={t('clearCategoryFilter')}>✕</TransitionLink>
-              </div>
-            )}
-            <div className="mb-8 flex items-center justify-end border-b border-gold/10 pb-6">
+          <div className="min-w-0 flex-1">
+            <div className="mb-10 flex items-center justify-end border-b border-gold/15 pb-3 lg:-mt-3">
               <SortControls currentSort={sort} />
             </div>
             <ProductGrid
               products={products}
               locale={locale as Locale}
               total={total}
-              offset={(page - 1) * PAGE_SIZE}
             />
             {totalPages > 1 && (
               <nav aria-label={t('pagination')} className="mt-16 flex items-center justify-center gap-6 border-t border-gold/15 pt-10">

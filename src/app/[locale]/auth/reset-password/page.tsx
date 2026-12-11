@@ -100,12 +100,12 @@ export default function ResetPasswordPage() {
         {status === 'ready' && (
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div>
-              <label htmlFor="new-password" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('password')}</label>
+              <label htmlFor="new-password" className="mb-1.5 block text-[11px] uppercase tracking-wide-sm text-muted-foreground">{t('password')}</label>
               <input id="new-password" aria-invalid={!!errors.password} aria-describedby={errors.password ? 'new-password-error' : undefined} type="password" autoComplete="new-password" {...register('password')} className="field-lux !px-4 !py-3 !text-sm" />
               {errors.password && <p id="new-password-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.password.message}</p>}
             </div>
             <div>
-              <label htmlFor="confirm-password" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('confirmPassword')}</label>
+              <label htmlFor="confirm-password" className="mb-1.5 block text-[11px] uppercase tracking-wide-sm text-muted-foreground">{t('confirmPassword')}</label>
               <input id="confirm-password" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? 'confirm-password-error' : undefined} type="password" autoComplete="new-password" {...register('confirmPassword')} className="field-lux !px-4 !py-3 !text-sm" />
               {errors.confirmPassword && <p id="confirm-password-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.confirmPassword.message}</p>}
             </div>

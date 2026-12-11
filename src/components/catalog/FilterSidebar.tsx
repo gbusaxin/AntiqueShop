@@ -1,36 +1,39 @@
 'use client'
 
 import { useCallback, useId, useState } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useRouter, usePathname } from '@/i18n/navigation'
-import { getLocalizedField } from '@/lib/getLocalizedField'
 import * as Checkbox from '@radix-ui/react-checkbox'
-import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
-import type { Category, Locale } from '@/types'
+import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 
 const MATERIALS = ['Porcelain', 'Crystal', 'Glass', 'Pewter', 'Ceramic', 'Faience', 'Silver', 'Bronze', 'Brass', 'Copper', 'Wood', 'Ivory']
 
+/** An index section: roman numeral, small caps label, hairline beneath — like a printed catalogue's contents */
 function FilterGroup({
+  numeral,
   label,
   children,
 }: {
+  numeral: string
   label: string
   children: React.ReactNode
 }) {
   const [open, setOpen] = useState(true)
   return (
-    <div className="border-b border-gold/15 pb-4">
+    <div className="border-b border-gold/15 pb-3">
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between py-3 text-[11px] font-medium uppercase tracking-[0.22em] text-foreground transition-colors hover:text-gold"
+        className="group flex w-full items-baseline gap-3 py-3 text-left text-[11px] font-medium uppercase tracking-[0.26em] text-foreground transition-colors hover:text-gold"
       >
-        {label}
-        <ChevronDown size={13} aria-hidden="true" className={`text-gold transition-transform duration-500 ease-lux ${open ? 'rotate-180' : ''}`} />
+        <span aria-hidden="true" className="w-5 font-display text-[15px] normal-case italic tracking-normal text-gold">{numeral}</span>
+        <span className="flex-1">{label}</span>
+        <ChevronDown size={12} aria-hidden="true" className={`self-center text-gold/70 transition-transform duration-500 ease-lux ${open ? 'rotate-180' : ''}`} />
       </button>
       <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-lux ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
         <div className="overflow-hidden" inert={!open || undefined}>
-          <div className="pt-2">{children}</div>
+          <div className="pb-2 pl-8 pt-1">{children}</div>
         </div>
       </div>
     </div>
@@ -48,18 +51,21 @@ function CheckItem({
 }) {
   const id = useId()
   return (
-    <div className="flex items-center gap-2.5 py-1.5">
+    <div className="group/item flex items-center gap-3 py-[5px]">
       <Checkbox.Root
         id={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="flex h-4 w-4 shrink-0 items-center justify-center border border-gold/40 bg-card transition-all duration-300 hover:border-gold data-[state=checked]:border-gold data-[state=checked]:bg-gold"
+        className="peer flex h-3.5 w-3.5 shrink-0 items-center justify-center border border-gold/45 transition-[background-color,border-color] duration-300 hover:border-gold data-[state=checked]:border-gold-rich data-[state=checked]:bg-gold-rich"
       >
         <Checkbox.Indicator>
-          <Check size={10} strokeWidth={3} className="text-[var(--bg)]" />
+          <Check size={9} strokeWidth={3} className="text-[var(--bg)]" />
         </Checkbox.Indicator>
       </Checkbox.Root>
-      <label htmlFor={id} className="cursor-pointer text-[13px] tracking-wide text-muted-foreground transition-colors hover:text-foreground">
+      <label
+        htmlFor={id}
+        className="cursor-pointer font-display text-[17px] leading-tight text-muted-foreground transition-[color,transform] duration-500 ease-lux hover:text-foreground peer-data-[state=checked]:translate-x-0.5 peer-data-[state=checked]:italic peer-data-[state=checked]:text-foreground"
+      >
         {label}
       </label>
     </div>
@@ -70,7 +76,6 @@ interface FilterSidebarProps {
   selectedMaterials: string[]
   priceMin: number
   priceMax: number
-  categories: Category[]
   categorySlug: string
   search: string
 }
@@ -79,16 +84,15 @@ export function FilterSidebar({
   selectedMaterials,
   priceMin,
   priceMax,
-  categories,
   categorySlug,
   search,
 }: FilterSidebarProps) {
   const t = useTranslations('catalog')
   const common = useTranslations('common')
-  const locale = useLocale() as Locale
   const router = useRouter()
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const panelId = useId()
   const [priceFrom, setPriceFrom] = useState(priceMin ? String(priceMin) : '')
   const [priceTo, setPriceTo] = useState(priceMax ? String(priceMax) : '')
   const [searchInput, setSearchInput] = useState(search)
@@ -130,31 +134,32 @@ export function FilterSidebar({
   }
 
   const FiltersContent = (
-    <div className="flex flex-col gap-0">
+    <div className="flex flex-col border-t border-gold/25">
       {hasFilters && (
         <button
+          type="button"
           onClick={clearAll}
-          className="mb-4 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-rich"
+          className="link-lux mb-3 flex items-center gap-2 self-start text-[11px] uppercase tracking-[0.2em] text-gold"
         >
-          <X size={10} /> {t('clearAllFilters')}
+          <X size={10} aria-hidden="true" /> {t('clearAllFilters')}
         </button>
       )}
 
-      <FilterGroup label={common('search')}>
-        <form onSubmit={(event) => { event.preventDefault(); updateParam('search', searchInput.trim() || null) }}>
-          <input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} className="field-lux" />
-          <button type="submit" className="link-lux mt-3 text-[11px] uppercase tracking-[0.2em] text-gold">{common('search')}</button>
+      <FilterGroup numeral="I" label={common('search')}>
+        <form role="search" className="relative" onSubmit={(event) => { event.preventDefault(); updateParam('search', searchInput.trim() || null) }}>
+          <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} className="field-lux !pr-11" />
+          <button
+            type="submit"
+            aria-label={common('search')}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gold transition-colors hover:text-gold-rich"
+          >
+            <Search size={14} aria-hidden="true" />
+          </button>
         </form>
       </FilterGroup>
 
-      <FilterGroup label={t('filters.category')}>
-        <select value={categorySlug} onChange={(event) => updateParam('category', event.target.value || null)} aria-label={t('filters.category')} className="field-lux cursor-pointer">
-          <option value="">{t('allCategories')}</option>
-          {categories.map((category) => <option key={category.id} value={category.slug}>{getLocalizedField(category as unknown as Record<string, string | null | undefined>, 'name', locale)}</option>)}
-        </select>
-      </FilterGroup>
 
-      <FilterGroup label={t('filters.material')}>
+      <FilterGroup numeral="II" label={t('filters.material')}>
         {MATERIALS.map((mat) => (
           <CheckItem
             key={mat}
@@ -165,7 +170,7 @@ export function FilterSidebar({
         ))}
       </FilterGroup>
 
-      <FilterGroup label={t('priceCurrency', { currency: 'EUR' })}>
+      <FilterGroup numeral="III" label={t('priceCurrency', { currency: 'EUR' })}>
         <div className="grid grid-cols-2 gap-2 pb-3">
           <input type="number" min="0" aria-label={t('minimumPrice')} placeholder={t('min')} value={priceFrom} onChange={(e) => setPriceFrom(e.target.value)} onBlur={() => updateParam('price_min', priceFrom || null)} className="field-lux" />
           <input type="number" min="0" aria-label={t('maximumPrice')} placeholder={t('max')} value={priceTo} onChange={(e) => setPriceTo(e.target.value)} onBlur={() => updateParam('price_max', priceTo || null)} className="field-lux" />
@@ -177,19 +182,22 @@ export function FilterSidebar({
   return (
     <>
       <button
+        type="button"
         onClick={() => setMobileOpen((v) => !v)}
         aria-expanded={mobileOpen}
-        className="btn-ghost !px-5 !py-3 lg:hidden"
+        aria-controls={panelId}
+        className="flex min-h-11 items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-foreground lg:hidden"
       >
-        <SlidersHorizontal size={14} />
+        <SlidersHorizontal size={14} aria-hidden="true" className="text-gold" />
         {hasFilters ? t('filterCount', { count: filterCount }) : t('filtersTitle')}
+        <ChevronDown size={12} aria-hidden="true" className={`text-gold/70 transition-transform duration-500 ease-lux ${mobileOpen ? 'rotate-180' : ''}`} />
       </button>
 
-      {mobileOpen && (
-        <div className="mt-3 border border-gold/20 bg-card p-5 shadow-[var(--shadow-lux)] lg:hidden">
-          {FiltersContent}
+      <div id={panelId} className={`grid transition-[grid-template-rows] duration-500 ease-lux lg:hidden ${mobileOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div className="overflow-hidden" inert={!mobileOpen || undefined}>
+          <div className="pt-4">{FiltersContent}</div>
         </div>
-      )}
+      </div>
 
       <div className="hidden lg:block">{FiltersContent}</div>
     </>

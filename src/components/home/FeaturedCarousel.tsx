@@ -9,14 +9,13 @@ import { TransitionLink } from '@/components/transitions/ViewTransitions'
 import { ProductCard } from '@/components/ProductCard'
 import type { Product } from '@/types'
 import type { Locale } from '@/types'
+import { SectionHead } from './SectionHead'
 
 interface FeaturedCarouselProps {
   products: Product[]
   locale: Locale
   title: string
 }
-
-const EASE = [0.22, 1, 0.36, 1] as const
 
 export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselProps) {
   const t = useTranslations('home')
@@ -25,6 +24,9 @@ export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselPr
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
     align: 'start',
+    // A flick carries across several pieces and settles slowly, like a drawer on good runners
+    skipSnaps: true,
+    duration: 34,
     slidesToScroll: 1,
     breakpoints: {
       '(min-width: 768px)': { slidesToScroll: 2 },
@@ -67,33 +69,22 @@ export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselPr
   const scrollable = scrollSnaps.length > 1
 
   const navButton =
-    'group flex h-11 w-11 items-center justify-center rounded-full border border-gold/30 text-foreground transition-all duration-500 ease-lux hover:border-gold hover:bg-gold hover:text-[var(--bg)]'
+    'group flex h-11 w-11 items-center justify-center border border-gold/30 text-foreground transition-[color,border-color] duration-500 ease-lux hover:border-gold hover:text-gold-rich active:scale-[0.96]'
 
   return (
-    <section className="py-24 md:py-32">
+    <section className="pb-16 pt-24 md:pb-20 md:pt-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.9, ease: EASE }}
-          className="mb-14 flex flex-col gap-8 md:flex-row md:items-end md:justify-between"
-        >
-          <div>
-            <p className="eyebrow">{tCatalog('eyebrow')}</p>
-            <h2 className="heading-display mt-5 text-4xl text-foreground md:text-6xl">{title}</h2>
-          </div>
+        <SectionHead index="I" eyebrow={tCatalog('eyebrow')} title={title}>
           <div className="flex items-center gap-6">
-            <TransitionLink href="/catalog" className="group hidden items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-foreground sm:flex">
+            <TransitionLink href="/catalog" className="group hidden min-h-11 items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-foreground sm:flex">
               <span className="link-lux">{t('footerFullCatalog')}</span>
               <ArrowRight size={13} aria-hidden="true" className="text-gold transition-transform duration-500 ease-lux group-hover:translate-x-1" />
             </TransitionLink>
             <div className={`flex items-center gap-2 ${scrollable ? '' : 'hidden'}`}>
-              {!reduceMotion && (
-                <button type="button" onClick={() => setStopped((v) => !v)} className={navButton} aria-label={stopped ? t('playAnimation') : t('pauseAnimation')}>
-                  {stopped ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-                </button>
-              )}
+              {/* Hidden by CSS, not by useReducedMotion: the server can't know the preference, and a missing button breaks hydration */}
+              <button type="button" onClick={() => setStopped((v) => !v)} className={`${navButton} motion-reduce:hidden`} aria-label={stopped ? t('playAnimation') : t('pauseAnimation')}>
+                {stopped ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              </button>
               <button type="button" onClick={scrollPrev} className={navButton} aria-label={t('carouselPrevious')}>
                 <ChevronLeft size={16} aria-hidden="true" className="transition-transform duration-500 ease-lux group-hover:-translate-x-0.5" />
               </button>
@@ -102,36 +93,36 @@ export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselPr
               </button>
             </div>
           </div>
-        </motion.div>
+        </SectionHead>
 
-        <div
-          className="overflow-hidden"
-          ref={emblaRef}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={() => setPaused(false)}
-        >
-          <div className="flex gap-5 md:gap-7">
-            {products.map((product, i) => (
-              <div
-                key={product.id}
-                className="min-w-[260px] flex-[0_0_260px] md:min-w-[300px] md:flex-[0_0_300px] lg:min-w-[280px] lg:flex-[0_0_calc(25%-21px)]"
-              >
-                {/* Inner wrapper animates so it never fights Embla's own slide transforms */}
-                <motion.div
-                  initial={{ opacity: 0, y: 32 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.9, delay: Math.min(i, 4) * 0.08, ease: EASE }}
-                  className="h-full"
-                >
-                  <ProductCard product={product} locale={locale} sizes="(max-width: 768px) 260px, (max-width: 1024px) 300px, 25vw" />
-                </motion.div>
+        {/* The row opens like a vitrine curtain drawn left to right; the wrapper is observed, the clipped child animates */}
+        <motion.div initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.25 }}>
+          <motion.div
+            variants={{ hidden: { clipPath: 'inset(0% 100% 0% 0%)' }, shown: { clipPath: 'inset(0% 0% 0% 0%)' } }}
+            // clip-path isn't a transform, so MotionConfig won't skip it: snap it open under reduced motion
+            transition={{ duration: reduceMotion ? 0 : 1.2, ease: [0.65, 0, 0.35, 1] }}
+          >
+            <div
+              className="cursor-grab overflow-hidden active:cursor-grabbing"
+              ref={emblaRef}
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
+              onFocusCapture={() => setPaused(true)}
+              onBlurCapture={() => setPaused(false)}
+            >
+              <div className="flex gap-5 md:gap-7">
+                {products.map((product) => (
+                  <div
+                    key={product.id}
+                    className="min-w-[260px] flex-[0_0_260px] md:min-w-[300px] md:flex-[0_0_300px] lg:min-w-[280px] lg:flex-[0_0_calc(25%-21px)]"
+                  >
+                    <ProductCard product={product} locale={locale} sizes="(max-width: 768px) 260px, (max-width: 1024px) 300px, 25vw" />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
+          </motion.div>
+        </motion.div>
 
         <div className={`mt-12 items-center justify-center gap-4 ${scrollable ? 'flex' : 'hidden'}`}>
           <span className="heading-display w-8 text-right text-lg tabular-nums text-gold">

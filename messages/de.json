@@ -520,7 +520,8 @@
         "name": "Präferenzen",
         "description": "Speichern Ihre Auswahl für Sprache, Region und Währung."
       }
-    }
+    },
+    "footerLink": "Cookie-Einstellungen"
   },
   "region": {
     "title": "Region",

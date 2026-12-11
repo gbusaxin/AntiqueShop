@@ -7,7 +7,7 @@ import { TransitionLink } from '@/components/transitions/ViewTransitions'
 import { useCartStore } from '@/store/cartStore'
 import { useTheme } from 'next-themes'
 import { ShoppingBag, Heart, Menu, X, Sun, Moon } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { UserMenu } from '@/components/UserMenu'
 import { useCollectionStore } from '@/store/collectionStore'
 import { useCollectionHydrated } from '@/store/useStoreHydrated'
@@ -46,6 +46,7 @@ export function Navbar({ locale, user }: NavbarProps) {
   const [mounted, setMounted] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -86,29 +87,28 @@ export function Navbar({ locale, user }: NavbarProps) {
   ]
 
   const mobileLinks = [...navLinks, { href: '/favorites', label: t('favorites') }]
-  const solid = scrolled || open
-  const iconButton = 'relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 transition-colors duration-300 hover:bg-gold/10 hover:text-gold'
+  const iconButton = 'relative flex h-10 w-10 items-center justify-center text-foreground/80 transition-colors duration-300 hover:text-gold'
+  const badge = 'num absolute right-0.5 top-0.5 min-w-[14px] text-center text-[11px] font-semibold leading-none text-gold'
 
   return (
     <header
-      className={`fixed top-0 z-50 w-full border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ${
-        solid ? 'border-gold/15 shadow-[0_8px_30px_-20px_rgb(0_0_0/0.35)] backdrop-blur-xl' : 'border-transparent'
-      }`}
-      style={{ backgroundColor: solid ? 'color-mix(in srgb, var(--bg) 86%, transparent)' : 'transparent', viewTransitionName: 'site-header' }}
+      data-scrolled={scrolled}
+      data-menu={open}
+      className="header-bar fixed top-0 z-50 w-full"
+      style={{ viewTransitionName: 'site-header' }}
       // The open mobile sheet covers the page, so close it once keyboard focus leaves the header (WCAG 2.4.11)
       onBlur={(event) => { if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-card focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-[0.2em] focus:text-foreground focus:shadow-[var(--shadow-lux)]"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-card focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-label focus:text-foreground focus:shadow-[var(--shadow-lux)]"
       >
         {t('skipToContent')}
       </a>
-      <div
-        className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-[padding] duration-500 ease-lux sm:px-6 lg:px-8 ${
-          scrolled ? 'py-3' : 'py-5'
-        }`}
-      >
+      {/* Opaque ground (no glass): reaches 8px above the header so the condensed state leaves no gap */}
+      <div aria-hidden="true" className="header-ground pointer-events-none absolute inset-x-0 -top-2 bottom-0 bg-background" />
+      <span aria-hidden="true" className="header-rule pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gold/25" />
+      <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
         <TransitionLink href="/" className="group" aria-label="VintagEmpire">
           <Wordmark />
         </TransitionLink>
@@ -121,18 +121,11 @@ export function Navbar({ locale, user }: NavbarProps) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`relative py-1.5 text-[11px] uppercase tracking-[0.22em] transition-colors duration-300 hover:text-foreground ${
+                className={`link-lux py-1.5 text-[11px] uppercase tracking-label transition-colors duration-300 hover:text-foreground ${
                   active ? 'font-medium text-foreground' : 'text-muted-foreground'
                 }`}
               >
                 {label}
-                {active && (
-                  <motion.span
-                    layoutId="nav-active"
-                    transition={{ duration: 0.6, ease: EASE }}
-                    className="absolute -bottom-0.5 left-0 right-0 h-px bg-gold"
-                  />
-                )}
               </TransitionLink>
             )
           })}
@@ -149,7 +142,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                   aria-label={t('switchLanguage', { language: l.toUpperCase() })}
                   aria-pressed={l === activeLocale}
                   onClick={() => router.replace(pathname, { locale: l })}
-                  className={`min-h-6 min-w-6 px-1.5 py-1 text-[10px] uppercase tracking-[0.18em] transition-colors ${
+                  className={`min-h-6 min-w-6 px-1.5 py-1 text-[11px] uppercase tracking-label transition-colors ${
                     l === activeLocale
                       ? 'font-semibold text-gold'
                       : 'text-muted-foreground hover:text-foreground'
@@ -171,10 +164,10 @@ export function Navbar({ locale, user }: NavbarProps) {
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={mounted && resolvedTheme === 'dark' ? 'sun' : 'moon'}
-                initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
-                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                transition={{ duration: 0.35, ease: EASE }}
+                initial={{ opacity: 0, rotate: -30 }}
+                animate={{ opacity: 1, rotate: 0 }}
+                exit={{ opacity: 0, rotate: 30 }}
+                transition={{ duration: 0.25, ease: EASE }}
                 className="flex"
               >
                 {mounted && resolvedTheme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
@@ -194,11 +187,12 @@ export function Navbar({ locale, user }: NavbarProps) {
               {collectionHydrated && favoritesCount > 0 && (
                 <motion.span
                   key={favoritesCount}
-                  initial={{ scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.4, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-                  className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-semibold text-white"
+                  aria-hidden="true"
+                  initial={{ y: 4, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -4, opacity: 0 }}
+                  transition={{ duration: 0.4, ease: EASE }}
+                  className={badge}
                 >
                   {favoritesCount > 9 ? '9+' : favoritesCount}
                 </motion.span>
@@ -217,11 +211,12 @@ export function Navbar({ locale, user }: NavbarProps) {
               {totalItems > 0 && (
                 <motion.span
                   key={totalItems}
-                  initial={{ scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.4, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-                  className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[9px] font-semibold text-[var(--bg)]"
+                  aria-hidden="true"
+                  initial={{ y: 4, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -4, opacity: 0 }}
+                  transition={{ duration: 0.4, ease: EASE }}
+                  className={badge}
                 >
                   {totalItems > 9 ? '9+' : totalItems}
                 </motion.span>
@@ -236,7 +231,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           ) : (
             <TransitionLink
               href="/auth/login"
-              className="btn-ghost ml-2 hidden !px-4 !py-2 !text-[10px] md:inline-flex"
+              className="btn-ghost ml-2 hidden !px-4 !py-2 !text-[11px] md:inline-flex"
             >
               {t('login')}
             </TransitionLink>
@@ -258,46 +253,52 @@ export function Navbar({ locale, user }: NavbarProps) {
 
       <AnimatePresence>
         {open && (
+          // A curtain drawn down from the header (clip-path), then the titles rise out of their own lines
           <motion.div
             id="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="overflow-hidden border-t border-gold/15 md:hidden"
+            initial={{ clipPath: reduceMotion ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)', opacity: reduceMotion ? 0 : 1 }}
+            animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1, transition: { duration: 0.7, ease: EASE } }}
+            exit={{ clipPath: reduceMotion ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)', opacity: reduceMotion ? 0 : 1, transition: { duration: 0.45, ease: EASE } }}
+            className="relative border-t border-gold/15 bg-background md:hidden"
           >
             <motion.div
               initial="hidden"
               animate="show"
-              variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.12 } } }}
-              className="flex max-h-[calc(100dvh-4.5rem)] min-h-[calc(100dvh-4.5rem)] flex-col gap-2 overflow-y-auto px-6 py-10"
+              variants={{ show: { transition: { staggerChildren: 0.055, delayChildren: 0.18 } } }}
+              className="flex max-h-[calc(100dvh-4.5rem)] min-h-[calc(100dvh-4.5rem)] flex-col overflow-y-auto px-6 py-8"
             >
               {mobileLinks.map(({ href, label }, i) => (
-                <motion.div
+                <TransitionLink
                   key={href}
-                  variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  aria-current={isActive(href) ? 'page' : undefined}
+                  className={`flex items-baseline gap-4 overflow-hidden border-b border-gold/15 py-4 ${isActive(href) ? 'text-gold' : 'text-foreground'}`}
                 >
-                  <TransitionLink
-                    href={href}
-                    onClick={() => setOpen(false)}
-                    aria-current={isActive(href) ? 'page' : undefined}
-                    className={`flex items-baseline gap-4 border-b border-gold/10 py-4 ${isActive(href) ? 'text-gold' : 'text-foreground'}`}
+                  <motion.span
+                    variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.6 } } }}
+                    className="num text-[11px] tracking-label text-muted-foreground"
                   >
-                    <span className="text-[10px] tracking-[0.3em] text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="heading-display text-4xl">{label}</span>
-                  </TransitionLink>
-                </motion.div>
+                    {String(i + 1).padStart(2, '0')}
+                  </motion.span>
+                  <motion.span
+                    variants={{ hidden: { y: '110%' }, show: { y: 0, transition: { duration: 0.8, ease: EASE } } }}
+                    className="heading-display block text-4xl"
+                  >
+                    {label}
+                  </motion.span>
+                </TransitionLink>
               ))}
               <motion.div
-                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.6 } } }}
-                className="mt-8 flex flex-wrap items-center justify-between gap-6"
+                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.6, delay: 0.2 } } }}
+                className="mt-10 flex flex-wrap items-center justify-between gap-6"
               >
                 {!user && (
                   <TransitionLink href="/auth/login" onClick={() => setOpen(false)} className="btn-lux">
                     {t('login')}
                   </TransitionLink>
                 )}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
                   {LOCALES.map((l) => (
                     <button
                       key={l}
@@ -308,7 +309,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                         router.replace(pathname, { locale: l })
                         setOpen(false)
                       }}
-                      className={`min-h-6 min-w-6 text-xs uppercase tracking-[0.2em] ${
+                      className={`min-h-10 min-w-10 text-xs uppercase tracking-label ${
                         l === activeLocale ? 'font-semibold text-gold' : 'text-muted-foreground'
                       }`}
                     >

@@ -38,10 +38,11 @@ export default async function HomePage({
   const t = await getTranslations({ locale, namespace: 'hero' })
   const tCat = await getTranslations({ locale, namespace: 'categories' })
   const tHome = await getTranslations({ locale, namespace: 'home' })
+  const tCatalog = await getTranslations({ locale, namespace: 'catalog' })
 
   const supabase = await createClient()
 
-  const [{ data: rawProducts }, { data: rawCategories }] = await Promise.all([
+  const [{ data: rawProducts }, { data: rawCategories }, { data: rawCovers }] = await Promise.all([
     supabase
       .from('products')
       .select('*')
@@ -49,6 +50,14 @@ export default async function HomePage({
       .order('created_at', { ascending: false })
       .limit(8),
     supabase.from('categories').select('*').eq('is_active', true).order('sort_order'),
+    // A recent photograph per department, for the categories index
+    supabase
+      .from('products')
+      .select('category_id, images')
+      .eq('is_available', true)
+      .not('category_id', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(200),
   ])
 
   const products = (rawProducts ?? []) as Product[]
@@ -61,14 +70,23 @@ export default async function HomePage({
   const organization = organizationJsonLd(seo('homeDescription'), contacts?.metadata ?? {})
   const website = websiteJsonLd(locale)
 
-  const heroItems: HeroItem[] = products
-    .filter((product) => Boolean(product.images?.[0]))
-    .slice(0, 2)
-    .map((product) => ({
-      src: product.images[0],
-      slug: product.slug,
-      name: getLocalizedField(product as unknown as Record<string, string | null | undefined>, 'name', locale as Locale),
-    }))
+  const heroProduct = products.find((product) => Boolean(product.images?.[0]))
+  const materialKey = `materials.${heroProduct?.material}`
+  const heroItem: HeroItem | undefined = heroProduct && {
+    src: heroProduct.images[0],
+    slug: heroProduct.slug,
+    sku: heroProduct.sku,
+    name: getLocalizedField(heroProduct as unknown as Record<string, string | null | undefined>, 'name', locale as Locale),
+    detail: [tCatalog.has(materialKey) ? tCatalog(materialKey) : null, heroProduct.year_circa].filter(Boolean).join(' · '),
+  }
+
+  // One recent photograph per department; the hero's photo is skipped so no picture shows twice
+  const covers: Record<string, string> = {}
+  for (const row of (rawCovers ?? []) as Pick<Product, 'category_id' | 'images'>[]) {
+    const cover = row.images?.[0]
+    if (!row.category_id || !cover || cover === heroItem?.src || covers[row.category_id]) continue
+    covers[row.category_id] = cover
+  }
 
   return (
     <div className="bg-background text-foreground">
@@ -79,9 +97,9 @@ export default async function HomePage({
         subtitle={t('subtitle')}
         ctaLabel={t('ctaButton')}
         secondaryLabel={tHome('heritageLink')}
-        yearsValue="35+"
+        years={new Date().getFullYear() - 1987}
         yearsLabel={tHome('heritageYears')}
-        items={heroItems}
+        item={heroItem}
       />
 
       <MaterialsMarquee />
@@ -92,13 +110,12 @@ export default async function HomePage({
         title={tHome('featured')}
       />
 
-      <div className="border-t border-gold/15">
-        <CategoriesGrid
-          categories={categories}
-          locale={locale as Locale}
-          title={tCat('title')}
-        />
-      </div>
+      <CategoriesGrid
+        categories={categories}
+        covers={covers}
+        locale={locale as Locale}
+        title={tCat('title')}
+      />
 
       <AboutTeaser />
     </div>

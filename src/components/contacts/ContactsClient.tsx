@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
-import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 import { ContactsMap } from './ContactsMap'
 import { getContactMapSettings } from './mapSettings'
 
@@ -56,69 +55,55 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
 
   return (
     <div className="min-h-screen bg-background pt-20 text-foreground">
-      <section className="border-b border-gold/15 bg-deep/60 py-24 md:py-32">
-        <div className="mx-auto max-w-4xl px-4 text-center">
-          <p className="eyebrow eyebrow-center">{t('eyebrow')}</p>
-          <h1 className="heading-display mt-4 text-5xl text-foreground md:text-6xl">{title}</h1>
-          <div className="mx-auto mt-6 h-px w-16 bg-gold/50" />
-          <div className="mx-auto mt-6 max-w-3xl text-left text-muted-foreground">{content}</div>
-        </div>
+      <section className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 md:pt-24 lg:px-8">
+        <p className="eyebrow">{t('eyebrow')}</p>
+        <h1 className="heading-display mt-5 text-5xl text-foreground md:text-7xl">{title}</h1>
+        {content && <div className="prose-lux mt-8 max-w-[65ch] text-muted-foreground">{content}</div>}
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
-          <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65 }}
-            className="flex flex-col gap-8"
-          >
+      <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-16 border-t border-gold/20 pt-16 lg:grid-cols-[5fr_7fr] lg:gap-24">
+          <div className="flex flex-col gap-8">
             <h2 className="heading-display text-3xl text-foreground md:text-4xl">
               {t('details')}
             </h2>
-            <div className="frame-gilt flex flex-col gap-5 bg-card p-8 shadow-[var(--shadow-lux)]">
-              {[
-                { icon: MapPin, key: 'address' },
-                { icon: Phone, key: 'phone' },
-                { icon: Mail, key: 'email' },
-                { icon: Clock, key: 'working_hours' },
-              ].map(({ icon: Icon, key }) => {
-                const text = key === 'address' ? metadata.address : key === 'phone' ? metadata.phone : key === 'email' ? (typeof metadata.email === 'string' && metadata.email.trim() ? metadata.email : 'gbusaxin@gmail.com') : metadata.working_hours
+            <dl className="border-t border-gold/20">
+              {(['address', 'phone', 'email', 'working_hours'] as const).map((key) => {
+                const text = key === 'email'
+                  ? (typeof metadata.email === 'string' && metadata.email.trim() ? metadata.email : 'gbusaxin@gmail.com')
+                  : key === 'address' ? metadata.address : key === 'phone' ? metadata.phone : metadata.working_hours
                 if (typeof text !== 'string' || !text.trim()) return null
                 return (
-                  <div key={key} className="flex items-start gap-3">
-                    <Icon size={14} className="mt-0.5 shrink-0 text-gold" />
-                    {key === 'email' ? (
-                      <a href={`mailto:${text}`} className="break-all text-xs leading-relaxed text-muted-foreground hover:text-gold">{text}</a>
-                    ) : (
-                      <span className="whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">{text}</span>
-                    )}
+                  <div key={key} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-gold/20 py-5">
+                    <dt className="label-caps pt-0.5">{t(key === 'working_hours' ? 'hours' : key)}</dt>
+                    <dd className="min-w-0 text-sm leading-relaxed text-foreground">
+                      {key === 'email' ? (
+                        <a href={`mailto:${text}`} className="link-lux break-all">{text}</a>
+                      ) : (
+                        <span className="num whitespace-pre-wrap break-words">{text}</span>
+                      )}
+                    </dd>
                   </div>
                 )
               })}
-            </div>
+            </dl>
             {mapSettings && <ContactsMap settings={mapSettings} locale={locale} />}
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65 }}
-          >
+          <div>
             <p id="contact-form" className="eyebrow scroll-mt-32">{t('form.eyebrow')}</p>
             <h2 className="heading-display mb-8 mt-4 text-3xl text-foreground md:text-4xl">{t('form.submit')}</h2>
 
             {status === 'success' ? (
               <motion.div
                 role="status"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="border border-primary/25 bg-primary/5 p-8 text-center"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="border-y border-gold/30 py-10"
               >
-                <p className="font-serif text-lg text-foreground">{t('form.successTitle')}</p>
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="heading-display text-3xl text-foreground">{t('form.successTitle')}</p>
+                <p className="mt-3 text-sm text-muted-foreground">
                   {t('form.success')} {t('form.responseTime')}
                 </p>
               </motion.div>
@@ -130,7 +115,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                   { key: 'phone', label: t('form.phoneOptional'), type: 'tel', autoComplete: 'tel' },
                 ].map(({ key, label, type, autoComplete }) => (
                   <div key={key}>
-                    <label htmlFor={`contact-${key}`} className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{label}</label>
+                    <label htmlFor={`contact-${key}`} className="label-caps mb-2 block">{label}</label>
                     <input
                       id={`contact-${key}`}
                       type={type}
@@ -141,13 +126,13 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                       className="field-lux !px-4 !py-3"
                     />
                     {errors[key as keyof FormData] && (
-                      <p id={`contact-${key}-error`} role="alert" className="mt-1 text-[10px] text-red-700 dark:text-red-400">{errors[key as keyof FormData]?.message}</p>
+                      <p id={`contact-${key}-error`} role="alert" className="mt-1 text-[11px] text-red-700 dark:text-red-400">{errors[key as keyof FormData]?.message}</p>
                     )}
                   </div>
                 ))}
 
                 <div>
-                  <label htmlFor="contact-message" className="mb-1.5 block text-[10px] uppercase tracking-[0.15em] text-muted-foreground">{t('form.message')}</label>
+                  <label htmlFor="contact-message" className="label-caps mb-2 block">{t('form.message')}</label>
                   <textarea
                     id="contact-message"
                     aria-invalid={!!errors.message}
@@ -157,7 +142,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                     className="field-lux resize-none !px-4 !py-3"
                   />
                   {errors.message && (
-                    <p id="contact-message-error" role="alert" className="mt-1 text-[10px] text-red-700 dark:text-red-400">{errors.message.message}</p>
+                    <p id="contact-message-error" role="alert" className="mt-1 text-[11px] text-red-700 dark:text-red-400">{errors.message.message}</p>
                   )}
                 </div>
 
@@ -174,7 +159,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                 </button>
               </form>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>
