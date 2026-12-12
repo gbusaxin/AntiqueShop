@@ -63,6 +63,16 @@ test.describe('TEST 3 — Catalog + product cards visible', () => {
 
     expect(initialCount).toBeGreaterThan(0)
   })
+
+  // A loading.tsx in the catalog once froze every catalog-to-catalog navigation in production builds
+  test('choosing a category navigates within the catalog', async ({ page }) => {
+    await page.goto('/ru/catalog')
+    await page.waitForLoadState('networkidle')
+    const category = page.getByRole('navigation', { name: /Категор/ }).getByRole('link').nth(1)
+    await category.click()
+    await expect(page).toHaveURL(/[?&]category=/, { timeout: 10_000 })
+    await expect(category).toHaveAttribute('aria-current', 'page')
+  })
 })
 
 test.describe('TEST 4 — Product page + add to cart + persist', () => {

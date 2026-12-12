@@ -16,6 +16,8 @@ import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/structuredData'
 export const revalidate = 300
 
 const PAGE_SIZE = 24
+// No loading.tsx for this route: in production builds (Next 15.5) it froze every catalog-to-catalog navigation
+// (categories, filters, sort, pages). tests/smoke.spec.ts guards it.
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
 
@@ -143,7 +145,16 @@ export default async function CatalogPage({
       query = query.order('created_at', { ascending: false })
   }
 
-  const { data, count } = await query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
+  // The material filter only refines a category: the categories already are the materials, so at the top level
+  // both lists showed "Porcelain". Only materials the category's pieces are made of, so no option leads to nothing.
+  const [{ data, count }, { data: materialRows }] = await Promise.all([
+    query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
+    selectedCategory
+      ? supabase.from('products').select('material').eq('is_available', true).eq('category_id', selectedCategory.id)
+      : Promise.resolve({ data: [] as { material: string | null }[] }),
+  ])
+  // A material already chosen (e.g. from an old link) stays listed so it can be unticked
+  const materialOptions = [...new Set([...(materialRows ?? []).flatMap((row) => (row.material ? [row.material] : [])), ...materials])]
   const products = (data ?? []) as ProductCardItem[]
   const categoryRecord = selectedCategory as unknown as Record<string, string | null | undefined> | undefined
   const categoryName = categoryRecord ? getLocalizedField(categoryRecord, 'name', locale as Locale) : ''
@@ -232,6 +243,7 @@ export default async function CatalogPage({
           <aside data-testid="catalog-filters" className="w-full shrink-0 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:w-56 lg:self-start lg:overflow-y-auto lg:pr-2 xl:w-60">
             <FilterSidebar
               selectedMaterials={materials}
+              materialOptions={materialOptions}
               priceMin={priceMin}
               priceMax={priceMax}
               categorySlug={categorySlug}
