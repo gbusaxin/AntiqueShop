@@ -13,7 +13,8 @@ const config: Config = {
         input: 'var(--input)',
         ring: 'var(--accent)',
         primary: { DEFAULT: 'rgb(var(--primary-rgb) / <alpha-value>)', foreground: 'var(--primary-foreground)' },
-        // Storefront gallery palette — theme-aware (see globals.css)
+        // Storefront palette — theme-aware (see globals.css). `gold` is the heritage green now; brass is for the crest
+        brass: 'rgb(var(--brass-rgb) / <alpha-value>)',
         gold: {
           DEFAULT: 'rgb(var(--gold-rgb) / <alpha-value>)',
           rich: 'rgb(var(--gold-rich-rgb) / <alpha-value>)',
@@ -51,24 +52,21 @@ const config: Config = {
           dark: '#2A2A2A',
         },
       },
+      // One book face for the storefront; Inter stays for the admin only
       fontFamily: {
-        serif: ['var(--font-playfair-display)', 'Playfair Display', 'serif'],
-        display: ['var(--font-cormorant)', 'Cormorant Garamond', 'var(--font-playfair-display)', 'serif'],
+        serif: ['var(--font-garamond)', 'EB Garamond', 'Georgia', 'serif'],
+        display: ['var(--font-garamond)', 'EB Garamond', 'Georgia', 'serif'],
         sans: ['var(--font-inter)', 'Inter', 'sans-serif'],
       },
-      // Two tracking steps only: `label` for small-caps labels/nav/buttons, `wide-sm` for quieter caps
+      // Two tracking steps only: `label` for small caps, `wide-sm` for quieter ones
       letterSpacing: {
-        label: '0.24em',
-        'wide-sm': '0.12em',
+        label: '0.08em',
+        'wide-sm': '0.05em',
       },
       transitionTimingFunction: {
         lux: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       keyframes: {
-        marquee: {
-          from: { transform: 'translateX(0)' },
-          to: { transform: 'translateX(-50%)' },
-        },
         'spin-slow': {
           to: { transform: 'rotate(360deg)' },
         },
@@ -87,7 +85,6 @@ const config: Config = {
         },
       },
       animation: {
-        marquee: 'marquee 40s linear infinite',
         'spin-slow': 'spin-slow 40s linear infinite',
         'fade-in': 'fade-in .7s ease both',
         shimmer: 'shimmer 2.2s linear infinite',

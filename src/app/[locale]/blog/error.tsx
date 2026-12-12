@@ -8,7 +8,7 @@ export default function BlogError({ reset }: { error: Error & { digest?: string 
   const locale = useLocale()
   return (
     <section role="alert" className="min-h-[60vh] bg-background px-4 pb-20 pt-40 text-center text-foreground">
-      <p className="mb-5 text-xs uppercase tracking-label text-[var(--fg-muted)]">{t('eyebrow')}</p>
+      <p className="mb-5 smallcaps text-[var(--fg-muted)]">{t('eyebrow')}</p>
       <h1 className="heading-display text-5xl sm:text-6xl">{t('errorTitle')}</h1>
       <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[var(--fg-muted)]">{t('errorDescription')}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-5">

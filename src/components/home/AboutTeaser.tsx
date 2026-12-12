@@ -49,7 +49,7 @@ export function AboutTeaser() {
             <motion.div
               variants={{ hidden: { opacity: 0 }, shown: { opacity: 1 } }}
               transition={{ duration: 0.8, delay: 0.5 }}
-              className="mt-6 flex items-baseline gap-4 border-t border-gold/20 pt-4 text-[11px] uppercase tracking-[0.24em] text-muted-foreground"
+              className="mt-6 flex items-baseline gap-4 border-t border-gold/20 pt-4 smallcaps text-muted-foreground"
             >
               <span className="text-gold">{t('city')}</span>
               <span>
@@ -59,10 +59,10 @@ export function AboutTeaser() {
           </motion.div>
 
           <div className="flex flex-col gap-7 lg:col-span-6 lg:col-start-7 lg:pt-4">
-            <p className="text-[15px] leading-[1.85] text-muted-foreground first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[4.2rem] first-letter:leading-[0.8] first-letter:text-foreground">
+            <p className="text-[17px] leading-[1.75] text-muted-foreground first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[4.2rem] first-letter:leading-[0.8] first-letter:text-foreground">
               {t('heritageFirst')}
             </p>
-            <p className="text-[15px] leading-[1.85] text-muted-foreground">{t('heritageSecond')}</p>
+            <p className="text-[17px] leading-[1.75] text-muted-foreground">{t('heritageSecond')}</p>
             <div className="pt-2">
               <Link href="/about" className="btn-ghost group">
                 {t('heritageLink')}

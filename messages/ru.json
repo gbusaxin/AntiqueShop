@@ -14,13 +14,8 @@
     "footerAbout": "О магазине",
     "footerRights": "Все права защищены.",
     "footerRegion": "Регион",
-    "carouselPrevious": "Назад",
-    "carouselNext": "Вперёд",
-    "carouselSlide": "Перейти к слайду {number}",
     "city": "Вена",
-    "established": "С {year} года",
-    "pauseAnimation": "Остановить анимацию",
-    "playAnimation": "Запустить анимацию"
+    "established": "С {year} года"
   },
   "nav": {
     "home": "Главная",
@@ -126,7 +121,7 @@
     "similarItems": "Похожие предметы",
     "title": "Предмет",
     "sku": "Артикул {sku}",
-    "circa": "ок. {year} г.",
+    "circa": "ок. {year}",
     "inCart": "В корзине",
     "decreaseQuantity": "Уменьшить количество",
     "increaseQuantity": "Увеличить количество",

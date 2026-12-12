@@ -14,7 +14,7 @@ import { useCollectionStore } from '@/store/collectionStore'
 import { useCollectionHydrated } from '@/store/useStoreHydrated'
 import type { Locale } from '@/types'
 
-const CARD_FIELDS = 'id, slug, sku, name_ru, name_en, name_de, images, year_circa, price_eur'
+const CARD_FIELDS = 'id, slug, sku, name_ru, name_en, name_de, images, year_circa, material, price_eur'
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function FavoritesClient({ locale }: { locale: Locale }) {
@@ -75,7 +75,7 @@ export function FavoritesClient({ locale }: { locale: Locale }) {
     <div>
       <div className="mb-8 flex items-center justify-between">
         <p className="font-display text-2xl tabular-nums text-gold">{String(favorites.length).padStart(2, '0')}</p>
-        <button type="button" onClick={clearFavorites} className="link-lux text-[11px] uppercase tracking-[0.2em] text-gold">
+        <button type="button" onClick={clearFavorites} className="link-lux smallcaps text-gold">
           {t('clear')}
         </button>
       </div>
@@ -119,7 +119,7 @@ function SoldCard({ item, locale, label, removeLabel, onRemove }: {
       <div className="relative aspect-[4/5] overflow-hidden bg-deep grayscale">
         {item.images?.[0] && <Image src={item.images[0]} alt="" fill sizes="25vw" className="object-cover opacity-60" />}
       </div>
-      <p className="mt-5 border-b border-gold/15 pb-2 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">{label}</p>
+      <p className="mt-5 border-b border-gold/15 pb-2 smallcaps text-muted-foreground">{label}</p>
       <p className="mt-3 line-clamp-2 font-display text-[1.35rem] leading-snug text-muted-foreground line-through decoration-gold/40">{name}</p>
       <button
         type="button"

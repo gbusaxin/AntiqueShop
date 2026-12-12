@@ -85,7 +85,7 @@ export function CountryCombobox({ value, onChange, error }: Props) {
 
   return (
     <div ref={containerRef} className="relative">
-      <label htmlFor={`${id}-input`} className="mb-1.5 block text-[11px] uppercase tracking-wide-sm text-muted-foreground">
+      <label htmlFor={`${id}-input`} className="mb-1.5 block smallcaps text-muted-foreground">
         {t('shippingAddress.country')}
       </label>
       <div className="relative">

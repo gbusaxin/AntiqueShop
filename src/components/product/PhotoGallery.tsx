@@ -88,7 +88,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
           onPointerMove={moveLoupe}
           onPointerLeave={hideLoupe}
           aria-label={t('galleryZoom')}
-          className="group frame-gilt relative aspect-[4/5] max-h-[min(72vh,42rem)] w-full min-w-0 flex-1 cursor-zoom-in overflow-hidden bg-deep [@media(hover:hover)_and_(pointer:fine)]:data-[loupe=on]:cursor-none"
+          className="group plate relative aspect-[4/5] max-h-[min(72vh,42rem)] w-full min-w-0 flex-1 cursor-zoom-in overflow-hidden [@media(hover:hover)_and_(pointer:fine)]:data-[loupe=on]:cursor-none"
         >
           {previous !== null && (
             <Image
@@ -97,7 +97,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
               alt=""
               fill
               sizes="(max-width: 640px) 80vw, (max-width: 1024px) 90vw, 55vw"
-              className="object-contain p-6"
+              className="object-contain p-[7%]"
             />
           )}
           <Image
@@ -107,7 +107,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
             fill
             // Real width on phones is the screen minus page padding and the frame's inset
             sizes="(max-width: 640px) 80vw, (max-width: 1024px) 90vw, 55vw"
-            className={`object-contain p-6 ${previous !== null ? 'cat-photo-in' : ''}`}
+            className={`object-contain p-[7%] ${previous !== null ? 'cat-photo-in' : ''}`}
             onAnimationEnd={() => setPrevious(null)}
             priority={selected === 0}
             // The first photo is the page's LCP element: fetch it ahead of scripts and other images
@@ -127,7 +127,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
                     alt=""
                     fill
                     sizes="(max-width: 768px) 260vw, 130vw"
-                    className="object-contain p-6"
+                    className="object-contain p-[7%]"
                   />
                 )}
               </div>

@@ -7,7 +7,6 @@ import { Footer } from '@/components/Footer'
 import { CookieBanner } from '@/components/CookieBanner'
 import { MotionProvider } from '@/components/providers/MotionProvider'
 import { ViewTransitionsProvider } from '@/components/transitions/ViewTransitions'
-import { ScrollProgress } from '@/components/ui/ScrollProgress'
 import { createClient } from '@/lib/supabaseServer'
 import { Toaster } from 'sonner'
 import { cookies } from 'next/headers'
@@ -56,7 +55,6 @@ export default async function LocaleLayout({
           <MotionProvider>
             <ViewTransitionsProvider>
               <div className="storefront relative flex min-h-screen flex-col">
-                <ScrollProgress />
                 <Navbar locale={locale} user={navUser} />
                 <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
                 <Footer />
@@ -67,7 +65,7 @@ export default async function LocaleLayout({
                 <Toaster
                   position="bottom-right"
                   toastOptions={{
-                    className: '!rounded-none !border !border-gold/30 !bg-card !text-foreground !font-sans !shadow-[var(--shadow-lux)]',
+                    className: '!rounded-none !border !border-gold/30 !bg-card !text-foreground !font-serif !text-[15px] !shadow-[var(--shadow-lux)]',
                   }}
                 />
               </div>

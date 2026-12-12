@@ -26,7 +26,7 @@ export function SortControls({ currentSort }: { currentSort: string }) {
 
   return (
     <div className="flex items-center gap-3">
-      <label htmlFor={id} className="shrink-0 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">{t('sort')}</label>
+      <label htmlFor={id} className="shrink-0 smallcaps text-muted-foreground">{t('sort')}</label>
       <span className="relative">
         <select
           id={id}

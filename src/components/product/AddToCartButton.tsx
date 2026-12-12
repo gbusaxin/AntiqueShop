@@ -58,7 +58,7 @@ export function AddToCartButton({ product, label, inCartLabel }: AddToCartButton
               transition={acted ? { duration: 0.6, delay: inCart ? 0.35 : 0, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
             />
           </svg>
-          <span className="text-xs uppercase tracking-[0.2em] text-gold">{inCartLabel ?? t('inCart')}</span>
+          <span className="smallcaps text-gold">{inCartLabel ?? t('inCart')}</span>
         </div>
       </div>
 

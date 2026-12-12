@@ -169,7 +169,7 @@ test.describe('TEST 6 — Auth login page', () => {
 
 test.describe('TEST 7 — Admin protection', () => {
   test('unauthenticated access to /admin redirects to login', async ({ page }) => {
-    await page.goto('/ru/admin')
+    await page.goto('/admin')
     await page.waitForLoadState('networkidle')
 
     const finalUrl = page.url()

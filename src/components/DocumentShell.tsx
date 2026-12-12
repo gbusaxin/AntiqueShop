@@ -1,16 +1,16 @@
-import { Cormorant_Garamond, Inter, Playfair_Display } from 'next/font/google'
+import { EB_Garamond, Inter } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { PostHogProvider } from '@/components/providers/PostHogProvider'
 
-const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap' })
-const playfair = Playfair_Display({ subsets: ['latin', 'cyrillic'], variable: '--font-playfair-display', display: 'swap' })
-const cormorant = Cormorant_Garamond({
+// One book face for the whole storefront: display, text, small caps and old-style figures
+const garamond = EB_Garamond({
   subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
-  variable: '--font-cormorant',
+  variable: '--font-garamond',
   display: 'swap',
 })
+// Admin only: not preloaded, so storefront pages never download it
+const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap', preload: false })
 
 /**
  * <html>/<body> with fonts and app-wide providers. Rendered by the locale layout (so `lang` matches
@@ -19,7 +19,7 @@ const cormorant = Cormorant_Garamond({
 export function DocumentShell({ lang, children }: { lang: string; children: React.ReactNode }) {
   return (
     <html lang={lang} suppressHydrationWarning>
-      <body className={`${inter.variable} ${playfair.variable} ${cormorant.variable} antialiased`}>
+      <body className={`${garamond.variable} ${inter.variable} antialiased`}>
         <ThemeProvider>
           <PostHogProvider>{children}</PostHogProvider>
         </ThemeProvider>

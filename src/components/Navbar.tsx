@@ -9,6 +9,7 @@ import { useTheme } from 'next-themes'
 import { ShoppingBag, Heart, Menu, X, Sun, Moon } from 'lucide-react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { UserMenu } from '@/components/UserMenu'
+import { Crest } from '@/components/ui/Crest'
 import { useCollectionStore } from '@/store/collectionStore'
 import { useCollectionHydrated } from '@/store/useStoreHydrated'
 
@@ -22,12 +23,10 @@ interface NavbarProps {
 
 function Wordmark() {
   return (
-    <span className="flex items-center gap-2.5">
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 text-gold transition-transform duration-700 ease-lux group-hover:rotate-90" fill="currentColor">
-        <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" />
-      </svg>
-      <span className="font-display text-[1.6rem] font-medium leading-none tracking-wide text-foreground">
-        Vintag<span className="italic text-gold">Empire</span>
+    <span className="flex items-center gap-3">
+      <Crest size={34} draw />
+      <span className="font-display text-[1.4rem] leading-none tracking-[0.01em] text-foreground xl:text-[1.55rem]">
+        Vintag<span className="italic">Empire</span>
       </span>
     </span>
   )
@@ -87,8 +86,8 @@ export function Navbar({ locale, user }: NavbarProps) {
   ]
 
   const mobileLinks = [...navLinks, { href: '/favorites', label: t('favorites') }]
-  const iconButton = 'relative flex h-10 w-10 items-center justify-center text-foreground/80 transition-colors duration-300 hover:text-gold'
-  const badge = 'num absolute right-0.5 top-0.5 min-w-[14px] text-center text-[11px] font-semibold leading-none text-gold'
+  const iconButton = 'relative flex h-10 w-10 items-center justify-center text-foreground/80 transition-colors duration-300 hover:text-foreground'
+  const badge = 'num absolute right-0.5 top-0.5 min-w-[14px] text-center text-[12px] font-semibold leading-none text-gold'
 
   return (
     <header
@@ -101,7 +100,7 @@ export function Navbar({ locale, user }: NavbarProps) {
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-card focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-label focus:text-foreground focus:shadow-[var(--shadow-lux)]"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-card focus:px-4 focus:py-2 focus:text-base focus:text-foreground focus:shadow-[var(--shadow-lux)]"
       >
         {t('skipToContent')}
       </a>
@@ -113,7 +112,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           <Wordmark />
         </TransitionLink>
 
-        <nav className="hidden items-center gap-9 lg:flex">
+        <nav className="hidden items-center gap-6 lg:flex xl:gap-9">
           {navLinks.map(({ href, label }) => {
             const active = isActive(href)
             return (
@@ -121,7 +120,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`link-lux py-1.5 text-[11px] uppercase tracking-label transition-colors duration-300 hover:text-foreground ${
+                className={`link-lux smallcaps py-1.5 text-[16px] transition-colors xl:text-[17px] duration-300 hover:text-foreground ${
                   active ? 'font-medium text-foreground' : 'text-muted-foreground'
                 }`}
               >
@@ -142,7 +141,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                   aria-label={t('switchLanguage', { language: l.toUpperCase() })}
                   aria-pressed={l === activeLocale}
                   onClick={() => router.replace(pathname, { locale: l })}
-                  className={`min-h-6 min-w-6 px-1.5 py-1 text-[11px] uppercase tracking-label transition-colors ${
+                  className={`min-h-6 min-w-6 px-1.5 py-1 smallcaps transition-colors ${
                     l === activeLocale
                       ? 'font-semibold text-gold'
                       : 'text-muted-foreground hover:text-foreground'
@@ -231,7 +230,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           ) : (
             <TransitionLink
               href="/auth/login"
-              className="btn-ghost ml-2 hidden !px-4 !py-2 !text-[11px] lg:inline-flex"
+              className="btn-ghost ml-2 hidden !min-h-10 !px-5 !py-1.5 lg:inline-flex"
             >
               {t('login')}
             </TransitionLink>
@@ -309,7 +308,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                         router.replace(pathname, { locale: l })
                         setOpen(false)
                       }}
-                      className={`min-h-10 min-w-10 text-xs uppercase tracking-label ${
+                      className={`min-h-10 min-w-10 smallcaps ${
                         l === activeLocale ? 'font-semibold text-gold' : 'text-muted-foreground'
                       }`}
                     >

@@ -123,7 +123,7 @@ export default async function ProductPage({
 
   const relatedPromise = createClient().then((supabase) => supabase
     .from('products')
-    .select('id, slug, sku, name_ru, name_en, name_de, images, year_circa, price_eur')
+    .select('id, slug, sku, name_ru, name_en, name_de, images, year_circa, material, price_eur')
     .eq('is_available', true)
     .eq('category_id', product.category_id)
     .neq('id', product.id)
@@ -180,6 +180,7 @@ export default async function ProductPage({
     name_de: product.name_de,
     images: product.images ?? [],
     year_circa: product.year_circa,
+    material: product.material,
     price_eur: product.price_eur,
   }
 
@@ -204,7 +205,7 @@ export default async function ProductPage({
         <ProductViewEvent item={{ id: product.sku || product.id, name, price: product.price_eur ?? 0, category: categoryName || null }} />
       )}
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
-        <nav aria-label={t('breadcrumbs')} className="mb-10 flex min-w-0 items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+        <nav aria-label={t('breadcrumbs')} className="mb-10 flex min-w-0 items-center gap-3 smallcaps text-muted-foreground">
           <TransitionLink href="/" className="link-lux shrink-0 transition-colors hover:text-foreground">{nav('home')}</TransitionLink>
           <span aria-hidden="true" className="h-px w-4 shrink-0 bg-gold/40" />
           <TransitionLink href="/catalog" className="link-lux shrink-0 transition-colors hover:text-foreground">{nav('catalog')}</TransitionLink>
@@ -231,7 +232,7 @@ export default async function ProductPage({
                 <p className="cat-fade font-display text-lg italic text-gold [animation-delay:150ms]">{t('lotNumber', { sku: product.sku })}</p>
                 <FavoriteButton item={cardItem} className="h-11 w-11 shrink-0 border border-gold/25" />
               </div>
-              <div className="mt-4 overflow-hidden pb-[0.12em]">
+              <div className="mt-4 overflow-hidden pb-[0.2em]">
                 <h1 className="heading-display cat-rise text-4xl leading-[1.04] text-foreground [animation-delay:120ms] md:text-[3.4rem]">{name}</h1>
               </div>
             </header>
@@ -247,9 +248,9 @@ export default async function ProductPage({
                 <h2 className="sr-only">{t('detailsTitle')}</h2>
                 <dl className="flex flex-col">
                   {specs.map((spec) => (
-                    <div key={spec.label} className="flex items-baseline gap-3 border-b border-gold/10 py-3 text-sm">
-                      <dt className="shrink-0 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{spec.label}</dt>
-                      <span aria-hidden="true" className="reveal-line mb-1 min-w-4 flex-1 border-b border-dotted border-gold/30" />
+                    <div key={spec.label} className="flex items-baseline gap-3 border-b border-foreground/10 py-3">
+                      <dt className="shrink-0 smallcaps text-muted-foreground">{spec.label}</dt>
+                      <span aria-hidden="true" className="mb-1 min-w-4 flex-1 border-b border-dotted border-foreground/25" />
                       <dd className="text-right font-display text-[17px] text-foreground">{spec.value}</dd>
                     </div>
                   ))}
@@ -258,12 +259,15 @@ export default async function ProductPage({
             )}
 
             <div className="cat-fade mt-8 [animation-delay:550ms]">
-              <p className="text-[11px] uppercase tracking-[0.32em] text-muted-foreground">{sold ? t('soldLabel') : t('priceLabel')}</p>
-              <p className={`heading-display mt-2 text-5xl tabular-nums ${sold ? 'text-muted-foreground line-through decoration-1' : 'text-gold-rich'}`}>
-                {formatPrice(priceInfo.amount, priceInfo.currency, localeStr)}
+              <p className="smallcaps text-muted-foreground">{sold ? t('soldLabel') : t('priceLabel')}</p>
+              {/* The price is typeset last: it rises out of its own line once the particulars are in */}
+              <p className="mt-1 overflow-hidden pb-[0.14em]">
+                <span className={`heading-display cat-rise block text-5xl [animation-delay:620ms] ${sold ? 'text-muted-foreground line-through decoration-1' : 'text-gold-rich'}`}>
+                  {formatPrice(priceInfo.amount, priceInfo.currency, localeStr)}
+                </span>
               </p>
               {priceInfo.isConverted && priceInfo.originalEur && (
-                <p className="mt-2 text-[11px] tracking-wide text-muted-foreground">
+                <p className="mt-1 font-display text-[15px] italic text-muted-foreground">
                   {formatPrice(priceInfo.originalEur, 'EUR', localeStr)} · {currency('converted')}
                 </p>
               )}
@@ -297,9 +301,9 @@ export default async function ProductPage({
             </div>
 
             {leadParagraph && (
-              <section className="reveal mt-14">
+              <section className="mt-14">
                 <h2 className="eyebrow mb-5">{t('descriptionTitle')}</h2>
-                <div className="space-y-4 text-[15px] leading-[1.85] text-muted-foreground">
+                <div className="space-y-4 text-[17px] leading-[1.75] text-muted-foreground">
                   <p className="flow-root first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.6rem] first-letter:leading-[0.8] first-letter:text-gold-rich">{leadParagraph}</p>
                   {restParagraphs.map((para, i) => <p key={i}>{para}</p>)}
                 </div>
@@ -307,7 +311,7 @@ export default async function ProductPage({
             )}
 
             {provenance && (
-              <section className="reveal mt-12 border-l border-gold/40 pl-6">
+              <section className="mt-12 border-l border-gold/40 pl-6">
                 <h2 className="eyebrow mb-3">{t('provenance')}</h2>
                 <p className="font-display text-lg italic leading-relaxed text-foreground/90">{provenance}</p>
               </section>
@@ -319,7 +323,7 @@ export default async function ProductPage({
           <section className="mt-28 border-t border-gold/15 pt-20">
             <div className="mb-12 flex items-end justify-between gap-6">
               <h2 className="heading-display text-4xl text-foreground md:text-5xl">{t('similarItems')}</h2>
-              <TransitionLink href="/catalog" className="link-lux hidden text-[11px] uppercase tracking-[0.22em] text-gold sm:inline">{nav('catalog')}</TransitionLink>
+              <TransitionLink href="/catalog" className="link-lux hidden smallcaps text-gold sm:inline">{nav('catalog')}</TransitionLink>
             </div>
             <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((p) => (

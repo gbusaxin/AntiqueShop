@@ -119,7 +119,7 @@ export default async function CatalogPage({
   }
   let query = supabase
     .from('products')
-    .select('id, slug, sku, name_ru, name_en, name_de, images, year_circa, price_eur', { count: 'exact' })
+    .select('id, slug, sku, name_ru, name_en, name_de, images, year_circa, material, price_eur', { count: 'exact' })
     .eq('is_available', true)
 
   if (selectedCategory) query = query.eq('category_id', selectedCategory.id)
@@ -182,7 +182,7 @@ export default async function CatalogPage({
         <div className="grid grid-cols-1 gap-8 pb-10 md:pb-14 lg:grid-cols-12 lg:items-end lg:gap-14">
           <div className="lg:col-span-8">
             <p className="eyebrow cat-fade">{t('eyebrow')}</p>
-            <div className="mt-6 overflow-hidden pb-[0.12em]">
+            <div className="mt-6 overflow-hidden pb-[0.2em]">
               {/* Keyed so the title rises again when the visitor moves to another category */}
               <h1 key={categorySlug || 'all'} className="heading-display cat-rise text-[clamp(2.75rem,7vw,6.25rem)] leading-[0.98] text-foreground">
                 {categoryName || t('title')}
@@ -191,7 +191,7 @@ export default async function CatalogPage({
           </div>
           <div className="cat-fade [animation-delay:250ms] lg:col-span-4 lg:pb-4">
             <p className="max-w-sm font-display text-lg italic leading-relaxed text-muted-foreground">{categoryDescription || t('description')}</p>
-            <p data-visual="dynamic" className="mt-6 text-[11px] uppercase tracking-[0.32em] text-gold">{t('itemCount', { count: total })}</p>
+            <p data-visual="dynamic" className="mt-6 smallcaps text-gold">{t('itemCount', { count: total })}</p>
           </div>
         </div>
         <div aria-hidden="true" className="cat-draw h-px bg-gold/40 [animation-delay:150ms]" />

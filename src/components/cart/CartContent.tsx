@@ -142,7 +142,7 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
         <div className="mt-6">
           <Link
             href="/catalog"
-            className="link-lux text-[11px] uppercase tracking-label text-muted-foreground transition-colors hover:text-foreground"
+            className="link-lux smallcaps text-muted-foreground transition-colors hover:text-foreground"
           >
             ← {t('continueShopping')}
           </Link>

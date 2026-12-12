@@ -25,7 +25,7 @@ function FilterGroup({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="group flex w-full items-baseline gap-3 py-3 text-left text-[11px] font-medium uppercase tracking-[0.26em] text-foreground transition-colors hover:text-gold"
+        className="group flex w-full items-baseline gap-3 py-3 text-left smallcaps text-foreground transition-colors hover:text-gold"
       >
         <span aria-hidden="true" className="w-5 font-display text-[15px] normal-case italic tracking-normal text-gold">{numeral}</span>
         <span className="flex-1">{label}</span>
@@ -139,7 +139,7 @@ export function FilterSidebar({
         <button
           type="button"
           onClick={clearAll}
-          className="link-lux mb-3 flex items-center gap-2 self-start text-[11px] uppercase tracking-[0.2em] text-gold"
+          className="link-lux mb-3 flex items-center gap-2 self-start smallcaps text-gold"
         >
           <X size={10} aria-hidden="true" /> {t('clearAllFilters')}
         </button>
@@ -186,7 +186,7 @@ export function FilterSidebar({
         onClick={() => setMobileOpen((v) => !v)}
         aria-expanded={mobileOpen}
         aria-controls={panelId}
-        className="flex min-h-11 items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-foreground lg:hidden"
+        className="flex min-h-11 items-center gap-3 smallcaps text-foreground lg:hidden"
       >
         <SlidersHorizontal size={14} aria-hidden="true" className="text-gold" />
         {hasFilters ? t('filterCount', { count: filterCount }) : t('filtersTitle')}

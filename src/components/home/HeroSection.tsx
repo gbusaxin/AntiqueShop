@@ -64,9 +64,9 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
     >
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-6 lg:px-8">
         {/* Masthead line, as on the cover of a sale catalogue */}
-        <div className="hm-fade flex items-baseline justify-between gap-6 border-b border-gold/20 pb-4 text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+        <div className="hm-fade smallcaps flex items-baseline justify-between gap-6 border-b border-foreground/15 pb-4 text-muted-foreground">
           <span>
-            VintagEmpire <span className="text-gold">·</span> {t('city')}
+            VintagEmpire · {t('city')}
           </span>
           <span>{t('established', { year: 1987 })}</span>
         </div>
@@ -76,13 +76,13 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
           <div className="flex flex-col lg:col-span-7 lg:pb-2">
             <h1
               data-testid="hero-title"
-              className="heading-display hyphens-auto text-[clamp(2.6rem,5.4vw,6rem)] leading-[0.98] text-foreground"
+              className="heading-display hyphens-auto text-[clamp(2.6rem,4.9vw,5.4rem)] leading-[1.02] text-foreground"
             >
               {words.map((word, i) => {
                 const isLast = i === words.length - 1
                 return (
                   <span key={`${word}-${i}`}>
-                    <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+                    <span className="inline-block overflow-hidden pb-[0.2em] align-bottom">
                       <span
                         className={`hm-mask-up inline-block ${isLast ? 'italic' : ''}`}
                         style={{ animationDelay: `${wordDelay(i)}ms` }}
@@ -98,7 +98,7 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
 
             <div className="pt-10 lg:pt-12">
               <p
-                className="hm-rise max-w-md text-[15px] leading-relaxed text-muted-foreground"
+                className="hm-rise max-w-md text-[17px] leading-[1.65] text-muted-foreground"
                 style={{ animationDelay: `${settled}ms` }}
               >
                 {subtitle}
@@ -114,7 +114,7 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
                 </TransitionLink>
                 <TransitionLink
                   href="/about"
-                  className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.22em] text-foreground"
+                  className="smallcaps inline-flex min-h-11 items-center text-[17px] text-foreground"
                 >
                   <span className="link-lux">{secondaryLabel}</span>
                 </TransitionLink>
@@ -122,7 +122,7 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
             </div>
 
             <p
-              className="hm-fade mt-auto hidden items-baseline gap-4 pt-10 text-[11px] uppercase tracking-[0.24em] text-muted-foreground lg:flex"
+              className="hm-fade mt-auto hidden items-baseline gap-4 pt-10 smallcaps text-muted-foreground lg:flex"
               style={{ animationDelay: `${settled + 250}ms` }}
             >
               <span className="heading-display text-3xl normal-case tracking-normal text-foreground">{years}</span>
@@ -130,60 +130,63 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
             </p>
           </div>
 
-          {/* Exhibit: the photograph is the hero */}
-          <figure className="lg:col-span-5">
-            {/* The wrapper is clipped, never the image's opacity: the LCP photo paints with the first frame */}
-            <div className="hm-unveil relative aspect-[4/5] overflow-hidden bg-deep lg:aspect-auto lg:h-[min(calc(100svh-19rem),38rem)]">
-              {item ? (
-                <motion.div style={{ y: still ? 0 : photoY }} className="absolute -inset-y-[6%] inset-x-0">
-                  <div className="hm-settle relative h-full w-full">
-                    <Image
-                      src={item.src}
-                      alt={item.name}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 92vw, 500px"
-                      className="object-cover"
-                    />
+          {/* Exhibit: the photograph is the hero, tipped into its plate */}
+          <figure className="max-w-lg lg:col-span-5 lg:max-w-none">
+            <div className="plate">
+              {/* The window is clipped, never the image's opacity: the LCP photo paints with the first frame */}
+              <div className="plate-window hm-unveil aspect-[4/5] lg:aspect-auto lg:h-[min(calc(100svh-23rem),34rem)]">
+                {item ? (
+                  <motion.div style={{ y: still ? 0 : photoY }} className="absolute -inset-y-[6%] inset-x-0">
+                    <div className="hm-settle relative h-full w-full">
+                      <Image
+                        src={item.src}
+                        alt={item.name}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 86vw, 440px"
+                        className="object-cover"
+                      />
+                    </div>
+                  </motion.div>
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <AmphoraArt />
                   </div>
-                </motion.div>
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <AmphoraArt />
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             {item && (
-              <figcaption className="relative mt-4 pt-3">
+              // Museum label: the piece, its particulars, its lot
+              <figcaption className="relative mt-5 pt-4">
                 <span
                   aria-hidden="true"
-                  className="hm-rule absolute inset-x-0 top-0 h-px bg-gold/30"
+                  className="hm-rule absolute inset-x-0 top-0 h-px bg-foreground/20"
                   style={{ animationDelay: '700ms' }}
                 />
                 <TransitionLink
                   href={`/catalog/${item.slug}`}
-                  className="hm-fade group grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4"
+                  className="hm-fade group grid grid-cols-[1fr_auto] items-baseline gap-x-4"
                   style={{ animationDelay: '900ms' }}
                 >
-                  <span className="font-display text-[15px] italic text-gold">
-                    {tProduct('lotNumber', { sku: item.sku })}
-                  </span>
                   <span className="min-w-0">
-                    <span className="line-clamp-1 text-[13px] text-foreground">
+                    <span className="line-clamp-1 font-display text-[17px] text-foreground">
                       <span className="link-lux">{item.name}</span>
                     </span>
                     {item.detail && (
-                      <span className="mt-1 block text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+                      <span className="mt-0.5 block font-display text-[15px] italic text-muted-foreground">
                         {item.detail}
                       </span>
                     )}
                   </span>
-                  <ArrowRight
-                    size={13}
-                    aria-hidden="true"
-                    className="text-gold transition-transform duration-500 ease-lux group-hover:translate-x-1"
-                  />
+                  <span className="label-caps flex items-center gap-2 self-end">
+                    {tProduct('lotNumber', { sku: item.sku })}
+                    <ArrowRight
+                      size={13}
+                      aria-hidden="true"
+                      className="text-gold transition-transform duration-500 ease-lux group-hover:translate-x-1"
+                    />
+                  </span>
                 </TransitionLink>
               </figcaption>
             )}

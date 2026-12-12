@@ -14,13 +14,8 @@
     "footerAbout": "Über das Geschäft",
     "footerRights": "Alle Rechte vorbehalten.",
     "footerRegion": "Region",
-    "carouselPrevious": "Zurück",
-    "carouselNext": "Weiter",
-    "carouselSlide": "Zu Folie {number} wechseln",
     "city": "Wien",
-    "established": "Seit {year}",
-    "pauseAnimation": "Animation anhalten",
-    "playAnimation": "Animation abspielen"
+    "established": "Seit {year}"
   },
   "nav": {
     "home": "Startseite",

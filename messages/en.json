@@ -14,13 +14,8 @@
     "footerAbout": "About the Shop",
     "footerRights": "All rights reserved.",
     "footerRegion": "Region",
-    "carouselPrevious": "Previous",
-    "carouselNext": "Next",
-    "carouselSlide": "Go to slide {number}",
     "city": "Vienna",
-    "established": "Est. {year}",
-    "pauseAnimation": "Pause animation",
-    "playAnimation": "Play animation"
+    "established": "Est. {year}"
   },
   "nav": {
     "home": "Home",

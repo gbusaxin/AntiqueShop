@@ -89,7 +89,7 @@ export default async function AccountOrdersPage({
               <div key={order.id} className="border border-gold/15 p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gold/10 pb-4">
                   <div>
-                    <p className="text-[11px] uppercase tracking-wide-sm text-muted-foreground">
+                    <p className="smallcaps text-muted-foreground">
                       {t('orderNumber')}
                     </p>
                     <p className="mt-1 font-mono text-sm text-foreground">
@@ -97,7 +97,7 @@ export default async function AccountOrdersPage({
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] uppercase tracking-wide-sm text-muted-foreground">
+                    <p className="smallcaps text-muted-foreground">
                       {t('date')}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -105,7 +105,7 @@ export default async function AccountOrdersPage({
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase tracking-wide-sm text-muted-foreground">
+                    <p className="smallcaps text-muted-foreground">
                       {t('total')}
                     </p>
                     <p className="mt-1 font-serif text-base text-gold-rich">
@@ -114,7 +114,7 @@ export default async function AccountOrdersPage({
                   </div>
                   <div className="flex items-start">
                     <span
-                      className={`border px-2.5 py-1 text-[11px] uppercase tracking-wide-sm ${
+                      className={`border px-2.5 py-1 smallcaps ${
                         STATUS_STYLES[order.status] ?? 'text-muted-foreground border-gold/20'
                       }`}
                     >

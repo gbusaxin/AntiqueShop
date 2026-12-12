@@ -105,7 +105,7 @@ export default async function HomePage({
       <MaterialsMarquee />
 
       <FeaturedCarousel
-        products={products}
+        products={products.filter((product) => product !== heroProduct)}
         locale={locale as Locale}
         title={tHome('featured')}
       />
