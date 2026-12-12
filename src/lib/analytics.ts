@@ -50,6 +50,10 @@ export function ensureTagQueues() {
       window.dataLayer!.push(arguments)
     }
     window.gtag('js', new Date())
+    // Consent and config go first in the queue, so an event tracked before MarketingTags mounts isn't dropped
+    window.gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' })
+    if (GA_ID) window.gtag('config', GA_ID, { send_page_view: false, anonymize_ip: true })
+    if (ADS_ID) window.gtag('config', ADS_ID)
   }
   if (META_PIXEL_ID && !window.fbq) {
     const queue: unknown[] = []
@@ -61,6 +65,8 @@ export function ensureTagQueues() {
     Object.assign(fbq, { queue, loaded: true, version: '2.0', push: fbq })
     window.fbq = fbq
     ;(window as unknown as { _fbq?: FbqFn })._fbq = fbq
+    fbq('consent', 'grant')
+    fbq('init', META_PIXEL_ID)
   }
 }
 

@@ -30,8 +30,11 @@ export function localizedContent(item: LocalizedContent | null, locale: string, 
     ? { ru: item.title_ru, en: item.title_en, de: item.title_de }
     : { ru: item.content_ru, en: item.content_en, de: item.content_de }
   const current = locale === 'ru' ? values.ru : locale === 'de' ? values.de : values.en
-  return [current, values.en, values.ru, values.de].find((value) => value?.trim()) ?? ''
+  return [current, values.en, values.ru, values.de].find((value) => value?.trim() && !SEED_TEXT.test(value.trim())) ?? ''
 }
+
+// The rows init.sql seeds ("Edit in /admin/content") count as unwritten, not as page text
+const SEED_TEXT = /^(Редактируется в|Edit in|Bearbeiten in) \/admin\/content$/
 
 export function contentPlaceholder(locale: string) {
   return locale === 'ru'

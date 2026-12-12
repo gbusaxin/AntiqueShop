@@ -1,7 +1,8 @@
+import { cache } from 'react'
 import { createClient } from '@/lib/supabaseServer'
 import { ContentText, contentPlaceholder, localizedContent, type ContentItem } from '@/components/admin/MarkdownEditor'
 
-export async function getSiteContent(pageKey: ContentItem['page_key']): Promise<ContentItem | null> {
+export const getSiteContent = cache(async (pageKey: ContentItem['page_key']): Promise<ContentItem | null> => {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('site_content')
@@ -10,6 +11,11 @@ export async function getSiteContent(pageKey: ContentItem['page_key']): Promise<
     .maybeSingle()
   if (error) console.error('[site content]', error)
   return error ? null : data as ContentItem | null
+})
+
+/** A page whose text hasn't been written in the admin yet shows a placeholder, which must stay out of the index */
+export async function isPlaceholderPage(pageKey: ContentItem['page_key'], locale: string) {
+  return !localizedContent(await getSiteContent(pageKey), locale, 'content')
 }
 
 export async function SiteContentPage({ pageKey, locale, defaultTitle }: {

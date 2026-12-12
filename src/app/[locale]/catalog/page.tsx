@@ -159,6 +159,8 @@ export default async function CatalogPage({
   )
   const total = count ?? 0
   const totalPages = Math.ceil(total / PAGE_SIZE)
+  // ?page=999 would otherwise render an empty, indexable catalog page
+  if (page > 1 && page > totalPages) notFound()
   const paginationParams = new URLSearchParams()
   for (const [key, value] of Object.entries(sp)) {
     if (key !== 'page' && value !== undefined) {

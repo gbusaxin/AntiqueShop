@@ -94,8 +94,6 @@ export async function generateMetadata({
     description,
     // Branded share card with photo and price (opengraph-image.tsx); PNG works in every messenger
     images: [{ url: localizedUrl(locale, `/catalog/${product.slug}/opengraph-image`), width: 1200, height: 630, alt: name }],
-    // A sold piece stays reachable for visitors but leaves the index
-    noindex: sold,
   })
 }
 

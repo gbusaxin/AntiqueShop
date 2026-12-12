@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { SiteContentPage } from '@/components/SiteContentPage'
+import { isPlaceholderPage, SiteContentPage } from '@/components/SiteContentPage'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 
@@ -15,7 +15,7 @@ export async function generateMetadata({
     getTranslations({ locale, namespace: 'legal.offer' }),
   ])
   const title = t('title')
-  return pageMetadata({ locale, path: '/legal/offer', title, description: seo('offerDescription') })
+  return pageMetadata({ locale, path: '/legal/offer', title, description: seo('offerDescription'), noindex: await isPlaceholderPage('legal_offer', locale) })
 }
 
 export default async function PublicOfferPage({ params }: { params: Promise<{ locale: string }> }) {

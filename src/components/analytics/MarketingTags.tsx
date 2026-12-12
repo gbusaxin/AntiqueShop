@@ -5,7 +5,6 @@ import Script from 'next/script'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { ADS_ID, ensureTagQueues, GA_ID, hasMarketingConsent, META_PIXEL_ID } from '@/lib/analytics'
 
-const GRANTED = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' }
 const DENIED = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }
 
 /** Deletes the cookies the Google tag, Google Ads, Meta Pixel and PostHog set, on this host and every parent domain */
@@ -34,13 +33,7 @@ export function MarketingTags() {
     const apply = () => {
       const accepted = hasMarketingConsent()
       if (accepted) {
-        const firstLoad = !window.gtag
         ensureTagQueues()
-        window.gtag?.('consent', firstLoad ? 'default' : 'update', GRANTED)
-        if (GA_ID) window.gtag?.('config', GA_ID, { send_page_view: false, anonymize_ip: true })
-        if (ADS_ID) window.gtag?.('config', ADS_ID)
-        window.fbq?.('consent', 'grant')
-        if (META_PIXEL_ID) window.fbq?.('init', META_PIXEL_ID)
       } else {
         clearTrackingCookies()
         // Consent withdrawn after the tags loaded: gtag.js keeps sending cookieless pings and the

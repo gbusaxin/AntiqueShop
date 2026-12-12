@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { createAdminClient } from '@/lib/supabaseServer'
 import { routing } from '@/i18n/routing'
 import { localizedUrl } from '@/lib/seo'
+import { localizedContent } from '@/components/admin/MarkdownEditor'
 
 // Built per request from the database, so a new or sold piece shows up immediately
 export const dynamic = 'force-dynamic'
@@ -28,26 +29,35 @@ function localizedEntries(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createAdminClient()
 
-  const [{ data: products }, { data: categories }, { data: posts }] = await Promise.all([
+  const [{ data: products }, { data: categories }, { data: posts }, { data: content }] = await Promise.all([
+    // Sold pieces stay listed: their pages keep ranking for the piece and point buyers to similar lots.
+    // shortcut: pieces sold before sold_order_id existed are left out; backfill that column to include them
     supabase
       .from('products')
-      .select('slug, updated_at, images')
-      .eq('is_available', true)
+      .select('slug, updated_at, images, category_id, is_available')
+      .or('is_available.is.true,sold_order_id.not.is.null')
       .order('updated_at', { ascending: false }),
-    supabase.from('categories').select('slug, updated_at').eq('is_active', true).order('sort_order'),
+    supabase.from('categories').select('id, slug, updated_at').eq('is_active', true).order('sort_order'),
     supabase
       .from('blog_posts')
       .select('slug, updated_at')
       .eq('is_published', true)
       .lte('published_at', new Date().toISOString()),
+    supabase.from('site_content').select('page_key, content_ru, content_en, content_de'),
   ])
 
-  const latestProduct = products?.[0]?.updated_at ? new Date(products[0].updated_at) : new Date()
+  const listed = (products ?? []).filter((product) => product.is_available)
+  // An empty category page is thin content; it joins the sitemap once a piece is listed in it
+  const stocked = new Set(listed.map((product) => product.category_id))
+  // Pages still showing the "not published yet" placeholder are noindex, so they stay out too
+  const written = new Set((content ?? []).filter((page) => localizedContent(page, 'en', 'content')).map((page) => page.page_key))
+
+  const latestProduct = listed[0]?.updated_at ? new Date(listed[0].updated_at) : new Date()
 
   const pages: Entry[] = [
     ...localizedEntries('/', { lastModified: latestProduct, changeFrequency: 'daily', priority: 1 }),
     ...localizedEntries('/catalog', { lastModified: latestProduct, changeFrequency: 'daily', priority: 0.9 }),
-    ...(categories ?? []).flatMap((category) =>
+    ...(categories ?? []).filter((category) => stocked.has(category.id)).flatMap((category) =>
       localizedEntries('/catalog', {
         query: `?category=${encodeURIComponent(category.slug)}`,
         lastModified: latestProduct,
@@ -58,8 +68,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(products ?? []).flatMap((product) =>
       localizedEntries(`/catalog/${product.slug}`, {
         lastModified: product.updated_at ? new Date(product.updated_at) : undefined,
-        changeFrequency: 'weekly',
-        priority: 0.7,
+        changeFrequency: product.is_available ? 'weekly' : 'yearly',
+        priority: product.is_available ? 0.7 : 0.3,
         // Image sitemap: product photos are what people search for in Google Images
         images: (Array.isArray(product.images) ? (product.images as string[]) : [])
           .filter((src) => /^https:\/\//.test(src))
@@ -74,10 +84,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.5,
       })
     ),
-    ...localizedEntries('/about', { changeFrequency: 'monthly', priority: 0.4 }),
+    ...(written.has('about') ? localizedEntries('/about', { changeFrequency: 'monthly', priority: 0.4 }) : []),
     ...localizedEntries('/contacts', { changeFrequency: 'monthly', priority: 0.4 }),
-    ...localizedEntries('/legal/offer', { changeFrequency: 'yearly', priority: 0.2 }),
-    ...localizedEntries('/legal/privacy', { changeFrequency: 'yearly', priority: 0.2 }),
+    ...(written.has('legal_offer') ? localizedEntries('/legal/offer', { changeFrequency: 'yearly', priority: 0.2 }) : []),
+    ...(written.has('legal_privacy') ? localizedEntries('/legal/privacy', { changeFrequency: 'yearly', priority: 0.2 }) : []),
   ]
 
   return pages
