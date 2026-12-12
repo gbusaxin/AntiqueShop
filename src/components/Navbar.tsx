@@ -23,9 +23,10 @@ interface NavbarProps {
 
 function Wordmark() {
   return (
-    <span className="flex items-center gap-3">
+    <span className="flex items-center gap-2 min-[360px]:gap-3">
       <Crest size={34} draw />
-      <span className="font-display text-[1.4rem] leading-none tracking-[0.01em] text-foreground xl:text-[1.55rem]">
+      {/* A notch smaller on 320px phones so the wordmark and the header icons fit on one line */}
+      <span className="font-display text-[1.2rem] leading-none tracking-[0.01em] text-foreground min-[360px]:text-[1.4rem] xl:text-[1.55rem]">
         Vintag<span className="italic">Empire</span>
       </span>
     </span>

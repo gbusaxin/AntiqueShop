@@ -123,7 +123,7 @@ export function CategoriesGrid({ categories, covers = {}, locale, title }: Categ
                     </span>
                     {row.image ? (
                       // Phones and tablets get the photograph in the row; desktop shows it on the plate
-                      <span className="relative block h-16 w-12 overflow-hidden bg-deep outline outline-1 outline-offset-[3px] outline-foreground/15 lg:hidden">
+                      <span className="relative mr-1 block h-16 w-12 overflow-hidden bg-deep outline outline-1 outline-offset-[3px] outline-foreground/15 lg:hidden">
                         <Image src={row.image} alt="" fill sizes="48px" className="object-cover" />
                       </span>
                     ) : (

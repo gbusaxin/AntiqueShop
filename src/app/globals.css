@@ -87,6 +87,13 @@ body {
   }
 }
 
+/* iOS Safari zooms the whole page into any form field set below 16px; touch screens get 16px fields */
+@media (pointer: coarse) {
+  .storefront :is(input, select, textarea) {
+    font-size: max(16px, 1em) !important; /* beats the !text-sm the login and checkout fields carry */
+  }
+}
+
 ::selection {
   background: rgb(var(--gold-rgb));
   color: var(--bg);

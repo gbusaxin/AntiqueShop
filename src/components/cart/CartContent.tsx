@@ -86,9 +86,9 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
                   )}
                 </div>
 
-                <div className="flex flex-1 flex-col gap-2">
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
+                    <div className="min-w-0 break-words">
                       <Link
                         href={`/catalog/${item.product.slug}`}
                         className="heading-display text-xl leading-snug text-foreground transition-colors hover:text-gold"
