@@ -33,7 +33,7 @@ async function isAvailable(id: string) {
     headers: { apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, Authorization: `Bearer ${env.NEXT_PUBLIC_SUPABASE_ANON_KEY}` },
   })
   const rows = (await res.json()) as { is_available: boolean }[]
-  return rows[0]?.is_available
+  return rows[0]?.is_available ?? false // a sold piece is hidden from anon by RLS (products_read), so no row means sold
 }
 
 async function sendEvent(request: APIRequestContext, stripe: Stripe, type: string, object: object) {

@@ -1,18 +1,18 @@
 'use client'
 
-import posthog from 'posthog-js'
-import { PostHogProvider as PHProvider } from 'posthog-js/react'
 import { useEffect } from 'react'
+import { loadPostHog, loadedPostHog } from '@/lib/analytics'
 
 const CONSENT_KEY = 'cookie_consent'
 
 type Consent = 'accepted' | 'declined'
 
-function updatePostHogConsent(consent: Consent) {
+async function updatePostHogConsent(consent: Consent) {
   if (consent === 'declined') {
-    if (posthog.__loaded) {
-      posthog.opt_out_capturing()
-      posthog.reset()
+    const loaded = loadedPostHog()
+    if (loaded?.__loaded) {
+      loaded.opt_out_capturing()
+      loaded.reset()
     }
     return
   }
@@ -20,6 +20,9 @@ function updatePostHogConsent(consent: Consent) {
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY
   if (!key) return
 
+  const posthog = await loadPostHog()
+  // The download takes a moment: the visitor may have declined in the meantime
+  if (localStorage.getItem(CONSENT_KEY) !== 'accepted') return
   if (!posthog.__loaded) {
     posthog.init(key, {
       api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com',
@@ -68,8 +71,5 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const key = process.env.NEXT_PUBLIC_POSTHOG_KEY
-  if (!key) return <>{children}</>
-
-  return <PHProvider client={posthog}>{children}</PHProvider>
+  return <>{children}</>
 }

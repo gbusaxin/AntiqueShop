@@ -25,10 +25,17 @@ jobs:
 
       - name: Set target URL
         id: target
+        # Railway's deployment_status URLs point at its dashboard (railway.com/project/...), not the shop,
+        # so every scan so far has crawled railway.com. Scan the configured public URL instead.
         # Passed through env, not interpolated into the script (prevents shell injection)
         env:
-          URL: ${{ github.event.inputs.target_url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
-        run: echo "url=$URL" >> "$GITHUB_OUTPUT"
+          URL: ${{ github.event.inputs.target_url || vars.ZAP_TARGET_URL }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "::error::Set the repository variable ZAP_TARGET_URL to the shop's public URL (Settings > Secrets and variables > Actions > Variables)."
+            exit 1
+          fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: ZAP Baseline Scan
         uses: zaproxy/action-baseline@v0.15.0
@@ -52,18 +59,23 @@ jobs:
           retention-days: 30
 
       - name: Fail on High Alerts
-        if: always()
+        if: ${{ !cancelled() && steps.target.outcome == 'success' }}
+        env:
+          TARGET: ${{ steps.target.outputs.url }}
         run: |
-          if [ -f report_json.json ]; then
-            HIGH=$(python3 -c "
-          import json
-          data = json.load(open('report_json.json'))
-          high = sum(1 for site in data.get('site',[]) for alert in site.get('alerts',[]) if alert.get('riskcode') in ['3','4'])
-          print(high)
-          ")
-            echo "High/Critical ZAP alerts: $HIGH"
-            if [ "$HIGH" -gt "0" ]; then
-              echo "FAIL: $HIGH high/critical vulnerabilities found"
-              exit 1
-            fi
-          fi
+          python3 - <<'EOF'
+          import json, os, sys
+          from urllib.parse import urlparse
+          host = urlparse(os.environ['TARGET']).hostname
+          try:
+              sites = json.load(open('report_json.json')).get('site', [])
+          except FileNotFoundError:
+              sys.exit('FAIL: no ZAP report, the scan did not run')
+          # The AJAX spider also loads third-party hosts (Stripe, Google); only alerts on the shop itself gate the deploy
+          own = [s for s in sites if s.get('@host') == host]
+          if not own:
+              sys.exit(f'FAIL: nothing scanned on {host} (unreachable, or it redirects to another host: set the final URL)')
+          high = sorted({a['alert'] for s in own for a in s.get('alerts', []) if a.get('riskcode') in ('3', '4')})
+          print(f'High/Critical ZAP alerts on {host}: {len(high)}', *high, sep='\n')
+          sys.exit(1 if high else 0)
+          EOF

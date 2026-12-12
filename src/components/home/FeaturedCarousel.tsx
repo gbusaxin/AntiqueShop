@@ -29,11 +29,12 @@ export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselPr
           </TransitionLink>
         </SectionHead>
 
-        {/* Bleeds to the screen edge while it scrolls on phones, sits on the grid from lg */}
+        {/* Bleeds to the screen edge while it scrolls on phones, sits on the grid from lg.
+            Card `sizes` are the photo inside its mat (76% / 42% slide less the 6% mat; ~246px in the 4-up row) */}
         <ul className="-mx-4 grid snap-x snap-mandatory auto-cols-[76%] grid-flow-col gap-6 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:auto-cols-[42%] sm:px-6 lg:mx-0 lg:grid-flow-row lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:px-0">
           {products.slice(0, 4).map((product) => (
             <li key={product.id} className="snap-start">
-              <ProductCard product={product} locale={locale} sizes="(max-width: 640px) 76vw, (max-width: 1024px) 42vw, 25vw" />
+              <ProductCard product={product} locale={locale} sizes="(max-width: 640px) 64vw, (max-width: 1024px) 36vw, 250px" />
             </li>
           ))}
         </ul>

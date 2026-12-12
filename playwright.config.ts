@@ -62,7 +62,8 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     // CI tests the production build; locally the dev server is enough.
     command: isCI ? 'npm run start:standalone' : 'npm run dev',
-    url: BASE_URL,
+    // Up = the server answers; a page that answers 500 then fails its test with the error, not a 120 s webServer timeout
+    url: `${BASE_URL}/api/health`,
     reuseExistingServer: !isCI,
     timeout: 120_000,
   },

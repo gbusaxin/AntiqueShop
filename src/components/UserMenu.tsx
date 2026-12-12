@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import NextLink from 'next/link'
-import { createBrowserClient } from '@supabase/ssr'
 import { User, ShoppingBag, Settings, LogOut, ChevronDown } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 
@@ -42,6 +41,8 @@ export function UserMenu({ user, locale }: UserMenuProps) {
   }, [open])
 
   async function signOut() {
+    // Loaded on click: the Supabase client (~60 KB gzip) would otherwise ship with the header on every page
+    const { createBrowserClient } = await import('@supabase/ssr')
     const supabase = createBrowserClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!

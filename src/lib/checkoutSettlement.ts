@@ -71,6 +71,8 @@ export async function settlePaidOrder(
   }
 
   const flag = `NEEDS REFUND (${payment.provider} ${payment.id ?? '?'}): ${problem}`
+  // Before the "already flagged" exit, so a retry still frees the holds if the first cancel failed
+  if (!(await cancelOrder(supabase, orderId))) throw new Error('cancelling the conflicting order failed')
   if ((order.notes as string | null)?.includes(flag)) return
   console.error('[payments]', orderId, flag)
   const { error: flagError } = await supabase
@@ -82,6 +84,5 @@ export async function settlePaidOrder(
     })
     .eq('id', orderId)
   if (flagError) throw flagError
-  await cancelOrder(supabase, orderId)
   await notifyAdminPaymentProblem({ orderNumber: orderId, provider: payment.provider, paymentId: payment.id, problem })
 }

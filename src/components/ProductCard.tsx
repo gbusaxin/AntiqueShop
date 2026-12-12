@@ -23,11 +23,14 @@ interface ProductCardProps {
   enter?: number
   /** Lead lot: on wide screens the photo grows to fill a double-height grid cell */
   feature?: boolean
+  /** The page's LCP photo (first catalogue lot): preloaded at high priority instead of lazy */
+  priority?: boolean
 }
 
-const GRID_SIZES = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw'
+// Phones: the photo is the screen minus page padding and the plate's mat, not 100vw
+const GRID_SIZES = '(max-width: 640px) calc(100vw - 64px), (max-width: 1024px) 50vw, 25vw'
 
-export function ProductCard({ product, locale, sizes = GRID_SIZES, enter, feature = false }: ProductCardProps) {
+export function ProductCard({ product, locale, sizes = GRID_SIZES, enter, feature = false, priority = false }: ProductCardProps) {
   const tProduct = useTranslations('product')
   const tCatalog = useTranslations('catalog')
   const name = getLocalizedField(product as unknown as Record<string, string | null | undefined>, 'name', locale)
@@ -55,9 +58,12 @@ export function ProductCard({ product, locale, sizes = GRID_SIZES, enter, featur
                 <>
                   <Image
                     src={cover}
-                    alt={name}
+                    // The name is the link's text just below; repeating it here made screen readers say it twice
+                    alt=""
                     fill
                     sizes={sizes}
+                    priority={priority}
+                    fetchPriority={priority ? 'high' : undefined}
                     className={`object-cover transition-opacity duration-[900ms] ease-lux ${alternate ? 'group-hover:opacity-0' : ''}`}
                   />
                   {alternate && (

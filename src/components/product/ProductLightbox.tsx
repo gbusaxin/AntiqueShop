@@ -82,7 +82,8 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
                   onClick={(event) => { if (event.target === event.currentTarget) close() }}
-                  className="fixed inset-0 z-[101] text-white"
+                  // The paper-theme green ring is 1.6:1 on this near-black ground; white keeps focus visible (WCAG 2.4.7)
+                  className="fixed inset-0 z-[101] text-white [&_:focus-visible]:outline-white"
                 >
                   <Dialog.Title className="sr-only">{t('gallery')}</Dialog.Title>
                   <div className="absolute left-4 top-4 text-sm text-white/80" aria-live="polite">

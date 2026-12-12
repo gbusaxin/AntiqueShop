@@ -143,6 +143,8 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
                         alt={item.name}
                         fill
                         priority
+                        // LCP: `priority` alone preloads at Low, behind the font preloads and the scripts
+                        fetchPriority="high"
                         sizes="(max-width: 1024px) 86vw, 440px"
                         className="object-cover"
                       />

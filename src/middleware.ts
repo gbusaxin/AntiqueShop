@@ -46,6 +46,7 @@ export default async function middleware(request: NextRequest) {
       path: '/',
       maxAge: 60 * 60 * 24 * 30,
       sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
     })
   }
 

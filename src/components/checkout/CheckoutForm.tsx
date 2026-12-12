@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm } from 'react-hook-form'
@@ -24,9 +24,9 @@ import type { Locale, PaymentMethod } from '@/types'
 
 const STATE_COUNTRIES = ['US', 'CA', 'AU']
 
-function FieldError({ message }: { message?: string }) {
+function FieldError({ message, id }: { message?: string; id?: string }) {
   if (!message) return null
-  return <p role="alert" className="mt-1 text-[0.6875rem] text-red-700 dark:text-red-400">{message}</p>
+  return <p id={id} role="alert" className="mt-1 text-[0.6875rem] text-red-700 dark:text-red-400">{message}</p>
 }
 
 function InputField({
@@ -34,14 +34,18 @@ function InputField({
   error,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
+  const id = useId()
   return (
     <div>
-      <label className="mb-1.5 block smallcaps text-muted-foreground">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block smallcaps text-muted-foreground">{label}</label>
       <input
         {...props}
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         className="field-lux !px-4 !py-3 !text-sm"
       />
-      <FieldError message={error} />
+      <FieldError id={`${id}-error`} message={error} />
     </div>
   )
 }
@@ -175,9 +179,20 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
     'country', 'addressLine1', 'city', 'deliveryMethod',
   ]
 
+  // Steps swap after the exit animation; then focus the new step's first control instead of leaving
+  // keyboard focus on <body> with the button that was pressed (WCAG 2.4.3)
+  const stepChanged = useRef(false)
+  const focusStep = useCallback((el: HTMLDivElement | null) => {
+    if (el && stepChanged.current) el.querySelector<HTMLElement>('input, button')?.focus()
+  }, [])
+  const deliveryLabelId = useId()
+  const paymentLabelId = useId()
+
   const goToStep2 = async () => {
-    const valid = await trigger(step1Fields)
-    if (valid) setStep(2)
+    const valid = await trigger(step1Fields, { shouldFocus: true })
+    if (!valid) return
+    stepChanged.current = true
+    setStep(2)
   }
 
   const onSubmit = async (data: FormData) => {
@@ -227,7 +242,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
       <div>
         <div className="mb-8 flex items-center gap-4">
           {[1, 2].map((s) => (
-            <div key={s} className="flex items-center gap-3">
+            <div key={s} aria-current={s === step ? 'step' : undefined} className="flex items-center gap-3">
               <div
                 className={`flex h-7 w-7 items-center justify-center border text-[0.6875rem] font-medium transition-colors ${
                   s === step
@@ -251,6 +266,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
           {step === 1 && (
             <motion.div
               key="step1"
+              ref={focusStep}
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -16 }}
@@ -258,10 +274,10 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               className="flex flex-col gap-5"
             >
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <InputField label={t('shippingAddress.firstName')} error={errors.firstName?.message} {...register('firstName')} />
-                <InputField label={t('shippingAddress.lastName')} error={errors.lastName?.message} {...register('lastName')} />
-                <InputField label={t('shippingAddress.email')} type="email" error={errors.email?.message} {...register('email')} />
-                <InputField label={t('shippingAddress.phone')} type="tel" error={errors.phone?.message} {...register('phone')} />
+                <InputField label={t('shippingAddress.firstName')} autoComplete="shipping given-name" error={errors.firstName?.message} {...register('firstName')} />
+                <InputField label={t('shippingAddress.lastName')} autoComplete="shipping family-name" error={errors.lastName?.message} {...register('lastName')} />
+                <InputField label={t('shippingAddress.email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+                <InputField label={t('shippingAddress.phone')} type="tel" autoComplete="shipping tel" error={errors.phone?.message} {...register('phone')} />
               </div>
 
               <div>
@@ -275,29 +291,30 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                 <FieldError message={errors.country?.message} />
               </div>
 
-              <InputField label={t('shippingAddress.addressLine1')} error={errors.addressLine1?.message} {...register('addressLine1')} />
-              <InputField label={t('shippingAddress.addressLine2')} {...register('addressLine2')} />
+              <InputField label={t('shippingAddress.addressLine1')} autoComplete="shipping address-line1" error={errors.addressLine1?.message} {...register('addressLine1')} />
+              <InputField label={t('shippingAddress.addressLine2')} autoComplete="shipping address-line2" {...register('addressLine2')} />
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <InputField label={t('shippingAddress.city')} error={errors.city?.message} {...register('city')} />
+                <InputField label={t('shippingAddress.city')} autoComplete="shipping address-level2" error={errors.city?.message} {...register('city')} />
                 {showState && (
-                  <InputField label={t('shippingAddress.state')} {...register('state')} />
+                  <InputField label={t('shippingAddress.state')} autoComplete="shipping address-level1" {...register('state')} />
                 )}
-                <InputField label={t('shippingAddress.postalCode')} {...register('postalCode')} />
+                <InputField label={t('shippingAddress.postalCode')} autoComplete="shipping postal-code" {...register('postalCode')} />
               </div>
 
               <div>
-                <p className="mb-3 smallcaps text-muted-foreground">{t('shippingMethod')}</p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <p id={deliveryLabelId} className="mb-3 smallcaps text-muted-foreground">{t('shippingMethod')}</p>
+                <div role="radiogroup" aria-labelledby={deliveryLabelId} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {[
                     { value: 'standard', label: t('delivery.standard'), time: t('delivery.days', { min: 7, max: 14 }) },
                     { value: 'express', label: t('delivery.express'), time: t('delivery.days', { min: 2, max: 5 }) },
                   ].map((opt) => (
                     <label
                       key={opt.value}
-                      className={`flex cursor-pointer flex-col gap-1 border p-4 transition-colors ${
+                      // The radio itself is visually hidden, so the card carries the focus ring (WCAG 2.4.7)
+                      className={`flex cursor-pointer flex-col gap-1 border p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold ${
                         deliveryMethod === opt.value
-                          ? 'border-primary/60 bg-primary/5'
+                          ? 'border-gold bg-primary/5'
                           : 'border-primary/20 hover:border-primary/35'
                       }`}
                     >
@@ -322,6 +339,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
           {step === 2 && (
             <motion.div
               key="step2"
+              ref={focusStep}
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -16 }}
@@ -329,13 +347,13 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               className="flex flex-col gap-6"
             >
               <div data-testid="payment-section">
-                <p className="mb-4 smallcaps text-muted-foreground">{t('paymentMethod')}</p>
+                <p id={paymentLabelId} className="mb-4 smallcaps text-muted-foreground">{t('paymentMethod')}</p>
                 {provider === 'yookassa' && (
                   <p className="mb-3 text-[0.6875rem] text-muted-foreground">
                     {t('yookassaNotice')}
                   </p>
                 )}
-                <div role="radiogroup" className="flex flex-col gap-3">
+                <div role="radiogroup" aria-labelledby={paymentLabelId} className="flex flex-col gap-3">
                   {paymentMethods.map((method) => {
                     const checked = selectedMethod === method.id
                     const hintKey = method.wallet ? 'wallet' : method.id === 'sepa' ? 'sepa' : method.id === 'klarna' ? 'klarna' : null
@@ -356,7 +374,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                         <span
                           aria-hidden="true"
                           className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                            checked ? 'border-gold-rich' : 'border-primary/40'
+                            checked ? 'border-gold-rich' : 'border-gold/60'
                           }`}
                         >
                           <span
@@ -386,7 +404,10 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <div className="flex gap-3">
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
+                  onClick={() => {
+                    stepChanged.current = true
+                    setStep(1)
+                  }}
                   className="btn-ghost"
                 >
                   ← {commonT('back')}

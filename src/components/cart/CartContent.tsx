@@ -27,6 +27,11 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
   const reduceMotion = useReducedMotion()
 
   const localeStr = locale === 'ru' ? 'ru-RU' : locale === 'de' ? 'de-DE' : 'en-GB'
+  // The row leaves with the button that was pressed: keep keyboard focus in the page, not on <body> (WCAG 2.4.3)
+  const remove = (id: string) => {
+    removeItem(id)
+    document.getElementById('main-content')?.focus({ preventScroll: true })
+  }
 
   if (!items.length) {
     return (
@@ -98,9 +103,9 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => removeItem(item.product.id)}
+                      onClick={() => remove(item.product.id)}
                       className="-mr-2 -mt-2 flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-red-700 dark:hover:text-red-400"
-                      aria-label={t('remove')}
+                      aria-label={`${t('remove')}: ${name}`}
                     >
                       <Trash2 size={15} aria-hidden="true" />
                     </button>
@@ -112,7 +117,7 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
                         aria-label={t('decreaseQuantity')}
                         onClick={() =>
                           item.quantity === 1
-                            ? removeItem(item.product.id)
+                            ? remove(item.product.id)
                             : updateQuantity(item.product.id, item.quantity - 1)
                         }
                         className="flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:text-gold-rich"

@@ -1,7 +1,15 @@
 'use client'
 // Ecommerce events for ad platforms (Google Ads / GA4, Meta) and PostHog.
 // Nothing is sent unless the visitor accepted cookies: the tags are only loaded after consent.
-import posthog from 'posthog-js'
+import type { PostHog } from 'posthog-js'
+
+// posthog-js (~100 KB gzip) is downloaded only once the visitor accepts cookies (PostHogProvider)
+let posthog: PostHog | null = null
+export async function loadPostHog(): Promise<PostHog> {
+  posthog ??= (await import('posthog-js')).default
+  return posthog
+}
+export const loadedPostHog = () => posthog
 
 export interface AnalyticsItem {
   id: string
@@ -133,7 +141,7 @@ export function trackEcommerce(name: 'view_item' | 'add_to_cart' | 'begin_checko
     )
   }
 
-  if (posthog.__loaded) {
+  if (posthog?.__loaded) {
     posthog.capture(name, { value, currency, item_ids: event.items.map((item) => item.id), transaction_id: event.transactionId })
   }
 }

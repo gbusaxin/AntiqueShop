@@ -125,11 +125,6 @@ export async function prepareOrder(
     return checkoutError('invalid_request', 400)
   }
 
-  // Caps the pieces one address can hold at once (holds last CHECKOUT_HOLD_MINUTES), so a script
-  // can't keep the whole catalogue off sale by opening checkouts it never pays
-  const holds = await rateLimit(`checkout:pieces:${getClientIp(request)}`, 30, CHECKOUT_HOLD_MINUTES * 60_000, items.length)
-  if (!holds.allowed) return checkoutError('rate_limited', 429, { 'Retry-After': String(holds.retryAfter) })
-
   // The provider follows the shipping country — the same rule the checkout form shows the buyer
   const region = getRegionFromCountryCode(shippingAddress.country)
   const availability = getProviderAvailability()
@@ -162,6 +157,12 @@ export async function prepareOrder(
       return checkoutError('price_changed', 409)
     }
   }
+
+  // Caps the pieces one address can hold at once (holds last CHECKOUT_HOLD_MINUTES), so a script
+  // can't keep the whole catalogue off sale by opening checkouts it never pays. Charged only once the cart is
+  // valid and on sale. shortcut: an abandoned checkout still counts until the window ends; count live holds per IP if buyers hit it
+  const holds = await rateLimit(`checkout:pieces:${getClientIp(request)}`, 30, CHECKOUT_HOLD_MINUTES * 60_000, items.length)
+  if (!holds.allowed) return checkoutError('rate_limited', 429, { 'Retry-After': String(holds.retryAfter) })
 
   const totalEur = items.reduce((sum, i) => sum + productMap.get(i.productId)!.price_eur * i.quantity, 0)
 

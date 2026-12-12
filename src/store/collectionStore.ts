@@ -29,6 +29,7 @@ export function toCardItem(item: ProductCardItem): ProductCardItem {
     year_circa: item.year_circa,
     price_eur: item.price_eur,
     sku: item.sku,
+    material: item.material,
   }
 }
 

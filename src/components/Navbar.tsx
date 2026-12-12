@@ -254,7 +254,7 @@ export function Navbar({ locale, user }: NavbarProps) {
       <AnimatePresence>
         {open && (
           // A curtain drawn down from the header (clip-path), then the titles rise out of their own lines
-          <motion.div
+          <motion.nav
             id="mobile-menu"
             initial={{ clipPath: reduceMotion ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)', opacity: reduceMotion ? 0 : 1 }}
             animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1, transition: { duration: 0.7, ease: EASE } }}
@@ -276,6 +276,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                   className={`flex items-baseline gap-4 overflow-hidden border-b border-gold/15 py-4 ${isActive(href) ? 'text-gold' : 'text-foreground'}`}
                 >
                   <motion.span
+                    aria-hidden="true"
                     variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.6 } } }}
                     className="num text-[0.6875rem] tracking-label text-muted-foreground"
                   >
@@ -319,7 +320,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                 </div>
               </motion.div>
             </motion.div>
-          </motion.div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>

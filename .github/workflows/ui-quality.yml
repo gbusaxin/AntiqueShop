@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     # Secrets are not available to PRs from forks
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    outputs:
+      playwright: ${{ steps.playwright.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -38,8 +40,18 @@ jobs:
 
       - run: npm ci
 
+      # The visual job's browser image must match the locked @playwright/test, or Playwright finds no browsers
+      - id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
       - name: Build
-        run: npm run build
+        # Inlined into the middleware at build time: if empty, createServerClient throws and every page answers 500
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Repository secrets NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are empty: the build would answer 500 on every page. Add them in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -63,7 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     # Pinned image = identical browser build and system fonts → stable screenshots
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v${{ needs.build.outputs.playwright }}-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@v7
@@ -81,9 +93,23 @@ jobs:
           path: .next/standalone
 
       - name: Run visual tests
-        run: npx playwright test --project=visual-desktop --project=visual-mobile ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
+        # Existing baselines must match; a missing one is written instead of compared (and uploaded below), so the
+        # job checks for real as soon as tests/__screenshots__ is committed. The dispatch input also rewrites changed ones.
+        run: |
+          touch /tmp/visual-start
+          npx playwright test --project=visual-desktop --project=visual-mobile --update-snapshots=${{ inputs.update_snapshots && 'changed' || 'missing' }}
         env:
           CI: 'true'
+
+      - name: Collect new baselines
+        id: baselines
+        if: always()
+        run: |
+          COUNT=$(find tests/__screenshots__ -name '*.png' -newer /tmp/visual-start 2>/dev/null | wc -l)
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          if [ "$COUNT" -gt 0 ]; then
+            echo "::warning title=Visual baselines::$COUNT screenshots had no baseline (or were regenerated) and were not compared. Download the visual-baselines artifact and commit it as tests/__screenshots__."
+          fi
 
       - name: Upload report
         if: failure()
@@ -96,7 +122,7 @@ jobs:
           retention-days: 14
 
       - name: Upload new baselines
-        if: inputs.update_snapshots
+        if: always() && steps.baselines.outputs.count > 0
         uses: actions/upload-artifact@v7
         with:
           name: visual-baselines

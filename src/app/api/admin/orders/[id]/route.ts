@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabaseServer'
 import { isValidUUID } from '@/lib/validation'
-import { markOrderPaid } from '@/lib/orders'
+import { markOrderPaid, relistOrderPieces } from '@/lib/orders'
 import { errorSummary } from '@/lib/checkoutMoney'
 import type { OrderStatus } from '@/types'
 
@@ -48,6 +48,24 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return NextResponse.json({ error: 'Failed to update order' }, { status: 500 })
     }
     return NextResponse.json({ ok: true })
+  }
+
+  // Closing an order by hand frees what it holds, like the webhooks do: an open order's holds, and the pieces
+  // of a paid one that hasn't shipped (a shipped piece is with the buyer until it comes back: relist it by hand)
+  if (status === 'cancelled' || status === 'refunded') {
+    const { data: order, error: readError } = await supabase.from('orders').select('status').eq('id', id).maybeSingle()
+    if (readError) return NextResponse.json({ error: 'Failed to update order' }, { status: 500 })
+    if (!order) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    try {
+      if (order.status === 'paid') await relistOrderPieces(supabase, id)
+      if (['new', 'awaiting_payment'].includes(order.status)) {
+        const { error: holdError } = await supabase.from('product_reservations').delete().eq('order_id', id)
+        if (holdError) throw holdError
+      }
+    } catch (err) {
+      console.error('[admin orders PATCH] freeing pieces failed', errorSummary(err))
+      return NextResponse.json({ error: 'Failed to update order' }, { status: 500 })
+    }
   }
 
   const { error } = await supabase

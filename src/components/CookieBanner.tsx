@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link } from '@/i18n/navigation'
 import { useTranslations } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -23,6 +23,8 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
   const [consent, setConsent] = useState<ConsentState>(initialConsent)
   const [showDetails, setShowDetails] = useState(false)
   const [showChoices, setShowChoices] = useState(false)
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const open = consent === null || showChoices
 
   useEffect(() => {
     // localStorage is the source of truth in the browser (the cookie may be missing on old visits)
@@ -52,11 +54,27 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
     window.dispatchEvent(new CustomEvent('cookie-consent-changed', { detail: { consent } }))
   }
 
+  // Tell the page how tall the banner is, so focus scrolled into view stops above it (globals.css, WCAG 2.4.11)
+  useEffect(() => {
+    const banner = bannerRef.current
+    if (!open || !banner) return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => root.style.setProperty('--cookie-banner-h', `${banner.offsetHeight}px`))
+    observer.observe(banner)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--cookie-banner-h')
+    }
+  }, [open])
+
   // Once chosen, the banner is gone; the footer's "Cookie settings" link reopens it
-  if (consent !== null && !showChoices) return null
+  if (!open) return null
 
   return (
       <div
+        ref={bannerRef}
+        role="region"
+        aria-label={t('footerLink')}
         className="hero-rise fixed bottom-0 left-0 right-0 z-[100] border-t border-gold/30 bg-card text-foreground"
       >
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
@@ -118,6 +136,8 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
               </AnimatePresence>
 
               <button
+                type="button"
+                aria-expanded={showDetails}
                 onClick={() => setShowDetails((v) => !v)}
                 className="mt-2 min-h-6 text-sm text-foreground underline decoration-gold/50 underline-offset-4 transition-colors hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >

@@ -20,6 +20,9 @@ module.exports = {
         preset: 'desktop',
         // Third-party analytics would make scores noisy and is consent-gated anyway
         blockedUrlPatterns: ['*posthog*', '*vercel-insights*', '*vercel-scripts*', '*sentry*'],
+        // src/app/robots.ts answers "Disallow: /" on any host but the canonical domain, so on 127.0.0.1 this audit
+        // always fails (and alone pulls SEO under 0.7): it would measure the CI host, not the page
+        skipAudits: ['is-crawlable'],
       },
     },
     assert: {

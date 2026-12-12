@@ -29,14 +29,16 @@ function localizedEntries(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createAdminClient()
 
-  const [{ data: products }, { data: categories }, { data: posts }, { data: content }] = await Promise.all([
+  const [{ data: candidates }, { data: sales }, { data: categories }, { data: posts }, { data: content }] = await Promise.all([
     // Sold pieces stay listed: their pages keep ranking for the piece and point buyers to similar lots.
     // shortcut: pieces sold before sold_order_id existed are left out; backfill that column to include them
     supabase
       .from('products')
-      .select('slug, updated_at, images, category_id, is_available')
+      .select('slug, updated_at, images, category_id, is_available, sold_order_id')
       .or('is_available.is.true,sold_order_id.not.is.null')
       .order('updated_at', { ascending: false }),
+    // The product page shows a piece as sold only while its order counts as a sale (else 404), so the sitemap does too
+    supabase.from('orders').select('id').in('status', ['paid', 'shipped', 'completed']),
     supabase.from('categories').select('id, slug, updated_at').eq('is_active', true).order('sort_order'),
     supabase
       .from('blog_posts')
@@ -46,7 +48,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     supabase.from('site_content').select('page_key, content_ru, content_en, content_de'),
   ])
 
-  const listed = (products ?? []).filter((product) => product.is_available)
+  const sold = new Set((sales ?? []).map((order) => order.id))
+  const products = (candidates ?? []).filter((product) => product.is_available || sold.has(product.sold_order_id))
+  const listed = products.filter((product) => product.is_available)
   // An empty category page is thin content; it joins the sitemap once a piece is listed in it
   const stocked = new Set(listed.map((product) => product.category_id))
   // Pages still showing the "not published yet" placeholder are noindex, so they stay out too
@@ -65,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
       })
     ),
-    ...(products ?? []).flatMap((product) =>
+    ...products.flatMap((product) =>
       localizedEntries(`/catalog/${product.slug}`, {
         lastModified: product.updated_at ? new Date(product.updated_at) : undefined,
         changeFrequency: product.is_available ? 'weekly' : 'yearly',

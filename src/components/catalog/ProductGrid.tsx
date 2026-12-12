@@ -15,7 +15,7 @@ interface ProductGridProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const
 // The lead lot spans two columns and two rows on wide screens: it is drawn at about 40% of the viewport
-const LEAD_SIZES = '(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 40vw'
+const LEAD_SIZES = '(max-width: 640px) calc(100vw - 64px), (max-width: 1280px) 50vw, 40vw'
 
 export function ProductGrid({ products, locale, total, loading }: ProductGridProps) {
   const t = useTranslations('catalog')
@@ -29,46 +29,46 @@ export function ProductGrid({ products, locale, total, loading }: ProductGridPro
     )
   }
 
-  if (!products.length) {
-    return (
-      <div className="border-y border-gold/20 py-24">
-        <p className="heading-display max-w-md text-3xl italic text-muted-foreground">{t('noResults')}</p>
-      </div>
-    )
-  }
-
   // A lead lot only when there are enough pieces to fill the column beside it
   const lead = products.length >= 5
 
   return (
     <div>
-      <p data-visual="dynamic" className="sr-only">{t('itemCount', { count: total })}</p>
+      {/* Stays mounted across filter changes so screen readers hear the new count (WCAG 4.1.3) */}
+      <p data-visual="dynamic" role="status" className="sr-only">{t('itemCount', { count: total })}</p>
       {/* Cards unveil once on mount (CSS, see .cat-lot); on a filter change the pieces that stay glide
           to their new places, the ones that leave fade, and the new ones unveil */}
-      <div data-testid="products-grid" className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 xl:grid-cols-3">
-        <AnimatePresence initial={false} mode="popLayout">
-          {products.map((product, i) => {
-            const feature = lead && i === 0
-            return (
-              <motion.div
-                key={product.id}
-                layout="position"
-                exit={{ opacity: 0, transition: { duration: 0.3, ease: EASE } }}
-                transition={{ layout: { duration: 0.7, ease: EASE } }}
-                className={feature ? 'xl:col-span-2 xl:row-span-2' : undefined}
-              >
-                <ProductCard
-                  product={product}
-                  locale={locale}
-                  enter={i}
-                  feature={feature}
-                  sizes={feature ? LEAD_SIZES : undefined}
-                />
-              </motion.div>
-            )
-          })}
-        </AnimatePresence>
-      </div>
+      {!products.length ? (
+        <div className="border-y border-gold/20 py-24">
+          <p className="heading-display max-w-md text-3xl italic text-muted-foreground">{t('noResults')}</p>
+        </div>
+      ) : (
+        <div data-testid="products-grid" className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 xl:grid-cols-3">
+          <AnimatePresence initial={false} mode="popLayout">
+            {products.map((product, i) => {
+              const feature = lead && i === 0
+              return (
+                <motion.div
+                  key={product.id}
+                  layout="position"
+                  exit={{ opacity: 0, transition: { duration: 0.3, ease: EASE } }}
+                  transition={{ layout: { duration: 0.7, ease: EASE } }}
+                  className={feature ? 'xl:col-span-2 xl:row-span-2' : undefined}
+                >
+                  <ProductCard
+                    product={product}
+                    locale={locale}
+                    enter={i}
+                    feature={feature}
+                    sizes={feature ? LEAD_SIZES : undefined}
+                    priority={i === 0}
+                  />
+                </motion.div>
+              )
+            })}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   )
 }

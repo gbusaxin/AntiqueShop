@@ -210,21 +210,9 @@ export async function refundOrder(supabase: AdminClient, paymentId: string, prov
   if (!order) return
 
   const unshipped = order.status === 'paid'
-  // Pieces first: if this fails the order is still "paid", so the provider's retry finds it and tries again
-  if (unshipped) {
-    const { error: relistError } = await supabase
-      .from('products')
-      .update({ is_available: true, sold_order_id: null, updated_at: new Date().toISOString() })
-      .eq('sold_order_id', order.id)
-    if (relistError) throw relistError
-  }
-  const { error: statusError } = await supabase
-    .from('orders')
-    .update({ status: 'refunded', updated_at: new Date().toISOString() })
-    .eq('id', order.id)
-    .eq('status', order.status)
-  if (statusError) throw statusError
-
+  // Pieces and the shop's note first: if either fails the order is still "paid", so the provider's retry
+  // finds it and tries again (both are safe to repeat)
+  if (unshipped) await relistOrderPieces(supabase, order.id)
   await flagOrderPayment(
     supabase,
     paymentId,
@@ -234,4 +222,19 @@ export async function refundOrder(supabase: AdminClient, paymentId: string, prov
       ? 'The order is marked refunded and its pieces are back on sale.'
       : 'The order had shipped: it is marked refunded, but its pieces stay off sale. Relist them in the admin once they are back.'
   )
+  const { error: statusError } = await supabase
+    .from('orders')
+    .update({ status: 'refunded', updated_at: new Date().toISOString() })
+    .eq('id', order.id)
+    .eq('status', order.status)
+  if (statusError) throw statusError
+}
+
+/** Puts the pieces a paid order took off sale back on sale. Throws on database errors. */
+export async function relistOrderPieces(supabase: AdminClient, orderId: string): Promise<void> {
+  const { error } = await supabase
+    .from('products')
+    .update({ is_available: true, sold_order_id: null, updated_at: new Date().toISOString() })
+    .eq('sold_order_id', orderId)
+  if (error) throw error
 }

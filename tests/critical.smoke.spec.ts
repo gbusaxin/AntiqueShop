@@ -134,6 +134,13 @@ test.describe('security regressions', () => {
     expect(res.headers()['location']).toMatch(/\/auth\/login/)
   })
 
+  test('auth callback never redirects off-site through a forged locale', async ({ request }) => {
+    for (const path of ['/%2F%2Fevil.com/auth/callback', '/%5C%5Cevil.com/auth/callback']) {
+      const res = await request.get(path, { maxRedirects: 0 })
+      expect(res.headers()['location'] ?? '', path).not.toMatch(/evil\.com/)
+    }
+  })
+
   test('RSC request to /admin/orders does not leak admin content', async ({ request }) => {
     const tree = ['', { children: ['admin', { children: ['__PAGE__', {}] }] }, null, null, true]
     const res = await request.get('/admin/orders', {

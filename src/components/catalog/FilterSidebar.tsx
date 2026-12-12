@@ -56,7 +56,7 @@ function CheckItem({
         id={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="peer flex h-3.5 w-3.5 shrink-0 items-center justify-center border border-gold/45 transition-[background-color,border-color] duration-300 hover:border-gold data-[state=checked]:border-gold-rich data-[state=checked]:bg-gold-rich"
+        className="peer flex h-3.5 w-3.5 shrink-0 items-center justify-center border border-gold/60 transition-[background-color,border-color] duration-300 hover:border-gold data-[state=checked]:border-gold-rich data-[state=checked]:bg-gold-rich"
       >
         <Checkbox.Indicator>
           <Check size={9} strokeWidth={3} className="text-[var(--bg)]" />
