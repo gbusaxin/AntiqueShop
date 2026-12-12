@@ -1,8 +1,8 @@
 import createIntlMiddleware from 'next-intl/middleware'
 import { NextRequest } from 'next/server'
-import { routing } from './src/i18n/routing'
-import { updateSupabaseSession } from './src/lib/supabase/middleware'
-import { getRegionFromHeaders } from './src/lib/region'
+import { routing } from './i18n/routing'
+import { updateSupabaseSession } from './lib/supabase/middleware'
+import { getRegionFromHeaders } from './lib/region'
 
 const intlMiddleware = createIntlMiddleware(routing)
 

@@ -113,7 +113,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           <Wordmark />
         </TransitionLink>
 
-        <nav className="hidden items-center gap-9 md:flex">
+        <nav className="hidden items-center gap-9 lg:flex">
           {navLinks.map(({ href, label }) => {
             const active = isActive(href)
             return (
@@ -132,7 +132,7 @@ export function Navbar({ locale, user }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2.5">
-          <div className="mr-2 hidden items-center gap-1 md:flex">
+          <div className="mr-2 hidden items-center gap-1 lg:flex">
             {LOCALES.map((l, i) => (
               <span key={l} className="flex items-center gap-1">
                 {i > 0 && <span aria-hidden="true" className="h-3 w-px bg-gold/25" />}
@@ -231,7 +231,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           ) : (
             <TransitionLink
               href="/auth/login"
-              className="btn-ghost ml-2 hidden !px-4 !py-2 !text-[11px] md:inline-flex"
+              className="btn-ghost ml-2 hidden !px-4 !py-2 !text-[11px] lg:inline-flex"
             >
               {t('login')}
             </TransitionLink>
@@ -240,7 +240,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           <button
             ref={toggleRef}
             type="button"
-            className={`${iconButton} md:hidden`}
+            className={`${iconButton} lg:hidden`}
             onClick={() => setOpen((v) => !v)}
             aria-label={t('toggleMenu')}
             aria-expanded={open}
@@ -259,7 +259,7 @@ export function Navbar({ locale, user }: NavbarProps) {
             initial={{ clipPath: reduceMotion ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)', opacity: reduceMotion ? 0 : 1 }}
             animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1, transition: { duration: 0.7, ease: EASE } }}
             exit={{ clipPath: reduceMotion ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)', opacity: reduceMotion ? 0 : 1, transition: { duration: 0.45, ease: EASE } }}
-            className="relative border-t border-gold/15 bg-background md:hidden"
+            className="relative border-t border-gold/15 bg-background lg:hidden"
           >
             <motion.div
               initial="hidden"

@@ -10,7 +10,7 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- 2. The order that bought a piece; set it with `WHERE sold_order_id IS NULL OR sold_order_id = <this order>` (fewer rows = already sold).
+-- 2. The order that bought a piece; set it with `WHERE is_available OR sold_order_id = <this order>` (fewer rows = already sold).
 ALTER TABLE public.products ADD COLUMN IF NOT EXISTS sold_order_id UUID REFERENCES public.orders(id) ON DELETE SET NULL;
 
 -- 3. Money can't be negative (NOT VALID: new and changed rows only).

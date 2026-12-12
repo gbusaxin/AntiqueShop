@@ -43,17 +43,14 @@ export async function POST(request: Request) {
 
   const supabase = createAdminClient()
 
-  const { error: insertError } = await supabase
-    .from('webhook_events')
-    .insert({ id: event.id, provider: 'stripe' })
-
-  if (insertError) {
-    if (insertError.code === '23505') {
-      return NextResponse.json({ received: true, duplicate: true })
-    }
-    console.error('[stripe webhook] failed to record event', errorSummary(insertError))
+  // Recorded only after the handler succeeds: a crash mid-handler must leave the provider's retry unblocked.
+  // The handlers are idempotent, so two concurrent deliveries of the same event are harmless.
+  const { data: seen, error: seenError } = await supabase.from('webhook_events').select('id').eq('id', event.id).maybeSingle()
+  if (seenError) {
+    console.error('[stripe webhook] failed to read event log', errorSummary(seenError))
     return NextResponse.json({ error: 'DB error' }, { status: 500 })
   }
+  if (seen) return NextResponse.json({ received: true, duplicate: true })
 
   try {
     switch (event.type) {
@@ -81,7 +78,7 @@ export async function POST(request: Request) {
       case 'checkout.session.async_payment_failed':
       case 'checkout.session.expired': {
         const orderId = event.data.object.metadata?.orderId
-        if (orderId) await cancelOrder(supabase, orderId)
+        if (orderId && !(await cancelOrder(supabase, orderId))) throw new Error('cancel failed')
         break
       }
 
@@ -101,9 +98,9 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error(`[stripe webhook] failed to handle ${event.type}`, event.id, errorSummary(err))
     // Forget the event so Stripe's retry is processed instead of skipped as a duplicate
-    await supabase.from('webhook_events').delete().eq('id', event.id)
     return NextResponse.json({ error: 'Handler failed' }, { status: 500 })
   }
 
+  await supabase.from('webhook_events').upsert({ id: event.id, provider: 'stripe' }, { ignoreDuplicates: true })
   return NextResponse.json({ received: true })
 }

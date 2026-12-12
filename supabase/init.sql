@@ -166,7 +166,7 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- The order that bought a piece. Set it with `... WHERE sold_order_id IS NULL OR sold_order_id = <this order>`: when fewer rows change,
+-- The order that bought a piece. Set it with `... WHERE is_available OR sold_order_id = <this order>`: when fewer rows change,
 -- the piece was already sold to another order and this payment must be refunded.
 ALTER TABLE public.products ADD COLUMN IF NOT EXISTS sold_order_id UUID REFERENCES public.orders(id) ON DELETE SET NULL;
 

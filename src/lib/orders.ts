@@ -30,15 +30,20 @@ export async function reserveProducts(supabase: AdminClient, orderId: string, pr
   return data === true
 }
 
-/** Cancels an unpaid order and frees its pieces. No-op for orders that are already paid. */
-export async function cancelOrder(supabase: AdminClient, orderId: string): Promise<void> {
+/**
+ * Cancels an unpaid order and frees its pieces. No-op for orders that are already paid.
+ * Returns false on a database error; webhooks must then answer non-2xx so the provider retries.
+ */
+export async function cancelOrder(supabase: AdminClient, orderId: string): Promise<boolean> {
   const { error } = await supabase
     .from('orders')
     .update({ status: 'cancelled', updated_at: new Date().toISOString() })
     .eq('id', orderId)
     .in('status', OPEN_STATUSES)
   if (error) console.error('[orders] cancel failed', orderId, errorSummary(error))
-  await supabase.from('product_reservations').delete().eq('order_id', orderId)
+  const { error: holdError } = await supabase.from('product_reservations').delete().eq('order_id', orderId)
+  if (holdError) console.error('[orders] releasing holds failed', orderId, errorSummary(holdError))
+  return !error && !holdError
 }
 
 /** The buyer confirmed an asynchronous payment (SEPA): keep the pieces held until the money arrives. */
@@ -51,7 +56,9 @@ export async function markAwaitingPayment(supabase: AdminClient, orderId: string
   if (error) throw error
 
   const holdUntil = new Date(Date.now() + ASYNC_PAYMENT_HOLD_DAYS * 86_400_000).toISOString()
-  await supabase.from('product_reservations').update({ expires_at: holdUntil }).eq('order_id', orderId)
+  const { error: holdError } = await supabase.from('product_reservations').update({ expires_at: holdUntil }).eq('order_id', orderId)
+  // Without the longer hold the piece is resold in 35 minutes while the SEPA money is on its way
+  if (holdError) throw holdError
 }
 
 /**
@@ -75,12 +82,13 @@ export async function markOrderPaid(
   const productIds = [...new Set((lines ?? []).map((l) => l.product_id as string | null).filter((id): id is string => Boolean(id)))]
 
   if (productIds.length) {
-    // Atomic claim: a piece on sale, unclaimed, or already ours. Two payments for one piece can't both win.
+    // Atomic claim: a piece still on sale, or already ours. A piece the shop took off sale (sold in store,
+    // hidden) is never claimed, even with sold_order_id null. Two payments for one piece can't both win.
     const { data: claimed, error: claimError } = await supabase
       .from('products')
       .update({ is_available: false, sold_order_id: orderId, updated_at: new Date().toISOString() })
       .in('id', productIds)
-      .or(`is_available.is.true,sold_order_id.is.null,sold_order_id.eq.${orderId}`)
+      .or(`is_available.is.true,sold_order_id.eq.${orderId}`)
       .select('id')
     if (claimError) throw claimError
 
@@ -88,7 +96,6 @@ export async function markOrderPaid(
     const soldElsewhere = productIds.filter((id) => !claimedIds.has(id))
     if (soldElsewhere.length) {
       // Give back what this payment just took: it will be refunded, the pieces stay with the shop.
-      // shortcut: puts them back on sale even if they were hidden before, fine while conflicts are rare.
       const { error: releaseError } = await supabase
         .from('products')
         .update({ is_available: true, sold_order_id: null, updated_at: new Date().toISOString() })

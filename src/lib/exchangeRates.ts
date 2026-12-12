@@ -33,6 +33,9 @@ export async function getFreshRates(): Promise<Record<string, number> | null> {
     const data = (await response.json()) as { result?: string; base_code?: string; time_last_update_unix?: number; rates?: Record<string, number> }
     const ageSeconds = Date.now() / 1000 - (data.time_last_update_unix ?? 0)
     if (data.result !== 'success' || data.base_code !== 'EUR' || !data.rates || ageSeconds > MAX_RATE_AGE_SECONDS) return null
+    // A broken upstream (e.g. RUB=1) would be cached for an hour and undercharge every RU order
+    const rub = data.rates.RUB
+    if (!(rub > FALLBACK_RATES.RUB / 2 && rub < FALLBACK_RATES.RUB * 2)) return null
 
     const expiresAt = new Date(Date.now() + 3600 * 1000).toISOString()
     await supabase.from('exchange_rates').insert({ rates: data.rates, expires_at: expiresAt })

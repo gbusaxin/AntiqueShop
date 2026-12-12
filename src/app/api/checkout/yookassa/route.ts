@@ -85,7 +85,7 @@ export async function POST(request: Request) {
 
     const ykData = await ykResponse.json()
     if (!ykResponse.ok || !ykData.confirmation?.confirmation_url) {
-      console.error('[yookassa checkout]', ykResponse.status, ykData?.code, ykData?.description)
+      console.error('[yookassa checkout]', ykResponse.status, ykData?.code)
       await cancelOrder(supabase, orderId)
       return checkoutError('provider_error', 502)
     }

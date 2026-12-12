@@ -186,6 +186,16 @@ test.describe('security regressions', () => {
   })
 })
 
+// The middleware once sat at the repo root, where Next silently ignores it when the app lives in src/
+test('middleware runs: locale redirect and region cookie', async ({ request }) => {
+  const root = await request.get('/', { headers: { 'accept-language': 'ru-RU,ru;q=0.9' }, maxRedirects: 0 })
+  expect(root.status()).toBe(307)
+  expect(root.headers()['location']).toMatch(/\/ru$/)
+  // The first response sets it; later requests in this context already carry the cookie
+  const cookies = root.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie').map((h) => h.value)
+  expect(cookies.some((c) => c.startsWith('user_region='))).toBe(true)
+})
+
 test.describe('security headers', () => {
   test('HTML responses carry CSP, framing and sniffing protection', async ({ request }) => {
     const res = await request.get('/en/auth/login')

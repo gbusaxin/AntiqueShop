@@ -249,7 +249,7 @@ jobs:
           fi
 
           echo "=== Checking middleware header stripping (CVE-2025-29927) ==="
-          if ! grep -q "x-middleware-subrequest" middleware.ts; then
+          if ! grep -q "x-middleware-subrequest" src/middleware.ts; then
             echo "FAIL: middleware must strip internal Next.js headers"
             FAIL=1
           fi

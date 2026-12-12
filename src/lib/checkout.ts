@@ -111,8 +111,9 @@ export async function prepareOrder(
     ? (body.locale as string)
     : routing.defaultLocale
 
+  // shortcut: a cart of 11+ pieces is refused with a generic error; add a cart-side limit if buyers hit it
   if (
-    !Array.isArray(items) || items.length === 0 || items.length > 50 ||
+    !Array.isArray(items) || items.length === 0 || items.length > 10 ||
     !isValidEmail(email) || !shippingAddress ||
     (deliveryMethod !== 'standard' && deliveryMethod !== 'express') ||
     typeof paymentMethodId !== 'string' ||

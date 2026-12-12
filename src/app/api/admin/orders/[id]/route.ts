@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabaseServer'
 import { isValidUUID } from '@/lib/validation'
+import { markOrderPaid } from '@/lib/orders'
+import { errorSummary } from '@/lib/checkoutMoney'
 import type { OrderStatus } from '@/types'
 
 const VALID_STATUSES: OrderStatus[] = ['new', 'awaiting_payment', 'paid', 'shipped', 'completed', 'cancelled', 'refunded']
@@ -27,13 +29,34 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const supabase = createAdminClient()
+
+  // "Paid" by hand (e.g. a bank transfer) goes through the same claim as a webhook: the piece comes off sale,
+  // and an order whose piece went to someone else (flagged NEEDS REFUND, status cancelled) can't be revived.
+  if (status === 'paid') {
+    const { data: order, error: readError } = await supabase.from('orders').select('status, payment_intent_id').eq('id', id).maybeSingle()
+    if (readError) return NextResponse.json({ error: 'Failed to update order' }, { status: 500 })
+    if (!order) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    if (order.status === 'paid') return NextResponse.json({ ok: true })
+    if (!['new', 'awaiting_payment'].includes(order.status)) {
+      return NextResponse.json({ error: 'Only an open order can be marked paid' }, { status: 409 })
+    }
+    try {
+      const { soldElsewhere } = await markOrderPaid(supabase, id, order.payment_intent_id ?? null, 'en')
+      if (soldElsewhere.length) return NextResponse.json({ error: 'A piece in this order is already sold or off sale' }, { status: 409 })
+    } catch (err) {
+      console.error('[admin orders PATCH] mark paid failed', errorSummary(err))
+      return NextResponse.json({ error: 'Failed to update order' }, { status: 500 })
+    }
+    return NextResponse.json({ ok: true })
+  }
+
   const { error } = await supabase
     .from('orders')
     .update({ status, updated_at: new Date().toISOString() })
     .eq('id', id)
 
   if (error) {
-    console.error('[admin orders PATCH]', error)
+    console.error('[admin orders PATCH]', errorSummary(error))
     return NextResponse.json({ error: 'Failed to update order' }, { status: 500 })
   }
 

@@ -40,17 +40,14 @@ export async function POST(request: Request) {
   const supabase = createAdminClient()
   const eventId = `yookassa:${payment.id}:${payment.status}`
 
-  const { error: insertError } = await supabase
-    .from('webhook_events')
-    .insert({ id: eventId, provider: 'yookassa' })
-
-  if (insertError) {
-    if (insertError.code === '23505') {
-      return NextResponse.json({ received: true, duplicate: true })
-    }
-    console.error('[yookassa webhook] failed to record event', errorSummary(insertError))
+  // Recorded only after the handler succeeds: a crash mid-handler must leave the provider's retry unblocked.
+  // The handlers are idempotent, so two concurrent deliveries of the same event are harmless.
+  const { data: seen, error: seenError } = await supabase.from('webhook_events').select('id').eq('id', eventId).maybeSingle()
+  if (seenError) {
+    console.error('[yookassa webhook] failed to read event log', errorSummary(seenError))
     return NextResponse.json({ error: 'DB error' }, { status: 500 })
   }
+  if (seen) return NextResponse.json({ received: true, duplicate: true })
 
   try {
     if (payment.status === 'succeeded') {
@@ -62,13 +59,13 @@ export async function POST(request: Request) {
         'ru'
       )
     } else if (payment.status === 'canceled') {
-      await cancelOrder(supabase, orderId)
+      if (!(await cancelOrder(supabase, orderId))) throw new Error('cancel failed')
     }
   } catch (err) {
     console.error('[yookassa webhook] failed to update order', orderId, errorSummary(err))
-    await supabase.from('webhook_events').delete().eq('id', eventId)
     return NextResponse.json({ error: 'DB update failed' }, { status: 500 })
   }
 
+  await supabase.from('webhook_events').upsert({ id: eventId, provider: 'yookassa' }, { ignoreDuplicates: true })
   return NextResponse.json({ received: true })
 }
