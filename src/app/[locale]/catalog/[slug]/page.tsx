@@ -251,7 +251,7 @@ export default async function ProductPage({
                     <div key={spec.label} className="flex items-baseline gap-3 border-b border-foreground/10 py-3">
                       <dt className="shrink-0 smallcaps text-muted-foreground">{spec.label}</dt>
                       <span aria-hidden="true" className="mb-1 min-w-4 flex-1 border-b border-dotted border-foreground/25" />
-                      <dd className="text-right font-display text-[17px] text-foreground">{spec.value}</dd>
+                      <dd className="text-right font-display text-[1.0625rem] text-foreground">{spec.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -267,7 +267,7 @@ export default async function ProductPage({
                 </span>
               </p>
               {priceInfo.isConverted && priceInfo.originalEur && (
-                <p className="mt-1 font-display text-[15px] italic text-muted-foreground">
+                <p className="mt-1 font-display text-[0.9375rem] italic text-muted-foreground">
                   {formatPrice(priceInfo.originalEur, 'EUR', localeStr)} · {currency('converted')}
                 </p>
               )}
@@ -303,7 +303,7 @@ export default async function ProductPage({
             {leadParagraph && (
               <section className="mt-14">
                 <h2 className="eyebrow mb-5">{t('descriptionTitle')}</h2>
-                <div className="space-y-4 text-[17px] leading-[1.75] text-muted-foreground">
+                <div className="space-y-4 text-[1.0625rem] leading-[1.75] text-muted-foreground">
                   <p className="flow-root first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.6rem] first-letter:leading-[0.8] first-letter:text-gold-rich">{leadParagraph}</p>
                   {restParagraphs.map((para, i) => <p key={i}>{para}</p>)}
                 </div>

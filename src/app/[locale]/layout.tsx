@@ -65,7 +65,7 @@ export default async function LocaleLayout({
                 <Toaster
                   position="bottom-right"
                   toastOptions={{
-                    className: '!rounded-none !border !border-gold/30 !bg-card !text-foreground !font-serif !text-[15px] !shadow-[var(--shadow-lux)]',
+                    className: '!rounded-none !border !border-gold/30 !bg-card !text-foreground !font-serif !text-[0.9375rem] !shadow-[var(--shadow-lux)]',
                   }}
                 />
               </div>

@@ -27,7 +27,7 @@ function FilterGroup({
         aria-expanded={open}
         className="group flex w-full items-baseline gap-3 py-3 text-left smallcaps text-foreground transition-colors hover:text-gold"
       >
-        <span aria-hidden="true" className="w-5 font-display text-[15px] normal-case italic tracking-normal text-gold">{numeral}</span>
+        <span aria-hidden="true" className="w-5 font-display text-[0.9375rem] normal-case italic tracking-normal text-gold">{numeral}</span>
         <span className="flex-1">{label}</span>
         <ChevronDown size={12} aria-hidden="true" className={`self-center text-gold/70 transition-transform duration-500 ease-lux ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -64,7 +64,7 @@ function CheckItem({
       </Checkbox.Root>
       <label
         htmlFor={id}
-        className="cursor-pointer font-display text-[17px] leading-tight text-muted-foreground transition-[color,transform] duration-500 ease-lux hover:text-foreground peer-data-[state=checked]:translate-x-0.5 peer-data-[state=checked]:italic peer-data-[state=checked]:text-foreground"
+        className="cursor-pointer font-display text-[1.0625rem] leading-tight text-muted-foreground transition-[color,transform] duration-500 ease-lux hover:text-foreground peer-data-[state=checked]:translate-x-0.5 peer-data-[state=checked]:italic peer-data-[state=checked]:text-foreground"
       >
         {label}
       </label>

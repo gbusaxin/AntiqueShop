@@ -71,7 +71,7 @@ export default function CheckoutFailedPage() {
           </Link>
         </div>
 
-        <p className="mt-8 text-[11px] text-[var(--fg-muted)]">
+        <p className="mt-8 text-[0.6875rem] text-[var(--fg-muted)]">
           {t('needHelp')}{' '}
           <Link
             href="/contacts"

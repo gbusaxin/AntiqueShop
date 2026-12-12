@@ -126,7 +126,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                       className="field-lux !px-4 !py-3"
                     />
                     {errors[key as keyof FormData] && (
-                      <p id={`contact-${key}-error`} role="alert" className="mt-1 text-[11px] text-red-700 dark:text-red-400">{errors[key as keyof FormData]?.message}</p>
+                      <p id={`contact-${key}-error`} role="alert" className="mt-1 text-[0.6875rem] text-red-700 dark:text-red-400">{errors[key as keyof FormData]?.message}</p>
                     )}
                   </div>
                 ))}
@@ -142,12 +142,12 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                     className="field-lux resize-none !px-4 !py-3"
                   />
                   {errors.message && (
-                    <p id="contact-message-error" role="alert" className="mt-1 text-[11px] text-red-700 dark:text-red-400">{errors.message.message}</p>
+                    <p id="contact-message-error" role="alert" className="mt-1 text-[0.6875rem] text-red-700 dark:text-red-400">{errors.message.message}</p>
                   )}
                 </div>
 
                 {status === 'error' && (
-                  <p role="alert" className="text-[11px] text-red-700 dark:text-red-400">{t('form.error')}</p>
+                  <p role="alert" className="text-[0.6875rem] text-red-700 dark:text-red-400">{t('form.error')}</p>
                 )}
 
                 <button

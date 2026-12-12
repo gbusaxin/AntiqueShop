@@ -79,6 +79,14 @@ body {
   font-kerning: normal;
 }
 
+/* Safari < 17 and Chrome < 127 ignore font-size-adjust and would set the storefront ~12% smaller than
+   designed. Storefront sizes are all in rem, so lifting the root size restores the same proportions. */
+@supports not (font-size-adjust: ex-height .46) {
+  html:has(.storefront) {
+    font-size: 112%;
+  }
+}
+
 ::selection {
   background: rgb(var(--gold-rgb));
   color: var(--bg);
@@ -111,7 +119,7 @@ body {
   .smallcaps,
   .label-caps,
   .eyebrow {
-    font-size: 17px;
+    font-size: 1.0625rem;
     font-weight: 500;
     letter-spacing: .07em;
     font-variant-caps: all-small-caps;
@@ -167,7 +175,7 @@ body {
     overflow: hidden;
     min-height: 48px;
     padding: .7rem 2rem .8rem;
-    font-size: 17px;
+    font-size: 1.0625rem;
     font-weight: 500;
     letter-spacing: .07em;
     font-variant-caps: all-small-caps;
@@ -352,7 +360,7 @@ body {
     background: rgb(var(--card-rgb));
     color: var(--fg);
     padding: .6rem .75rem;
-    font-size: 15px;
+    font-size: .9375rem;
     transition: border-color .3s ease;
   }
 

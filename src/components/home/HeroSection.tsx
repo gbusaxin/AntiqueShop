@@ -98,7 +98,7 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
 
             <div className="pt-10 lg:pt-12">
               <p
-                className="hm-rise max-w-md text-[17px] leading-[1.65] text-muted-foreground"
+                className="hm-rise max-w-md text-[1.0625rem] leading-[1.65] text-muted-foreground"
                 style={{ animationDelay: `${settled}ms` }}
               >
                 {subtitle}
@@ -114,7 +114,7 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
                 </TransitionLink>
                 <TransitionLink
                   href="/about"
-                  className="smallcaps inline-flex min-h-11 items-center text-[17px] text-foreground"
+                  className="smallcaps inline-flex min-h-11 items-center text-[1.0625rem] text-foreground"
                 >
                   <span className="link-lux">{secondaryLabel}</span>
                 </TransitionLink>
@@ -170,11 +170,11 @@ export function HeroSection({ title, subtitle, ctaLabel, secondaryLabel, years, 
                   style={{ animationDelay: '900ms' }}
                 >
                   <span className="min-w-0">
-                    <span className="line-clamp-1 font-display text-[17px] text-foreground">
+                    <span className="line-clamp-1 font-display text-[1.0625rem] text-foreground">
                       <span className="link-lux">{item.name}</span>
                     </span>
                     {item.detail && (
-                      <span className="mt-0.5 block font-display text-[15px] italic text-muted-foreground">
+                      <span className="mt-0.5 block font-display text-[0.9375rem] italic text-muted-foreground">
                         {item.detail}
                       </span>
                     )}

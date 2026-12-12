@@ -50,7 +50,7 @@ export function CategoriesGrid({ categories, covers = {}, locale, title }: Categ
     <section aria-labelledby="home-departments" className="relative py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHead index="II" eyebrow={t('footerCollection')} title={title} id="home-departments">
-          <TransitionLink href="/catalog" className="group smallcaps flex min-h-11 items-center gap-2 text-[17px] text-foreground">
+          <TransitionLink href="/catalog" className="group smallcaps flex min-h-11 items-center gap-2 text-[1.0625rem] text-foreground">
             <span className="link-lux">{t('footerFullCatalog')}</span>
             <ArrowRight size={13} aria-hidden="true" className="text-gold transition-transform duration-500 ease-lux group-hover:translate-x-1" />
           </TransitionLink>
@@ -88,7 +88,7 @@ export function CategoriesGrid({ categories, covers = {}, locale, title }: Categ
               )}
             </div>
             {/* Plate number engraved on the mount, under the window */}
-            <p className="mt-3 text-center font-display text-[15px] italic text-muted-foreground">
+            <p className="mt-3 text-center font-display text-[0.9375rem] italic text-muted-foreground">
               {pad(active + 1)} — {rows.at(active)?.name}
             </p>
             </div>
@@ -116,7 +116,7 @@ export function CategoriesGrid({ categories, covers = {}, locale, title }: Categ
                         {row.name}
                       </span>
                       {row.description && (
-                        <span className="mt-1 line-clamp-1 block max-w-lg text-[15px] italic text-muted-foreground transition-transform delay-[40ms] duration-700 ease-lux group-hover:translate-x-2">
+                        <span className="mt-1 line-clamp-1 block max-w-lg text-[0.9375rem] italic text-muted-foreground transition-transform delay-[40ms] duration-700 ease-lux group-hover:translate-x-2">
                           {row.description}
                         </span>
                       )}

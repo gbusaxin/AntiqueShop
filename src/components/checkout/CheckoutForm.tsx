@@ -26,7 +26,7 @@ const STATE_COUNTRIES = ['US', 'CA', 'AU']
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
-  return <p role="alert" className="mt-1 text-[11px] text-red-700 dark:text-red-400">{message}</p>
+  return <p role="alert" className="mt-1 text-[0.6875rem] text-red-700 dark:text-red-400">{message}</p>
 }
 
 function InputField({
@@ -229,7 +229,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
           {[1, 2].map((s) => (
             <div key={s} className="flex items-center gap-3">
               <div
-                className={`flex h-7 w-7 items-center justify-center border text-[11px] font-medium transition-colors ${
+                className={`flex h-7 w-7 items-center justify-center border text-[0.6875rem] font-medium transition-colors ${
                   s === step
                     ? 'border-primary bg-primary/10 text-foreground'
                     : s < step
@@ -303,7 +303,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                     >
                       <input type="radio" value={opt.value} {...register('deliveryMethod')} className="sr-only" />
                       <span className="text-xs text-foreground">{opt.label}</span>
-                      <span className="text-[11px] text-muted-foreground">{opt.time}</span>
+                      <span className="text-[0.6875rem] text-muted-foreground">{opt.time}</span>
                     </label>
                   ))}
                 </div>
@@ -331,7 +331,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <div data-testid="payment-section">
                 <p className="mb-4 smallcaps text-muted-foreground">{t('paymentMethod')}</p>
                 {provider === 'yookassa' && (
-                  <p className="mb-3 text-[11px] text-muted-foreground">
+                  <p className="mb-3 text-[0.6875rem] text-muted-foreground">
                     {t('yookassaNotice')}
                   </p>
                 )}
@@ -368,7 +368,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                             {paymentT(METHOD_LABEL_KEYS.get(method.id) ?? method.id)}
                           </span>
                           {hint && checked && (
-                            <span className="text-[11px] leading-relaxed text-muted-foreground">{hint}</span>
+                            <span className="text-[0.6875rem] leading-relaxed text-muted-foreground">{hint}</span>
                           )}
                         </span>
                       </label>
@@ -377,7 +377,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                 </div>
                 <FieldError message={errors.paymentMethodId?.message} />
                 {submitError && (
-                  <p role="alert" className="mt-4 border border-red-700/30 bg-red-400/5 p-3 text-[12px] leading-relaxed text-red-700 dark:border-red-400/30 dark:text-red-400">
+                  <p role="alert" className="mt-4 border border-red-700/30 bg-red-400/5 p-3 text-[0.75rem] leading-relaxed text-red-700 dark:border-red-400/30 dark:text-red-400">
                     {errorsT(submitError)}
                   </p>
                 )}
@@ -422,10 +422,10 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                     />
                   )}
                   <div>
-                    <p className="text-[11px] text-muted-foreground line-clamp-1">
+                    <p className="text-[0.6875rem] text-muted-foreground line-clamp-1">
                       {getLocalizedField(item.product as unknown as Record<string, string | null | undefined>, 'name', locale) || commonT('item')}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">×{item.quantity}</p>
+                    <p className="text-[0.6875rem] text-muted-foreground">×{item.quantity}</p>
                   </div>
                 </div>
                 <p className="shrink-0 text-xs text-foreground">

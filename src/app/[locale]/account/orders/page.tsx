@@ -137,17 +137,17 @@ export default async function AccountOrdersPage({
                           />
                         )}
                         <div>
-                          <p className="text-[11px] text-muted-foreground line-clamp-1">
+                          <p className="text-[0.6875rem] text-muted-foreground line-clamp-1">
                             {(item.product && getLocalizedField(item.product as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)) || item.product_snapshot?.name || commonT('item')}
                           </p>
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-[0.6875rem] text-muted-foreground">
                             {formatPrice(item.price_eur, 'EUR', localeStr)} × {item.quantity}
                           </p>
                         </div>
                       </div>
                     ))}
                     {order.items.length > 3 && (
-                      <p className="self-center text-[11px] text-muted-foreground">
+                      <p className="self-center text-[0.6875rem] text-muted-foreground">
                         {t('moreItems', { count: order.items.length - 3 })}
                       </p>
                     )}

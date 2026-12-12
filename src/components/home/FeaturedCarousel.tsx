@@ -23,7 +23,7 @@ export function FeaturedCarousel({ products, locale, title }: FeaturedCarouselPr
     <section className="pb-16 pt-24 md:pb-24 md:pt-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHead index="I" eyebrow={tCatalog('eyebrow')} title={title}>
-          <TransitionLink href="/catalog" className="group smallcaps flex min-h-11 items-center gap-2 text-[17px] text-foreground">
+          <TransitionLink href="/catalog" className="group smallcaps flex min-h-11 items-center gap-2 text-[1.0625rem] text-foreground">
             <span className="link-lux">{t('footerFullCatalog')}</span>
             <ArrowRight size={13} aria-hidden="true" className="text-gold transition-transform duration-500 ease-lux group-hover:translate-x-1" />
           </TransitionLink>

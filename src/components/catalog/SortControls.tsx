@@ -32,7 +32,7 @@ export function SortControls({ currentSort }: { currentSort: string }) {
           id={id}
           value={currentSort}
           onChange={(e) => handleChange(e.target.value)}
-          className="min-h-11 cursor-pointer appearance-none border-0 border-b border-gold/40 bg-transparent py-2 pl-0 pr-6 font-display text-[17px] italic text-foreground transition-colors hover:border-gold focus-visible:border-gold"
+          className="min-h-11 cursor-pointer appearance-none border-0 border-b border-gold/40 bg-transparent py-2 pl-0 pr-6 font-display text-[1.0625rem] italic text-foreground transition-colors hover:border-gold focus-visible:border-gold"
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value} className="bg-card text-foreground not-italic">

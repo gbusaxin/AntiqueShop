@@ -42,7 +42,7 @@ export function Footer() {
               <p className="font-display text-3xl text-foreground">
                 Vintag<span className="italic">Empire</span>
               </p>
-              <p className="mt-4 max-w-sm text-[17px] leading-relaxed">
+              <p className="mt-4 max-w-sm text-[1.0625rem] leading-relaxed">
                 {t('footerDescription')}
               </p>
               <p className="label-caps mt-6">{t('city')} · {t('established', { year: 1987 })}</p>
@@ -51,14 +51,14 @@ export function Footer() {
 
           <div className="lg:col-span-3">
             <p className="label-caps mb-5 border-b border-foreground/15 pb-3">{t('footerCollection')}</p>
-            <ul className="space-y-3 text-[17px]">
+            <ul className="space-y-3 text-[1.0625rem]">
               <li><Link href="/catalog" className={linkClass}>{t('footerFullCatalog')}</Link></li>
             </ul>
           </div>
 
           <div className="lg:col-span-4">
             <p className="label-caps mb-5 border-b border-foreground/15 pb-3">{t('footerInformation')}</p>
-            <ul className="space-y-3 text-[17px]">
+            <ul className="space-y-3 text-[1.0625rem]">
               <li><Link href="/about" className={linkClass}>{t('footerAbout')}</Link></li>
               <li><Link href="/contacts" className={linkClass}>{tNav('contacts')}</Link></li>
               <li><a href="mailto:gbusaxin@gmail.com" className={`break-all ${linkClass}`}>gbusaxin@gmail.com</a></li>
@@ -70,13 +70,13 @@ export function Footer() {
 
         <div className="mt-20 flex flex-col gap-5 border-t border-foreground/15 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            <p data-visual="dynamic" className="num text-[15px]">
+            <p data-visual="dynamic" className="num text-[0.9375rem]">
               © {new Date().getFullYear()} VintagEmpire. {t('footerRights')}
             </p>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS))}
-              className="link-lux min-h-6 text-[15px] text-foreground/80 hover:text-foreground"
+              className="link-lux min-h-6 text-[0.9375rem] text-foreground/80 hover:text-foreground"
             >
               {tCookie('footerLink')}
             </button>
@@ -88,7 +88,7 @@ export function Footer() {
               <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value as Region)}
-                className="min-h-10 cursor-pointer appearance-none border-0 border-b border-gold/40 bg-transparent py-1.5 pl-0 pr-7 text-[15px] text-foreground transition-colors hover:border-gold focus:border-gold"
+                className="min-h-10 cursor-pointer appearance-none border-0 border-b border-gold/40 bg-transparent py-1.5 pl-0 pr-7 text-[0.9375rem] text-foreground transition-colors hover:border-gold focus:border-gold"
                 aria-label={t('footerRegion')}
               >
                 {REGIONS.map(({ value, currency }) => (
@@ -97,9 +97,9 @@ export function Footer() {
                   </option>
                 ))}
               </select>
-              <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[11px] text-gold">▼</span>
+              <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[0.6875rem] text-gold">▼</span>
             </div>
-            <span className="text-[15px] text-gold">{currency}</span>
+            <span className="text-[0.9375rem] text-gold">{currency}</span>
           </div>
         </div>
 

@@ -203,7 +203,7 @@ export default async function CatalogPage({
                 <TransitionLink
                   href={`/catalog${remainingParams.size ? `?${remainingParams.toString()}` : ''}`}
                   aria-current={!categorySlug ? 'page' : undefined}
-                  className={`link-lux font-display text-[19px] transition-colors ${!categorySlug ? 'italic text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`link-lux font-display text-[1.1875rem] transition-colors ${!categorySlug ? 'italic text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   {t('allCategories')}
                 </TransitionLink>
@@ -215,7 +215,7 @@ export default async function CatalogPage({
                     <TransitionLink
                       href={`/catalog?category=${encodeURIComponent(category.slug)}`}
                       aria-current={active ? 'page' : undefined}
-                      className={`link-lux font-display text-[19px] transition-colors ${active ? 'italic text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                      className={`link-lux font-display text-[1.1875rem] transition-colors ${active ? 'italic text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                     >
                       {getLocalizedField(category as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)}
                     </TransitionLink>

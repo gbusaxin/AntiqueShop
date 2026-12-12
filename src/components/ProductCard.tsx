@@ -88,7 +88,7 @@ export function ProductCard({ product, locale, sizes = GRID_SIZES, enter, featur
           <p className={`line-clamp-2 font-display leading-snug text-foreground ${feature ? 'text-[1.3rem] xl:text-[1.85rem] xl:leading-[1.15]' : 'text-[1.3rem]'}`}>
             <span className="link-lux">{name}</span>
           </p>
-          {particulars && <p className="mt-1.5 font-display text-[15px] italic text-muted-foreground">{particulars}</p>}
+          {particulars && <p className="mt-1.5 font-display text-[0.9375rem] italic text-muted-foreground">{particulars}</p>}
           <div className="mt-auto flex items-baseline justify-between gap-3 pt-4">
             {product.sku ? <span className="label-caps">{tProduct('lotNumber', { sku: product.sku })}</span> : <span />}
             <p className="font-display text-[1.15rem] text-foreground">

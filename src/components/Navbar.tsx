@@ -87,7 +87,7 @@ export function Navbar({ locale, user }: NavbarProps) {
 
   const mobileLinks = [...navLinks, { href: '/favorites', label: t('favorites') }]
   const iconButton = 'relative flex h-10 w-10 items-center justify-center text-foreground/80 transition-colors duration-300 hover:text-foreground'
-  const badge = 'num absolute right-0.5 top-0.5 min-w-[14px] text-center text-[12px] font-semibold leading-none text-gold'
+  const badge = 'num absolute right-0.5 top-0.5 min-w-[14px] text-center text-[0.75rem] font-semibold leading-none text-gold'
 
   return (
     <header
@@ -120,7 +120,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`link-lux smallcaps py-1.5 text-[16px] transition-colors xl:text-[17px] duration-300 hover:text-foreground ${
+                className={`link-lux smallcaps py-1.5 text-[1rem] transition-colors xl:text-[1.0625rem] duration-300 hover:text-foreground ${
                   active ? 'font-medium text-foreground' : 'text-muted-foreground'
                 }`}
               >
@@ -276,7 +276,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                 >
                   <motion.span
                     variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.6 } } }}
-                    className="num text-[11px] tracking-label text-muted-foreground"
+                    className="num text-[0.6875rem] tracking-label text-muted-foreground"
                   >
                     {String(i + 1).padStart(2, '0')}
                   </motion.span>

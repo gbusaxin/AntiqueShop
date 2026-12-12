@@ -64,7 +64,7 @@ export function FavoritesClient({ locale }: { locale: Locale }) {
           <p className="heading-display text-4xl italic leading-tight text-foreground md:text-5xl">{t('empty')}</p>
         </div>
         <div className="md:col-span-4 md:col-start-9 md:pt-3">
-          <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">{t('emptyHint')}</p>
+          <p className="max-w-sm text-[0.9375rem] leading-relaxed text-muted-foreground">{t('emptyHint')}</p>
           <Link href="/catalog" className="btn-ghost mt-8">{tHome('footerFullCatalog')}</Link>
         </div>
       </div>

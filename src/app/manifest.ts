@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Antique and vintage porcelain, crystal, silver and fine art — one-of-a-kind pieces.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#F6F1E8',
-    theme_color: '#F6F1E8',
+    background_color: '#F2EDE2',
+    theme_color: '#F2EDE2',
     icons: [{ src: '/brand-icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
   }
 }
