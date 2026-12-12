@@ -13,7 +13,8 @@ const inMemoryStores = new Map<string, Map<string, InMemoryEntry>>()
 function inMemoryRateLimit(
   key: string,
   maxRequests: number,
-  windowMs: number
+  windowMs: number,
+  cost: number
 ): { allowed: boolean; retryAfter: number } {
   const now = Date.now()
   const scope = key.split(':', 1)[0]
@@ -22,6 +23,7 @@ function inMemoryRateLimit(
   const entry = store.get(key)
 
   if (!entry || now > entry.resetAt) {
+    if (cost > maxRequests) return { allowed: false, retryAfter: Math.ceil(windowMs / 1000) }
     if (!entry && store.size >= MAX_KEYS_PER_SCOPE) {
       for (const [k, e] of store) if (now > e.resetAt) store.delete(k)
       // Still full of live entries: drop the oldest (Map keeps insertion order)
@@ -31,15 +33,15 @@ function inMemoryRateLimit(
       }
     }
     store.delete(key)
-    store.set(key, { count: 1, resetAt: now + windowMs })
+    store.set(key, { count: cost, resetAt: now + windowMs })
     return { allowed: true, retryAfter: 0 }
   }
 
-  if (entry.count >= maxRequests) {
+  if (entry.count + cost > maxRequests) {
     return { allowed: false, retryAfter: Math.ceil((entry.resetAt - now) / 1000) }
   }
 
-  entry.count++
+  entry.count += cost
   return { allowed: true, retryAfter: 0 }
 }
 
@@ -81,23 +83,25 @@ function getRedisLimiter(key: string, maxRequests: number, windowMs: number): Ra
   return limiter
 }
 
+/** `cost` counts one call as several requests, e.g. the number of pieces a checkout holds */
 export async function rateLimit(
   key: string,
   maxRequests: number,
-  windowMs: number
+  windowMs: number,
+  cost = 1
 ): Promise<{ allowed: boolean; retryAfter: number }> {
   const limiter = getRedisLimiter(key, maxRequests, windowMs)
 
   if (!limiter) {
-    return inMemoryRateLimit(key, maxRequests, windowMs)
+    return inMemoryRateLimit(key, maxRequests, windowMs, cost)
   }
 
   try {
-    const { success, reset } = await limiter.limit(key)
+    const { success, reset } = await limiter.limit(key, { rate: cost })
     const retryAfter = success ? 0 : Math.ceil((reset - Date.now()) / 1000)
     return { allowed: success, retryAfter }
   } catch {
-    return inMemoryRateLimit(key, maxRequests, windowMs)
+    return inMemoryRateLimit(key, maxRequests, windowMs, cost)
   }
 }
 

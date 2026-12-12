@@ -4,7 +4,8 @@ import { createAdminClient, createClient } from '@/lib/supabaseServer'
 import { getRegionFromCountryCode } from '@/lib/region'
 import { getPaymentProvider, isMethodAllowed } from '@/lib/getPaymentProvidersForRegion'
 import { getProviderAvailability } from '@/lib/paymentConfig'
-import { cancelOrder, reserveProducts } from '@/lib/orders'
+import { CHECKOUT_HOLD_MINUTES, cancelOrder, reserveProducts } from '@/lib/orders'
+import { getClientIp, rateLimit } from '@/lib/rateLimit'
 import { abandonOrder, type OrderPaymentRef } from '@/lib/paymentProviders'
 import { errorSummary } from '@/lib/checkoutMoney'
 import { isValidEmail, isValidUUID } from '@/lib/validation'
@@ -123,6 +124,11 @@ export async function prepareOrder(
   ) {
     return checkoutError('invalid_request', 400)
   }
+
+  // Caps the pieces one address can hold at once (holds last CHECKOUT_HOLD_MINUTES), so a script
+  // can't keep the whole catalogue off sale by opening checkouts it never pays
+  const holds = await rateLimit(`checkout:pieces:${getClientIp(request)}`, 30, CHECKOUT_HOLD_MINUTES * 60_000, items.length)
+  if (!holds.allowed) return checkoutError('rate_limited', 429, { 'Retry-After': String(holds.retryAfter) })
 
   // The provider follows the shipping country — the same rule the checkout form shows the buyer
   const region = getRegionFromCountryCode(shippingAddress.country)

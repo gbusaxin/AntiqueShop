@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabaseServer'
-import { cancelOrder } from '@/lib/orders'
+import { cancelOrder, refundOrder } from '@/lib/orders'
 import { errorSummary, settlePaidOrder } from '@/lib/checkoutSettlement'
-import { fetchYooKassaPayment } from '@/lib/paymentProviders'
+import { fetchYooKassaPayment, fetchYooKassaRefund } from '@/lib/paymentProviders'
+import { toMinor } from '@/lib/checkoutMoney'
 
 interface YooKassaNotification {
   type?: string
@@ -23,13 +24,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
-  const paymentId = notification.object?.id
-  if (notification.type !== 'notification' || !paymentId || !notification.event?.startsWith('payment.')) {
+  const objectId = notification.object?.id
+  const isRefund = notification.event === 'refund.succeeded'
+  if (notification.type !== 'notification' || !objectId || !(isRefund || notification.event?.startsWith('payment.'))) {
     return NextResponse.json({ received: true, ignored: true })
   }
 
-  const payment = await fetchYooKassaPayment(paymentId)
-  if (!payment) {
+  // A refund notification names the refund; the payment it belongs to is read back from the API too
+  const refund = isRefund ? await fetchYooKassaRefund(objectId) : null
+  const payment = await fetchYooKassaPayment(isRefund ? (refund?.payment_id ?? '') : objectId)
+  if (!payment || (isRefund && !refund)) {
     // Not configured, unknown payment or YooKassa unreachable: a non-2xx makes YooKassa retry later
     return NextResponse.json({ error: 'Payment lookup failed' }, { status: 502 })
   }
@@ -38,7 +42,7 @@ export async function POST(request: Request) {
   if (!orderId) return NextResponse.json({ received: true, ignored: true })
 
   const supabase = createAdminClient()
-  const eventId = `yookassa:${payment.id}:${payment.status}`
+  const eventId = refund ? `yookassa:refund:${refund.id}:${refund.status}` : `yookassa:${payment.id}:${payment.status}`
 
   // Recorded only after the handler succeeds: a crash mid-handler must leave the provider's retry unblocked.
   // The handlers are idempotent, so two concurrent deliveries of the same event are harmless.
@@ -50,7 +54,11 @@ export async function POST(request: Request) {
   if (seen) return NextResponse.json({ received: true, duplicate: true })
 
   try {
-    if (payment.status === 'succeeded') {
+    if (refund) {
+      // Partial refunds keep the order; only the whole amount back closes it
+      const full = refund.status === 'succeeded' && payment.amount && toMinor(payment.refunded_amount?.value ?? 0) >= toMinor(payment.amount.value)
+      if (full) await refundOrder(supabase, payment.id, 'yookassa', 'refunded in full')
+    } else if (payment.status === 'succeeded') {
       // Amount, currency and order come from the API response, never from the notification body
       await settlePaidOrder(
         supabase,

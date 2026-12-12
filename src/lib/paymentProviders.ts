@@ -26,24 +26,34 @@ export interface YooKassaPayment {
   paid: boolean
   metadata?: { orderId?: string }
   amount?: { value: string; currency: string }
+  refunded_amount?: { value: string; currency: string }
 }
 
-/** Reads a payment straight from the YooKassa API — the only source we trust for its status */
-export async function fetchYooKassaPayment(paymentId: string): Promise<YooKassaPayment | null> {
+export interface YooKassaRefund {
+  id: string
+  payment_id: string
+  status: 'pending' | 'succeeded' | 'canceled'
+}
+
+/** Reads an object straight from the YooKassa API — the only source we trust for its status */
+async function fetchYooKassa<T>(kind: 'payments' | 'refunds', id: string): Promise<T | null> {
   const shopId = process.env.YOOKASSA_SHOP_ID
   const secretKey = process.env.YOOKASSA_SECRET_KEY
-  if (!shopId || !secretKey || !/^[\w-]{10,64}$/.test(paymentId)) return null
+  if (!shopId || !secretKey || !/^[\w-]{10,64}$/.test(id)) return null
 
-  const res = await fetch(`https://api.yookassa.ru/v3/payments/${paymentId}`, {
+  const res = await fetch(`https://api.yookassa.ru/v3/${kind}/${id}`, {
     headers: { Authorization: `Basic ${Buffer.from(`${shopId}:${secretKey}`).toString('base64')}` },
     cache: 'no-store',
   })
   if (!res.ok) {
-    console.error('[yookassa] payment lookup failed', paymentId, res.status)
+    console.error(`[yookassa] ${kind} lookup failed`, id, res.status)
     return null
   }
-  return (await res.json()) as YooKassaPayment
+  return (await res.json()) as T
 }
+
+export const fetchYooKassaPayment = (paymentId: string) => fetchYooKassa<YooKassaPayment>('payments', paymentId)
+export const fetchYooKassaRefund = (refundId: string) => fetchYooKassa<YooKassaRefund>('refunds', refundId)
 
 /** Brings an open order in line with its payment. Safe to call repeatedly. */
 export async function syncOrderWithProvider(supabase: AdminClient, order: OrderPaymentRef): Promise<void> {

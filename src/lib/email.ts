@@ -104,6 +104,9 @@ export async function notifyAdminPaymentProblem(opts: {
   provider: string
   paymentId: string | null
   problem: string
+  /** Replaces the default "refund it" subject and instructions (refunds and disputes the provider already reported) */
+  subject?: string
+  action?: string
 }) {
   const client = getResend()
   if (!client || !ADMIN_EMAIL) return
@@ -111,7 +114,7 @@ export async function notifyAdminPaymentProblem(opts: {
   await client.emails.send({
     from: FROM,
     to: ADMIN_EMAIL,
-    subject: `ACTION NEEDED: payment for order #${opts.orderNumber} must be refunded or resolved`,
+    subject: opts.subject ?? `ACTION NEEDED: payment for order #${opts.orderNumber} must be refunded or resolved`,
     html: `
       <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:40px 20px;color:#1A1A1A">
         <h2>Payment needs manual action</h2>
@@ -121,7 +124,7 @@ export async function notifyAdminPaymentProblem(opts: {
           <li>Payment: ${opts.paymentId ?? 'unknown'}</li>
           <li>Problem: ${opts.problem}</li>
         </ul>
-        <p>The order was not marked paid. Refund the payment in the provider dashboard or arrange it with the buyer.</p>
+        <p>${opts.action ?? 'The order was not marked paid. Refund the payment in the provider dashboard or arrange it with the buyer.'}</p>
       </div>
     `,
   }).catch((err) => console.error('[email] notifyAdminPaymentProblem failed', errorSummary(err)))

@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createAdminClient } from '@/lib/supabaseServer'
-import { cancelOrder, markAwaitingPayment } from '@/lib/orders'
+import { cancelOrder, flagOrderPayment, markAwaitingPayment, refundOrder } from '@/lib/orders'
 import { errorSummary, settlePaidOrder } from '@/lib/checkoutSettlement'
 import { getStripe } from '@/lib/paymentProviders'
 
+function idOf(ref: string | { id: string } | null | undefined): string | null {
+  return typeof ref === 'string' ? ref : (ref?.id ?? null)
+}
+
 function paymentIntentId(session: Stripe.Checkout.Session): string | null {
-  return typeof session.payment_intent === 'string' ? session.payment_intent : (session.payment_intent?.id ?? null)
+  return idOf(session.payment_intent)
 }
 
 /** The money Stripe collected, checked against the order before it is marked paid */
@@ -84,14 +88,32 @@ export async function POST(request: Request) {
 
       // Fires for partial refunds too; only a full refund closes the order
       case 'charge.refunded': {
-        const pi = event.data.object.payment_intent
-        if (pi && event.data.object.refunded) {
-          await supabase
-            .from('orders')
-            .update({ status: 'refunded', updated_at: new Date().toISOString() })
-            .eq('payment_intent_id', typeof pi === 'string' ? pi : pi.id)
-            .in('status', ['paid', 'shipped', 'completed'])
+        const pi = idOf(event.data.object.payment_intent)
+        if (pi && event.data.object.refunded) await refundOrder(supabase, pi, 'stripe', 'refunded in full')
+        break
+      }
+
+      // A chargeback: Stripe holds the money until the dispute is decided
+      case 'charge.dispute.created': {
+        const dispute = event.data.object
+        const pi = idOf(dispute.payment_intent)
+        const due = dispute.evidence_details?.due_by ? new Date(dispute.evidence_details.due_by * 1000).toISOString().slice(0, 10) : '?'
+        if (pi) {
+          await flagOrderPayment(
+            supabase,
+            pi,
+            'stripe',
+            `dispute opened (${dispute.reason})`,
+            `Answer it in the Stripe dashboard with the shipping proof by ${due}; otherwise the money goes back to the buyer. Hold the parcel if it hasn't shipped.`
+          )
         }
+        break
+      }
+
+      case 'charge.dispute.closed': {
+        const dispute = event.data.object
+        const pi = idOf(dispute.payment_intent)
+        if (pi && dispute.status === 'lost') await refundOrder(supabase, pi, 'stripe', 'dispute lost')
         break
       }
     }

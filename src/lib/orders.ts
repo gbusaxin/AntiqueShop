@@ -1,6 +1,6 @@
 // Server-only order lifecycle shared by the checkout routes and the payment webhooks.
 import { createAdminClient } from '@/lib/supabaseServer'
-import { sendOrderConfirmation, notifyAdminNewOrder } from '@/lib/email'
+import { sendOrderConfirmation, notifyAdminNewOrder, notifyAdminPaymentProblem } from '@/lib/email'
 import { isValidUUID } from '@/lib/validation'
 import { errorSummary } from '@/lib/checkoutMoney'
 
@@ -14,6 +14,7 @@ export const ASYNC_PAYMENT_HOLD_DAYS = 21
 const OPEN_STATUSES = ['new', 'awaiting_payment']
 // Money that actually arrived wins over our own cancellation (e.g. a late SBP payment)
 const PAYABLE_STATUSES = [...OPEN_STATUSES, 'cancelled']
+const SOLD_STATUSES = ['paid', 'shipped', 'completed']
 
 /** Holds every product for the order, or none. False when somebody else is paying for one of them. */
 export async function reserveProducts(supabase: AdminClient, orderId: string, productIds: string[]): Promise<boolean> {
@@ -153,4 +154,84 @@ export async function markOrderPaid(
     }),
   ])
   return { soldElsewhere: [] }
+}
+
+/**
+ * Writes what the provider reported (refund, dispute) into the order's notes and e-mails the shop, once.
+ * Returns the order, or null when the payment belongs to no order. Throws on database errors.
+ */
+export async function flagOrderPayment(
+  supabase: AdminClient,
+  paymentId: string,
+  provider: string,
+  problem: string,
+  action: string
+): Promise<{ id: string; status: string } | null> {
+  const { data: order, error } = await supabase
+    .from('orders')
+    .select('id, status, notes')
+    .eq('payment_intent_id', paymentId)
+    .maybeSingle()
+  if (error) throw error
+  if (!order) return null
+
+  const flag = `${provider.toUpperCase()} ${paymentId}: ${problem}`
+  if (!(order.notes as string | null)?.includes(flag)) {
+    const { error: noteError } = await supabase
+      .from('orders')
+      .update({ notes: order.notes ? `${flag}\n${order.notes}` : flag, updated_at: new Date().toISOString() })
+      .eq('id', order.id)
+    if (noteError) throw noteError
+    await notifyAdminPaymentProblem({
+      orderNumber: order.id as string,
+      provider,
+      paymentId,
+      problem,
+      subject: `Order #${order.id}: ${problem}`,
+      action,
+    })
+  }
+  return { id: order.id as string, status: order.status as string }
+}
+
+/**
+ * The money went back to the buyer (a full refund or a lost dispute). An order that hadn't shipped puts its
+ * pieces back on sale; a shipped one keeps them off sale, since the piece is with the buyer until it comes back.
+ * Idempotent; throws on database errors so the provider retries.
+ */
+export async function refundOrder(supabase: AdminClient, paymentId: string, provider: string, reason: string): Promise<void> {
+  const { data: order, error } = await supabase
+    .from('orders')
+    .select('id, status')
+    .eq('payment_intent_id', paymentId)
+    .in('status', SOLD_STATUSES)
+    .maybeSingle()
+  if (error) throw error
+  if (!order) return
+
+  const unshipped = order.status === 'paid'
+  // Pieces first: if this fails the order is still "paid", so the provider's retry finds it and tries again
+  if (unshipped) {
+    const { error: relistError } = await supabase
+      .from('products')
+      .update({ is_available: true, sold_order_id: null, updated_at: new Date().toISOString() })
+      .eq('sold_order_id', order.id)
+    if (relistError) throw relistError
+  }
+  const { error: statusError } = await supabase
+    .from('orders')
+    .update({ status: 'refunded', updated_at: new Date().toISOString() })
+    .eq('id', order.id)
+    .eq('status', order.status)
+  if (statusError) throw statusError
+
+  await flagOrderPayment(
+    supabase,
+    paymentId,
+    provider,
+    reason,
+    unshipped
+      ? 'The order is marked refunded and its pieces are back on sale.'
+      : 'The order had shipped: it is marked refunded, but its pieces stay off sale. Relist them in the admin once they are back.'
+  )
 }

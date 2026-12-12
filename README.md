@@ -11,8 +11,8 @@ The app builds from the root `Dockerfile` (Next.js `standalone` output, non-root
 3. **Health check.** Under Service -> Settings -> Deploy, set the Healthcheck Path to `/api/health`. It returns `{"status":"ok"}` once the server is up; Railway then switches traffic to the new deploy only when it is healthy.
 4. **Domain.** Add the custom domain in Railway (Settings -> Networking), create the DNS record it shows, then set `NEXT_PUBLIC_SITE_URL=https://<your-domain>` and redeploy. The Railway domain and `www.` then redirect to it (API routes are not redirected).
 5. **Payment webhooks** (use the final domain):
-   - Stripe -> Developers -> Webhooks -> add endpoint `https://<your-domain>/api/webhooks/stripe` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`. Copy its signing secret to `STRIPE_WEBHOOK_SECRET`.
-   - YooKassa -> Integration -> HTTP notifications: `https://<your-domain>/api/webhooks/yookassa` with `payment.succeeded` and `payment.canceled`. No secret: each notification is checked by re-reading the payment from the YooKassa API.
+   - Stripe -> Developers -> Webhooks -> add endpoint `https://<your-domain>/api/webhooks/stripe` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`. Copy its signing secret to `STRIPE_WEBHOOK_SECRET`.
+   - YooKassa -> Integration -> HTTP notifications: `https://<your-domain>/api/webhooks/yookassa` with `payment.succeeded`, `payment.canceled` and `refund.succeeded`. No secret: each notification is checked by re-reading the payment from the YooKassa API.
 6. **First admin.** Register on the site (`/ru/auth/register`) and confirm the email. Then run this in the Supabase SQL editor:
    ```sql
    update public.profiles set role = 'admin' where email = 'you@example.com';
