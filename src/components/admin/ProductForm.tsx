@@ -295,10 +295,20 @@ export function ProductForm({ categories, initialData, mode }: ProductFormProps)
         <h2 className="admin-section mb-5">Images</h2>
         {uploadedImages.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-3">
-            {uploadedImages.map((url) => (
+            {uploadedImages.map((url, index) => (
               <div key={url} className="relative group">
                 <Image src={url} alt="" width={96} height={96} className="h-24 w-24 border border-[var(--border)] object-cover" />
                 <button type="button" aria-label="Remove image" onClick={() => setUploadedImages((previous) => previous.filter((image) => image !== url))} className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-800 text-xs text-white hover:bg-red-950">×</button>
+                {/* The shop shows the first photo on cards, in the cart and in feeds */}
+                <button
+                  type="button"
+                  aria-pressed={index === 0}
+                  aria-label={`${index === 0 ? 'Main photo' : 'Make main'}: photo ${index + 1}`}
+                  onClick={() => setUploadedImages((previous) => [url, ...previous.filter((image) => image !== url)])}
+                  className={`mt-1 block min-h-6 w-full text-[11px] font-semibold ${index === 0 ? 'text-[var(--fg)]' : 'text-[var(--admin-accent-text)] underline underline-offset-2'}`}
+                >
+                  {index === 0 ? 'Main photo' : 'Make main'}
+                </button>
               </div>
             ))}
           </div>
