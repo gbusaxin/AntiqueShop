@@ -6,7 +6,7 @@ import type { ContactMapSettings } from './mapSettings'
 
 function MapLoading() {
   const t = useTranslations('common')
-  return <div role="status" className="flex h-72 items-center justify-center bg-muted text-xs text-muted-foreground">{t('loading')}</div>
+  return <div role="status" className="flex h-72 items-center justify-center bg-muted text-sm text-muted-foreground">{t('loading')}</div>
 }
 
 const LeafletMap = dynamic(() => import('./LeafletMap'), {
@@ -23,7 +23,7 @@ export function ContactsMap({ settings }: { settings: ContactMapSettings; locale
       <div role="region" aria-label={t('label')} className="relative z-0 overflow-hidden border border-gold/15">
         <LeafletMap {...settings} />
       </div>
-      <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
         {t('open')}
       </a>
     </div>

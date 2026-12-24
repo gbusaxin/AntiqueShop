@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabaseServer'
 import { formatPrice } from '@/lib/getPriceForRegion'
 import { AccountProfileForm } from '@/components/AccountProfileForm'
 import { ChangePasswordForm } from '@/components/ChangePasswordForm'
+import { PageHeader } from '@/components/ui/PageHeader'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 
@@ -21,7 +22,6 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   if (!user) redirect(`/${locale}/auth/login`)
 
   const t = await getTranslations({ locale, namespace: 'account' })
-  const navT = await getTranslations({ locale, namespace: 'nav' })
   const statusT = await getTranslations({ locale, namespace: 'orders.status' })
   const localeStr = locale === 'ru' ? 'ru-RU' : locale === 'de' ? 'de-DE' : 'en-GB'
   const [profileResult, ordersResult] = await Promise.all([
@@ -32,14 +32,9 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   if (ordersResult.error) throw ordersResult.error
 
   return (
-    <main className="min-h-screen px-4 pb-20 pt-28 text-[var(--fg)] sm:px-6">
-      <div className="mx-auto max-w-5xl">
-        <nav aria-label={t('breadcrumbs')} className="mb-8 flex gap-2 text-sm text-[var(--fg-muted)]">
-          <Link href="/" className="hover:text-[var(--accent)]">{navT('home')}</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{t('title')}</span>
-        </nav>
-        <h1 className="heading-display mb-10 text-5xl text-foreground sm:text-6xl">{t('title')}</h1>
+    <main className="min-h-screen">
+      <PageHeader title={t('title')} />
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 md:pt-14 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-2">
           <section className="border border-[var(--border)] p-5 sm:p-8">
             <h2 className="heading-display mb-6 text-3xl">{t('profile.title')}</h2>
@@ -56,13 +51,13 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           </section>
           <section className="border border-[var(--border)] p-5 sm:p-8 lg:self-start">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-serif text-2xl">{t('orders.title')}</h2>
+              <h2 className="heading-display text-3xl">{t('orders.title')}</h2>
               <Link href="/account/orders" className="text-sm text-[var(--accent)] underline underline-offset-4">{t('allOrders')} →</Link>
             </div>
             {!ordersResult.data?.length ? (
               <div className="space-y-4">
                 <p className="text-sm text-[var(--fg-muted)]">{t('orders.empty')}</p>
-                <Link href="/catalog" className="inline-block border border-[var(--accent)] px-5 py-3 text-sm text-[var(--accent)]">{t('orders.browseCatalog')}</Link>
+                <Link href="/catalog" className="btn-ghost">{t('orders.browseCatalog')}</Link>
               </div>
             ) : (
               <ul className="divide-y divide-[var(--border)]">

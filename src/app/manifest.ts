@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Antique and vintage porcelain, crystal, pewter and clocks — one-of-a-kind pieces.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0F442E',
-    theme_color: '#0F442E',
+    background_color: '#E4EBF9',
+    theme_color: '#E4EBF9',
     icons: [{ src: '/brand-icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
   }
 }

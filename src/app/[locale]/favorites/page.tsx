@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { FavoritesClient } from '@/components/favorites/FavoritesClient'
+import { PageHeader } from '@/components/ui/PageHeader'
 import type { Locale } from '@/types'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
@@ -15,11 +16,9 @@ export default async function FavoritesPage({ params }: { params: Promise<{ loca
   const t = await getTranslations({ locale, namespace: 'favorites' })
 
   return (
-    <div className="min-h-screen bg-background pt-20 text-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-        <div className="mb-12 border-b border-gold/15 pb-10">
-          <h1 className="heading-display text-5xl text-foreground md:text-7xl">{t('title')}</h1>
-        </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <PageHeader title={t('title')} />
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-5 sm:px-6 md:pb-28 lg:px-8">
         <FavoritesClient locale={locale as Locale} />
       </div>
     </div>

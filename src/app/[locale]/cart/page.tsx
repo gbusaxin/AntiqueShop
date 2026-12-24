@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { CartContent } from '@/components/cart/CartContent'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { getProviderAvailability } from '@/lib/paymentConfig'
 import type { Locale } from '@/types'
 import type { Metadata } from 'next'
@@ -24,11 +25,9 @@ export default async function CartPage({
   const t = await getTranslations({ locale, namespace: 'cart' })
 
   return (
-    <div className="min-h-screen bg-background pt-20 text-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <h1 className="heading-display text-5xl text-foreground md:text-7xl">{t('title')}</h1>
-        </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <PageHeader title={t('title')} />
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 md:pb-28 lg:px-8">
         <CartContent locale={locale as Locale} paymentAvailability={getProviderAvailability()} />
       </div>
     </div>

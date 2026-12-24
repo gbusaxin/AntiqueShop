@@ -14,7 +14,6 @@ interface CartState {
   totalItems: number
   addItem: (product: Product, priceEur: number, quantity?: number) => void
   removeItem: (productId: string) => void
-  updateQuantity: (productId: string, quantity: number) => void
   clearCart: () => void
 }
 
@@ -22,7 +21,7 @@ interface CartState {
 export const CHECKOUT_FORM_KEY = 'checkout-form'
 
 /** Every piece is one of a kind: checkout accepts exactly one of each */
-export const MAX_QUANTITY = 1
+const MAX_QUANTITY = 1
 
 function getTotals(items: CartItem[]) {
   return {
@@ -53,14 +52,6 @@ export const useCartStore = create<CartState>()(
       removeItem: (productId) =>
         set((state) => {
           const items = state.items.filter((item) => item.product.id !== productId)
-          return { items, ...getTotals(items) }
-        }),
-      updateQuantity: (productId, quantity) =>
-        set((state) => {
-          const safeQuantity = Math.min(MAX_QUANTITY, Math.max(1, Math.floor(quantity)))
-          const items = state.items.map((item) =>
-            item.product.id === productId ? { ...item, quantity: safeQuantity } : item
-          )
           return { items, ...getTotals(items) }
         }),
       // Called once the order is placed

@@ -14,7 +14,7 @@ export async function BlogCard({ post, locale }: { post: BlogPost; locale: strin
   return (
     <article className="group flex min-w-0 flex-col border-b border-gold/20 pb-8">
       {post.images[0] && (
-        <Link href={href} locale={locale} tabIndex={-1} aria-hidden="true" className="relative mb-6 block aspect-[4/3] overflow-hidden bg-gold/5">
+        <Link href={href} locale={locale} tabIndex={-1} aria-hidden="true" className="relative mb-6 block aspect-[4/3] overflow-hidden bg-deep">
           <Image
             src={post.images[0]}
             alt=""
@@ -24,13 +24,13 @@ export async function BlogCard({ post, locale }: { post: BlogPost; locale: strin
           />
         </Link>
       )}
-      <time dateTime={date} className="mb-3 text-xs tracking-wide text-[var(--fg-muted)]">{blogDate(date, locale)}</time>
+      <time dateTime={date} className="mb-3 text-sm tracking-wide text-[var(--fg-muted)]">{blogDate(date, locale)}</time>
       <h2 className="heading-display break-words text-3xl sm:text-4xl">
         <Link href={href} locale={locale} className="link-lux">{title}</Link>
       </h2>
       <p className="mt-4 line-clamp-3 break-words text-sm leading-7 text-[var(--fg-muted)]">{localizedBlog(post, locale, 'excerpt')}</p>
       {post.tags.length > 0 && (
-        <ul aria-label={t('tags')} className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[var(--fg-muted)]">
+        <ul aria-label={t('tags')} className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[var(--fg-muted)]">
           {post.tags.map((tag, index) => (
             <li key={`${tag}-${index}`} className="max-w-full break-words">
               <Link href={blogListHref(1, tag)} locale={locale} className="underline decoration-primary/40 underline-offset-4 hover:text-foreground">{tag}</Link>

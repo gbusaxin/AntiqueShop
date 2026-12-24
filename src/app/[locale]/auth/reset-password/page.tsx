@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Link, useRouter } from '@/i18n/navigation'
+import { CabinetPage } from '@/components/ui/CabinetPage'
 import { createClient } from '@/lib/supabase'
 
 export default function ResetPasswordPage() {
@@ -87,11 +88,8 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="text-center">
-          <h1 className="heading-display text-4xl text-foreground">{t('title')}</h1>
-        </div>
+    <CabinetPage title={t('title')}>
+      <div className="space-y-6">
         {status === 'checking' && <p role="status" className="text-sm text-muted-foreground">{t('checking')}</p>}
         {status === 'invalid' && (
           <p role="alert" className="text-sm text-red-700 dark:text-red-400">{t('invalidLink')} <Link href="/auth/forgot-password" className="underline">{t('requestAgain')}</Link></p>
@@ -112,8 +110,8 @@ export default function ResetPasswordPage() {
             <button type="submit" disabled={loading} className="btn-lux">{loading ? t('submitting') : t('submit')}</button>
           </form>
         )}
-        <p className="text-center text-sm"><Link href="/auth/login" className="text-foreground underline">{t('backToLogin')}</Link></p>
+        <p><Link href="/auth/login" className="text-foreground underline">{t('backToLogin')}</Link></p>
       </div>
-    </div>
+    </CabinetPage>
   )
 }

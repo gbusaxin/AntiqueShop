@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabaseServer'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { ContentText, contentPlaceholder, localizedContent, type ContentItem } from '@/components/admin/MarkdownEditor'
 
 export const getSiteContent = cache(async (pageKey: ContentItem['page_key']): Promise<ContentItem | null> => {
@@ -25,13 +26,11 @@ export async function SiteContentPage({ pageKey, locale, defaultTitle }: {
 }) {
   const item = await getSiteContent(pageKey)
   return (
-    <div className="min-h-screen bg-background pt-20 text-foreground">
-      <article className="mx-auto max-w-3xl px-4 pb-24 pt-16 sm:px-6 md:pt-24 lg:px-8">
-        <header className="mb-12 border-b border-gold/20 pb-10">
-          <h1 className="heading-display text-5xl md:text-7xl">{localizedContent(item, locale, 'title') || defaultTitle}</h1>
-        </header>
+    <article className="min-h-screen bg-background text-foreground">
+      <PageHeader title={localizedContent(item, locale, 'title') || defaultTitle} />
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 md:pt-14 lg:px-8">
         <div className="prose-lux max-w-[65ch]"><ContentText content={localizedContent(item, locale, 'content') || contentPlaceholder(locale)} /></div>
-      </article>
-    </div>
+      </div>
+    </article>
   )
 }

@@ -1,14 +1,11 @@
-import { Inter, Vollkorn } from 'next/font/google'
+import { Commissioner, Inter, Noto_Serif_Display } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { PostHogProvider } from '@/components/providers/PostHogProvider'
 
-// One face for the whole storefront: Vollkorn, a sturdy German book type (most of the stock is German), with Cyrillic.
+// Headings and prices: a high-contrast book face with Cyrillic, one weight. Everything else: a quiet humanist sans.
 // Cyrillic stays preloaded although en/de never use it: without the preload /ru swaps late and re-wraps.
-const vollkorn = Vollkorn({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-vollkorn',
-  display: 'swap',
-})
+const display = Noto_Serif_Display({ weight: '500', subsets: ['latin', 'cyrillic'], variable: '--font-display', display: 'swap' })
+const text = Commissioner({ subsets: ['latin', 'cyrillic'], variable: '--font-text', display: 'swap' })
 // Admin only: not preloaded, so storefront pages never download it
 const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap', preload: false })
 
@@ -19,7 +16,7 @@ const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', 
 export function DocumentShell({ lang, children }: { lang: string; children: React.ReactNode }) {
   return (
     <html lang={lang} suppressHydrationWarning>
-      <body className={`${vollkorn.variable} ${inter.variable} antialiased`}>
+      <body className={`${display.variable} ${text.variable} ${inter.variable} antialiased`}>
         <ThemeProvider>
           <PostHogProvider>{children}</PostHogProvider>
         </ThemeProvider>

@@ -109,8 +109,6 @@
     "title": "Предмет",
     "sku": "Артикул {sku}",
     "goToCart": "Перейти в корзину",
-    "decreaseQuantity": "Уменьшить количество",
-    "increaseQuantity": "Увеличить количество",
     "addedToCart": "Добавлено в корзину",
     "breadcrumbs": "Навигация по разделам",
     "galleryView": "{name} — фото {number}",
@@ -140,8 +138,6 @@
     "quantity": "Количество",
     "continueShopping": "Продолжить покупки",
     "emptyDescription": "Познакомьтесь с редкими предметами нашей коллекции",
-    "decreaseQuantity": "Уменьшить количество",
-    "increaseQuantity": "Увеличить количество",
     "acceptedPayments": "Способы оплаты"
   },
   "checkout": {

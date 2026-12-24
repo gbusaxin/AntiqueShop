@@ -26,7 +26,7 @@ export function RecentlyViewed({ current, locale }: { current: ProductCardItem; 
   return (
     <section className="mt-28 border-t border-gold/15 pt-20">
       <h2 className="heading-display mb-12 text-4xl text-foreground md:text-5xl">{t('recentlyViewed')}</h2>
-      <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="shelves">
         {others.map((item) => (
           <ProductCard key={item.id} product={item} locale={locale} />
         ))}

@@ -47,7 +47,7 @@ export function ChangePasswordForm() {
         <label htmlFor="account-confirm-password" className="mb-2 block text-sm text-[var(--fg-muted)]">{t('confirm')}</label>
         <input id="account-confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} disabled={saving} className="field-lux !px-4 !py-3 !text-sm disabled:opacity-60" />
       </div>
-      {message && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">{message}</p>}
+      {message && <p role="status" className="text-sm font-medium text-gold">{message}</p>}
       {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
       <button type="submit" disabled={saving} className="btn-lux">{saving ? t('saving') : t('save')}</button>
     </form>

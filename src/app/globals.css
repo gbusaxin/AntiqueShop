@@ -3,29 +3,31 @@
 @tailwind utilities;
 
 /*
- * VintagEmpire storefront.
- * Light: white ground, racing green, mustard for prices. Dark: bottle green panelling.
- * The accent keeps its historical token name (`--gold-rgb`, Tailwind `gold`) so call sites don't churn;
- * it is the green now, and mustard inside .band-brand. `--primary`/`--input` keep their previous values
- * so the admin stays untouched.
+ * VintagEmpire storefront: a china cabinet, painted like the china with one colour, cobalt.
+ * Day: white porcelain, cobalt, powder pink. Night: the same turned over, white on deep blue.
+ * Pieces are cut out of their photos (lib/cutout.ts) and stand on shelves edged like a plate, a band and a hairline.
+ * The accent keeps its historical token name (`--gold-rgb`, Tailwind `gold`) so call sites don't churn:
+ * cobalt by day, powder pink by night. `--primary`/`--input` keep their values so the admin stays untouched.
  */
 :root {
   --bg: #FFFFFF;
-  --fg: #13231B;
-  --fg-muted: #4C5C53;
-  --accent: #0F442E;
-  --accent-light: #1C6446;
-  --border: #D3DED7;
+  --fg: #13214D;
+  --fg-muted: #55628A;
+  --accent: #1F3F9E;
+  --accent-light: #3A5CC0;
+  --border: #D3DDF2;
   --input: #D9D2C5;
   --primary: #8B6F47;
   --primary-rgb: 139 111 71;
   --primary-foreground: #FFFFFF;
-  --gold-rgb: 15 68 46;
-  --gold-rich-rgb: 15 68 46;
+  --gold-rgb: 31 63 158;
+  --gold-rich-rgb: 31 63 158;
   --card-rgb: 255 255 255;
-  --deep-rgb: 233 240 235;
-  --shadow-rgb: 10 30 20;
-  --shadow-lux: 0 1px 2px rgb(var(--shadow-rgb) / .05), 0 16px 36px -22px rgb(var(--shadow-rgb) / .3);
+  --deep-rgb: 233 239 251;
+  --shelf: #1F3F9E;
+  --shadow-rgb: 19 33 77;
+  --contact: .38; /* how dark a piece's shadow is where it touches the shelf */
+  --shadow-lux: 0 1px 2px rgb(var(--shadow-rgb) / .06), 0 16px 36px -22px rgb(var(--shadow-rgb) / .35);
   /* Motion: one curve, three durations. Everything slow and decelerating, nothing bouncy. */
   --ease-lux: cubic-bezier(.22, 1, .36, 1);
   --dur-press: 160ms;
@@ -35,22 +37,24 @@
 }
 
 .dark {
-  --bg: #111814;
-  --fg: #ECE5D3;
-  --fg-muted: #B2AC9A;
-  --accent: #A3BCA6;
-  --accent-light: #C2D3C3;
-  --border: #2A352E;
+  --bg: #0D1738;
+  --fg: #EEF2FD;
+  --fg-muted: #A9B6DA;
+  --accent: #F3CFC8;
+  --accent-light: #F9E4DF;
+  --border: #2B3B72;
   --input: #5E6B62;
   --primary: #A67C52;
   --primary-rgb: 166 124 82;
   --primary-foreground: #14110F;
-  --gold-rgb: 163 188 166;
-  --gold-rich-rgb: 194 211 195;
-  --card-rgb: 24 34 28;
-  --deep-rgb: 11 16 13;
-  --shadow-rgb: 0 0 0;
-  --shadow-lux: 0 1px 2px rgb(0 0 0 / .35), 0 20px 44px -24px rgb(0 0 0 / .7);
+  --gold-rgb: 243 207 200;
+  --gold-rich-rgb: 249 228 223;
+  --card-rgb: 19 32 77;
+  --deep-rgb: 22 36 90;
+  --shelf: #8FA6E6;
+  --shadow-rgb: 0 4 24;
+  --contact: .75;
+  --shadow-lux: 0 1px 2px rgb(var(--shadow-rgb) / .4), 0 20px 44px -24px rgb(var(--shadow-rgb) / .8);
   color-scheme: dark;
 }
 
@@ -61,7 +65,7 @@
 body {
   background-color: var(--bg);
   color: var(--fg);
-  font-family: var(--font-vollkorn), Georgia, serif;
+  font-family: var(--font-text), system-ui, sans-serif;
   min-height: 100vh;
   transition: background-color .4s ease, color .4s ease;
 }
@@ -72,32 +76,49 @@ body {
 }
 
 /* Colour bands. They re-point the tokens, so buttons, links and text inside take the band's colours by themselves. */
-.band-brand,
-.band-sun {
+.band-sky,
+.band-rose,
+.band-cobalt {
   background: var(--bg);
   color: var(--fg);
 }
 
-.band-brand {
-  --bg: #0F442E;
-  --fg: #FFFFFF;
-  --fg-muted: #CFE0D6;
-  --accent: #F2BC3B;
-  --border: rgb(255 255 255 / .22);
-  --gold-rgb: 242 188 59;
-  --gold-rich-rgb: 242 188 59;
-  --card-rgb: 21 82 57;
-  --deep-rgb: 21 82 57;
+.band-sky {
+  --bg: #E4EBF9;
+  --border: #C3D0EE;
+  --deep-rgb: 212 223 246;
 }
 
-.band-sun {
-  --bg: #F2BC3B;
-  --fg: #0F2E20;
-  --fg-muted: #2F4030;
-  --accent: #0F442E;
-  --border: rgb(15 46 32 / .3);
-  --gold-rgb: 15 68 46;
-  --gold-rich-rgb: 15 68 46;
+.band-rose {
+  --bg: #F9E8E4;
+  --border: #E9CDC7;
+  --deep-rgb: 244 217 211;
+}
+
+.dark .band-sky,
+.dark .band-rose {
+  --bg: #15265F;
+  --border: #34488C;
+  --card-rgb: 27 47 115;
+  --deep-rgb: 27 47 115;
+}
+
+.band-cobalt {
+  --bg: #1B3790;
+  --fg: #FFFFFF;
+  --fg-muted: #CBD7F6;
+  --accent: #FFFFFF;
+  --border: rgb(255 255 255 / .24);
+  --gold-rgb: 255 255 255;
+  --gold-rich-rgb: 255 255 255;
+  --shelf: #8FA6E6;
+}
+
+.dark .band-cobalt {
+  --bg: #091029;
+  --accent: #F3CFC8;
+  --gold-rgb: 243 207 200;
+  --gold-rich-rgb: 249 228 223;
 }
 
 /* Focus scrolled into view lands clear of the fixed header and the cookie banner (WCAG 2.4.11);
@@ -151,27 +172,141 @@ html:has(.storefront) {
   }
 
   .heading-display {
-    font-weight: 800;
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 500;
     letter-spacing: -.02em;
-    line-height: 1;
+    line-height: 1.04;
     text-wrap: balance;
   }
 
-  /* The hero's one word fills its column in every language: at weight 800 "Porzellan" is the widest, 4.5em */
+  /* The home hero is a shop window: all of it is measured in its own width, so the composition holds at any size.
+     The word fills that width in every language (its width in em, at weight 500, is the divisor). */
   .hero-copy {
     container-type: inline-size;
   }
 
   .hero-word {
-    margin-bottom: -.2em; /* no descenders in "Porcelain" or "Porzellan" */
-    padding-bottom: .12em;
-    font-size: calc(100cqw / 4.6);
-    letter-spacing: -.03em;
+    margin-left: -.02em;
+    font-size: calc(100cqw / 4.4);
+    letter-spacing: -.025em;
+    line-height: 1.02;
+    white-space: nowrap;
+    color: rgb(var(--gold-rgb));
   }
 
+  /* «Фарфор» is shorter, and the line under it must clear the tails of its letters (beside them on wide screens) */
   .hero-word:lang(ru) {
-    margin-bottom: 0;
-    font-size: calc(100cqw / 4.1);
+    font-size: calc(100cqw / 3.78);
+    padding-bottom: .2em;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-word:lang(ru) {
+      padding-bottom: 0;
+    }
+  }
+
+  .dark .hero-word {
+    color: var(--fg);
+  }
+
+  /* A shelf's edge, painted like the rim of a plate: a band and a hairline */
+  .shelf,
+  .window::after {
+    height: 7px;
+    border-top: 4px solid var(--shelf);
+    border-bottom: 1px solid var(--shelf);
+  }
+
+  /* The window's pieces, side by side on one shelf as wide as the screen. Each gets room by its shape (--w),
+     so any set of pieces fills the width; a tall one stops at the height the word leaves. */
+  .window {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 1cqw;
+  }
+
+  .window::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 100vw;
+    margin-left: -50vw;
+  }
+
+  .window > li {
+    flex: var(--w) 1 0;
+    max-width: calc(66cqw * var(--r));
+  }
+
+  @media (min-width: 1024px) {
+    .window > li {
+      max-width: calc(32cqw * var(--r));
+    }
+  }
+
+  /* Rows of lots. No column gap, so the shelves of a row run on as one */
+  .shelves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .shelves {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Where pieces stand. `.piece` is one cut-out, as large as fits: --r is its width / height. */
+  .stage {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    container-type: size;
+  }
+
+  .piece {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: 70%;
+    width: min(86cqw, 92cqh * var(--r));
+    aspect-ratio: var(--r);
+  }
+
+  .window .piece {
+    width: 100%;
+  }
+
+  .piece::after {
+    content: '';
+    position: absolute;
+    inset: auto 2% -9px;
+    z-index: -1;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--shadow-rgb) / var(--contact)), transparent);
+    transition: opacity var(--dur-ui) var(--ease-lux);
+  }
+
+  .piece img {
+    transition: transform var(--dur-ui) var(--ease-lux);
+  }
+
+  /* Picked up from the shelf */
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .piece img {
+      transform: translateY(-8px);
+    }
+
+    .group:hover .piece::after {
+      opacity: .5;
+    }
   }
 
   /*
@@ -188,9 +323,9 @@ html:has(.storefront) {
     gap: .75rem;
     overflow: hidden;
     min-height: 48px;
-    padding: .7rem 2rem .8rem;
-    font-size: 1.125rem;
-    font-weight: 700;
+    padding: .75rem 2rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
     line-height: 1.2;
     transition: transform var(--dur-press) var(--ease-lux), color var(--dur-ui) ease, border-color var(--dur-ui) ease;
   }
@@ -220,7 +355,7 @@ html:has(.storefront) {
   .btn-ghost {
     border: 1px solid rgb(var(--gold-rgb) / .55);
     color: var(--fg);
-    padding: calc(.7rem - 1px) calc(2rem - 1px) calc(.8rem - 1px);
+    padding: calc(.75rem - 1px) calc(2rem - 1px);
   }
 
   .btn-ghost::before {
@@ -268,26 +403,6 @@ html:has(.storefront) {
     background-size: 100% 1px;
   }
 
-  /* The photograph of a piece, edge to edge */
-  .plate {
-    position: relative;
-    transition: transform var(--dur-ui) var(--ease-lux), box-shadow var(--dur-ui) var(--ease-lux);
-  }
-
-  .plate-window {
-    position: relative;
-    overflow: hidden;
-    background: rgb(var(--deep-rgb));
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .group:hover .plate-lift,
-    .plate-lift:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 28px -20px rgb(var(--shadow-rgb) / .38);
-    }
-  }
-
   /* Figures in columns, so totals line up */
   .num {
     font-variant-numeric: lining-nums tabular-nums;
@@ -302,7 +417,7 @@ html:has(.storefront) {
 
   .prose-lux :is(h1, h2, h3, h4) {
     margin-top: 2.5rem;
-    font-family: var(--font-vollkorn), Georgia, serif;
+    font-family: var(--font-display), Georgia, serif;
     font-size: 1.875rem;
     font-weight: 500;
     line-height: 1.15;
@@ -316,7 +431,7 @@ html:has(.storefront) {
 
   .prose-lux blockquote {
     border-left: 1px solid rgb(var(--gold-rgb));
-    font-family: var(--font-vollkorn), Georgia, serif;
+    font-family: var(--font-display), Georgia, serif;
     font-size: 1.375rem;
     line-height: 1.5;
   }
@@ -344,7 +459,7 @@ html:has(.storefront) {
 
   .field-lux {
     width: 100%;
-    /* .6 is the least that keeps the field's edge at 3:1 on paper, card and the footer, both themes (WCAG 1.4.11) */
+    /* .6 is the least that keeps the field's edge at 3:1 on the page, the bands and the footer, both themes (WCAG 1.4.11) */
     border: 1px solid rgb(var(--gold-rgb) / .6);
     background: rgb(var(--card-rgb));
     color: var(--fg);
@@ -374,7 +489,8 @@ html:has(.storefront) {
 
   .btn-lux::before,
   .btn-ghost::before,
-  .plate,
+  .piece img,
+  .piece::after,
   .link-lux {
     transition: none !important;
   }
@@ -383,27 +499,6 @@ html:has(.storefront) {
   .btn-ghost:active {
     transform: none !important;
   }
-}
-
-/* The crest (Crest.tsx) is drawn once per page load: the rings are inked round from the top, then
-   the monogram is set. Plain CSS, so it starts with the first paint, before hydration. */
-@keyframes crest-draw { from { stroke-dashoffset: 1; } }
-@keyframes crest-ink { from { opacity: 0; } }
-
-.crest-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-dasharray: 1;
-}
-
-.crest-ink {
-  fill: currentColor;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .crest-draw .crest-line { animation: crest-draw 1.8s var(--ease-lux) both; }
-  .crest-draw .crest-line + .crest-line { animation-delay: .3s; }
-  .crest-draw .crest-ink { animation: crest-ink 1.1s ease 1s both; }
 }
 
 .admin-theme {
@@ -636,60 +731,46 @@ html:has(.storefront) {
   }
 }
 
-/* === home === */
-/* Home hero entrance: plain CSS so it plays from the first paint, before hydration (LCP). */
-@keyframes hm-mask-up { from { transform: translateY(105%); } }
-@keyframes hm-rise { from { opacity: 0; transform: translateY(12px); } }
-@keyframes hm-fade { from { opacity: 0; } }
-/* Starts 70% open, not fully clipped: a zero-area first paint would push LCP to the end of the reveal */
-@keyframes hm-unveil { from { clip-path: inset(0 0 30% 0); } }
-@keyframes hm-settle { from { transform: scale(1.06); } }
-@keyframes hm-rule { from { transform: scaleX(0); } }
-
-.hm-mask-up { animation: hm-mask-up 1s cubic-bezier(.22, 1, .36, 1) both; }
-.hm-rise { animation: hm-rise .9s cubic-bezier(.22, 1, .36, 1) both; }
-.hm-fade { animation: hm-fade .8s ease both; }
-.hm-unveil { animation: hm-unveil 1.2s cubic-bezier(.22, 1, .36, 1) both; }
-.hm-settle { animation: hm-settle 2s cubic-bezier(.22, 1, .36, 1) both; }
-.hm-rule { animation: hm-rule 1.1s cubic-bezier(.22, 1, .36, 1) both; transform-origin: left; }
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-mask-up, .hm-rise, .hm-fade, .hm-unveil, .hm-settle, .hm-rule {
-    animation: none !important;
-  }
-}
-/* === /home === */
-
-/* === catalog === */
-/* Catalogue + product page motion. Entrances are CSS so they play from the first paint (no wait for
-   hydration), run on the compositor, and fill only `backwards` so hover transforms take over after. */
+/* === storefront motion === */
+/* Plain CSS, so it plays from the first paint, before hydration. Nothing starts invisible: the largest text and
+   photos count as painted at once (LCP). Fills are `backwards` only, so hover transforms take over afterwards. */
+@keyframes paint { from { clip-path: inset(-20% 45% -30% -5%); } to { clip-path: inset(-20% -5% -30% -5%); } }
+@keyframes set-down { from { transform: translateY(-1.25rem); } }
 @keyframes cat-rise { from { transform: translateY(105%); } }
 @keyframes cat-draw { from { transform: scaleX(0); } }
 @keyframes cat-fade { from { opacity: 0; } }
-/* Partly open from the first frame so the first-row photo (catalog LCP) paints immediately */
-@keyframes cat-unveil { from { clip-path: inset(0 0 30% 0); } }
-@keyframes cat-settle { from { transform: scale(1.06); } }
 @keyframes cat-photo-in { from { opacity: 0; transform: scale(1.02); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A line of display type rising out of its own mask (parent needs overflow:hidden) */
-  .cat-rise { animation: cat-rise 1s cubic-bezier(.22, 1, .36, 1) backwards; }
-  .cat-draw { transform-origin: left; animation: cat-draw 1.2s cubic-bezier(.22, 1, .36, 1) backwards; }
-  .cat-fade { animation: cat-fade .9s cubic-bezier(.22, 1, .36, 1) backwards; }
+  /* The hero's word is painted from left to right */
+  .paint { animation: paint 1.4s var(--ease-lux) backwards; }
 
-  /* Grid lots: the plate's window is unveiled bottom-up while the photo settles into its mat, then the
-     label appears.
-     Plays once when a card mounts (first load, filter or page change); --i staggers the first rows. */
-  .cat-lot { animation: cat-unveil 1s cubic-bezier(.22, 1, .36, 1) calc(var(--i, 0) * 70ms) backwards; }
-  .cat-lot [data-vt-photo] { animation: cat-settle 1.8s cubic-bezier(.22, 1, .36, 1) calc(var(--i, 0) * 70ms) backwards; }
-  .cat-lot-label { animation: cat-fade .8s cubic-bezier(.22, 1, .36, 1) calc(var(--i, 0) * 70ms + 250ms) backwards; }
+  /* Pieces are set down on their shelf one after another (--i), each shadow gathering beneath */
+  .set-down img { animation: set-down 1.1s var(--ease-lux) calc(var(--i, 0) * 90ms) backwards; }
+  .set-down .piece::after { animation: cat-fade .9s ease calc(var(--i, 0) * 90ms + 200ms) backwards; }
+
+  /* A line of display type rising out of its own mask (parent needs overflow:hidden) */
+  .cat-rise { animation: cat-rise 1s var(--ease-lux) backwards; }
+  .cat-draw { transform-origin: left; animation: cat-draw 1.2s var(--ease-lux) backwards; }
+  .cat-fade { animation: cat-fade .9s var(--ease-lux) backwards; }
 
   /* Gallery: the next photo crossfades over the previous one */
-  .cat-photo-in { animation: cat-photo-in .8s cubic-bezier(.22, 1, .36, 1) both; }
+  .cat-photo-in { animation: cat-photo-in .8s var(--ease-lux) both; }
+  .cat-photo-out { animation: cat-fade .4s ease reverse both; }
+
+  /* Shelves further down the page: their pieces come down as the row scrolls into view (browsers that can) */
+  @supports (animation-timeline: view()) {
+    .set-down-view img {
+      animation: set-down linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cat-photo-in { animation: cat-fade .3s ease both; }
+  .cat-photo-out { opacity: 0; }
 }
 
 /* Add-to-cart curtain: the dark button wipes away to reveal the "in cart" state beneath */
@@ -705,4 +786,3 @@ html:has(.storefront) {
 @media (prefers-reduced-motion: reduce) {
   .cat-curtain[data-animate] { transition: none; }
 }
-/* === /catalog === */

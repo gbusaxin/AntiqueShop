@@ -64,9 +64,10 @@ export default async function LocaleLayout({
                 </Suspense>
                 <Toaster
                   position="bottom-right"
+                  style={{ fontFamily: 'inherit' }}
                   mobileOffset={{ bottom: 'calc(1rem + var(--buy-bar-h, 0px))' }}
                   toastOptions={{
-                    className: '!rounded-none !border !border-gold/30 !bg-card !text-foreground !font-serif !text-[0.9375rem] !shadow-[var(--shadow-lux)]',
+                    className: '!rounded-none !border !border-gold/30 !bg-card !text-foreground !text-base !shadow-[var(--shadow-lux)]',
                   }}
                 />
               </div>

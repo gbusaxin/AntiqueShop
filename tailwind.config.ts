@@ -13,7 +13,7 @@ const config: Config = {
         input: 'var(--input)',
         ring: 'var(--accent)',
         primary: { DEFAULT: 'rgb(var(--primary-rgb) / <alpha-value>)', foreground: 'var(--primary-foreground)' },
-        // Storefront palette — theme-aware (see globals.css). `gold` is the green now
+        // Storefront palette, theme-aware (see globals.css). `gold` is cobalt by day, powder pink by night
         gold: {
           DEFAULT: 'rgb(var(--gold-rgb) / <alpha-value>)',
           rich: 'rgb(var(--gold-rich-rgb) / <alpha-value>)',
@@ -51,10 +51,9 @@ const config: Config = {
           dark: '#2A2A2A',
         },
       },
-      // One book face for the storefront; Inter stays for the admin only
+      // `serif` is the display face (.heading-display); the storefront's text face is set on body, Inter is the admin's
       fontFamily: {
-        serif: ['var(--font-vollkorn)', 'Georgia', 'serif'],
-        display: ['var(--font-vollkorn)', 'Georgia', 'serif'],
+        serif: ['var(--font-display)', 'Georgia', 'serif'],
         sans: ['var(--font-inter)', 'Inter', 'sans-serif'],
       },
       // Two tracking steps only: `label` for small caps, `wide-sm` for quieter ones

@@ -56,7 +56,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-[100] bg-black/95"
+                  className="fixed inset-0 z-[100] bg-[#0B1330]/[.97]"
                 />
               </Dialog.Overlay>
               <Dialog.Content
@@ -82,7 +82,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
                   onClick={(event) => { if (event.target === event.currentTarget) close() }}
-                  // The paper-theme green ring is 1.6:1 on this near-black ground; white keeps focus visible (WCAG 2.4.7)
+                  // The cobalt ring would vanish on this deep blue; white keeps focus visible (WCAG 2.4.7)
                   className="fixed inset-0 z-[101] text-white [&_:focus-visible]:outline-white"
                 >
                   <Dialog.Title className="sr-only">{t('gallery')}</Dialog.Title>
@@ -105,7 +105,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                         type="button"
                         aria-label={t('galleryPrevious')}
                         onClick={() => emblaApi?.scrollPrev()}
-                        className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/25 bg-black/40 text-white transition-colors hover:border-white/70 sm:left-4"
+                        className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/25 bg-[#0B1330]/60 text-white transition-colors hover:border-white/70 sm:left-4"
                       >
                         <ChevronLeft size={28} aria-hidden="true" />
                       </button>
@@ -113,7 +113,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                         type="button"
                         aria-label={t('galleryNext')}
                         onClick={() => emblaApi?.scrollNext()}
-                        className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/25 bg-black/40 text-white transition-colors hover:border-white/70 sm:right-4"
+                        className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/25 bg-[#0B1330]/60 text-white transition-colors hover:border-white/70 sm:right-4"
                       >
                         <ChevronRight size={28} aria-hidden="true" />
                       </button>

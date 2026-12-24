@@ -3,6 +3,7 @@ import { pageMetadata } from '@/lib/seo'
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { BlogCard } from '@/components/blog/BlogCard'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { blogListHref } from '@/components/blog/metadata'
 import { getBlogListing, parseBlogFilters, type BlogSearchParams } from '@/components/blog/queries'
 
@@ -39,14 +40,11 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
   const t = await getTranslations({ locale, namespace: 'blog' })
 
   return (
-    <div className="min-h-screen bg-background pt-24 text-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-        <header className="max-w-3xl pb-12 sm:pb-16">
-          <h1 className="heading-display text-5xl sm:text-7xl">{t('title')}</h1>
-          <p className="mt-6 max-w-xl text-base leading-8 text-[var(--fg-muted)]">{t('description')}</p>
-        </header>
-
-        <div className="mb-10 flex flex-col gap-6 border-y border-gold/20 py-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="min-h-screen bg-background text-foreground">
+      <PageHeader title={t('title')} aside={<p className="text-lg leading-snug text-muted-foreground">{t('description')}</p>} />
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 md:pb-28 lg:px-8">
+        {/* Nothing to filter until the first article is out */}
+        {(count > 0 || tag) && <div className="mb-10 flex flex-col gap-6 border-b border-gold/20 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-[var(--fg-muted)]">{t('postCount', { count })}</p>
           <form action={`/${locale}/blog`} method="get" className="flex flex-wrap items-center gap-3">
             <label htmlFor="blog-tag" className="text-sm">{t('filterTag')}</label>
@@ -54,7 +52,7 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
             <button type="submit" className="btn-ghost !px-5 !py-2">{t('applyFilter')}</button>
             {tag && <Link href="/blog" locale={locale} className="text-sm underline underline-offset-4 hover:text-gold">{t('clearFilter')}</Link>}
           </form>
-        </div>
+        </div>}
 
         {tag && <p className="mb-8 break-words text-sm text-[var(--fg-muted)]">{t('filteredBy', { tag })}</p>}
         {posts.length ? (
@@ -62,9 +60,9 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
             {posts.map((post) => <BlogCard key={post.id} post={post} locale={locale} />)}
           </section>
         ) : (
-          <section className="border-b border-gold/20 py-16 text-center">
-            <h2 className="heading-display text-3xl sm:text-4xl">{t(tag ? 'emptyFilteredTitle' : 'emptyTitle')}</h2>
-            <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[var(--fg-muted)]">{t(tag ? 'emptyFilteredDescription' : 'emptyDescription')}</p>
+          <section className="py-12 md:py-20">
+            <h2 className="heading-display text-3xl sm:text-5xl">{t(tag ? 'emptyFilteredTitle' : 'emptyTitle')}</h2>
+            <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">{t(tag ? 'emptyFilteredDescription' : 'emptyDescription')}</p>
             {tag && <Link href="/blog" locale={locale} className="mt-6 inline-block underline underline-offset-4 hover:text-gold">{t('allArticles')}</Link>}
           </section>
         )}

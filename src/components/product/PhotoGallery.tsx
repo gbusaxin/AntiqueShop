@@ -1,21 +1,41 @@
 'use client'
 
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
+import { cutout } from '@/lib/cutout'
 import { ProductLightbox } from './ProductLightbox'
 
 const LOUPE_SIZE = 184
 const LOUPE_ZOOM = 2.6
+// Real width on phones is the screen minus page padding
+const VIEW_SIZES = '(max-width: 640px) 92vw, (max-width: 1024px) 90vw, 55vw'
+
+/** One view: a photo fitted into the frame, or the cut-out piece standing on the frame's shelf (`ratio`: width / height). */
+function View({ ratio, alt, ...image }: ComponentProps<typeof Image> & { ratio?: number }) {
+  if (!ratio) return <Image alt={alt} {...image} fill className="object-contain" />
+  return (
+    <span className="stage absolute inset-x-0 bottom-[7px] top-0">
+      <span className="piece" style={{ '--r': ratio } as CSSProperties}>
+        <Image alt={alt} {...image} fill />
+      </span>
+    </span>
+  )
+}
 
 interface PhotoGalleryProps {
+  /** The shop's photos, the main one first */
   images: string[]
   alt: string
   /** Links the main photo to the product card photo for the page transition */
   productId?: string
 }
 
-export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
+export function PhotoGallery({ images: photos, alt, productId }: PhotoGalleryProps) {
+  // The piece as it stood in the catalogue comes first, then every photo as it was taken
+  const piece = cutout(photos[0])
+  const images = piece ? [piece.src, ...photos] : photos
+  const view = (index: number) => ({ src: images.at(index) ?? images[0], ratio: index === 0 ? piece?.ratio : undefined })
   const [selected, setSelected] = useState(0)
   // The photo being replaced stays underneath while the new one crossfades in over it.
   // null = nothing to crossfade (the first photo arrives via the page transition).
@@ -88,51 +108,36 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
           onPointerMove={moveLoupe}
           onPointerLeave={hideLoupe}
           aria-label={t('galleryZoom')}
-          className="group plate relative aspect-[4/5] max-h-[min(72vh,42rem)] w-full min-w-0 flex-1 cursor-zoom-in overflow-hidden [@media(hover:hover)_and_(pointer:fine)]:data-[loupe=on]:cursor-none"
+          className="group relative aspect-[4/5] max-h-[min(72vh,42rem)] w-full min-w-0 flex-1 cursor-zoom-in overflow-hidden bg-deep [@media(hover:hover)_and_(pointer:fine)]:data-[loupe=on]:cursor-none"
         >
           {previous !== null && (
-            <Image
-              key={`previous-${previous}`}
-              src={images.at(previous) ?? images[0]}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 80vw, (max-width: 1024px) 90vw, 55vw"
-              className="object-contain"
-            />
+            <span key={`previous-${previous}`} className="cat-photo-out absolute inset-0">
+              <View {...view(previous)} alt="" sizes={VIEW_SIZES} />
+            </span>
           )}
-          <Image
-            key={selected}
-            src={images.at(selected) ?? images[0]}
-            alt={t('galleryView', { name: alt, number: selected + 1 })}
-            fill
-            // Real width on phones is the screen minus page padding and the frame's inset
-            sizes="(max-width: 640px) 80vw, (max-width: 1024px) 90vw, 55vw"
-            className={`object-contain ${previous !== null ? 'cat-photo-in' : ''}`}
-            onAnimationEnd={() => setPrevious(null)}
-            priority={selected === 0}
-            // The first photo is the page's LCP element: fetch it ahead of scripts and other images
-            fetchPriority={selected === 0 ? 'high' : 'auto'}
-          />
+          <span key={selected} className={`absolute inset-0 ${previous !== null ? 'cat-photo-in' : ''}`} onAnimationEnd={() => setPrevious(null)}>
+            <View
+              {...view(selected)}
+              alt={t('galleryView', { name: alt, number: selected + 1 })}
+              sizes={VIEW_SIZES}
+              priority={selected === 0}
+              // The first photo is the page's LCP element: fetch it ahead of scripts and other images
+              fetchPriority={selected === 0 ? 'high' : 'auto'}
+            />
+          </span>
           <div
             ref={loupeRef}
             aria-hidden="true"
             className="pointer-events-none absolute left-0 top-0 z-10 hidden [@media(hover:hover)_and_(pointer:fine)]:block"
             style={{ width: LOUPE_SIZE, height: LOUPE_SIZE }}
           >
-            <div className="h-full w-full scale-90 overflow-hidden border border-gold/80 bg-deep opacity-0 transition-[transform,opacity] duration-200 ease-lux group-data-[loupe=on]:scale-100 group-data-[loupe=on]:opacity-100 motion-reduce:scale-100">
+            <div className="h-full w-full scale-90 overflow-hidden rounded-full border-2 border-gold/80 bg-deep opacity-0 transition-[transform,opacity] duration-200 ease-lux group-data-[loupe=on]:scale-100 group-data-[loupe=on]:opacity-100 motion-reduce:scale-100">
               <div ref={lensRef} className="relative origin-top-left">
-                {loupeArmed && (
-                  <Image
-                    src={images.at(selected) ?? images[0]}
-                    alt=""
-                    fill
-                    sizes="(max-width: 768px) 260vw, 130vw"
-                    className="object-contain"
-                  />
-                )}
+                {loupeArmed && <View {...view(selected)} alt="" sizes="(max-width: 768px) 260vw, 130vw" />}
               </div>
             </div>
           </div>
+          <span className="shelf absolute inset-x-0 bottom-0" />
         </button>
 
         {images.length > 1 && (
@@ -144,9 +149,9 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
                 onClick={() => select(i)}
                 aria-label={t('galleryThumbnail', { number: i + 1 })}
                 aria-pressed={i === selected}
-                // Inset, high-contrast focus ring: the outer gold outline already marks the selected photo
+                // Outlines are drawn inside: the strip scrolls, so it would cut anything outside the photo
                 className={`relative h-20 w-20 shrink-0 overflow-hidden bg-deep outline outline-1 transition-[opacity,outline-color,outline-offset] duration-500 ease-lux focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground ${
-                  i === selected ? 'outline-offset-2 outline-gold' : 'outline-offset-[-1px] outline-transparent opacity-55 hover:opacity-100'
+                  i === selected ? 'outline-2 -outline-offset-2 outline-gold' : '-outline-offset-1 outline-transparent opacity-60 hover:opacity-100'
                 }`}
               >
                 <Image src={img} alt="" fill sizes="80px" className="object-contain p-1" />

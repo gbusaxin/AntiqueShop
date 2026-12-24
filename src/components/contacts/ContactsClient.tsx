@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { ContactsMap } from './ContactsMap'
 import { getContactMapSettings } from './mapSettings'
 
@@ -54,14 +55,11 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
   }
 
   return (
-    <div className="min-h-screen bg-background pt-20 text-foreground">
-      <section className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 md:pt-24 lg:px-8">
-        <h1 className="heading-display text-5xl text-foreground md:text-7xl">{title}</h1>
-        {content && <div className="prose-lux mt-8 max-w-[65ch] text-muted-foreground">{content}</div>}
-      </section>
-
-      <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-16 border-t border-gold/20 pt-16 lg:grid-cols-[5fr_7fr] lg:gap-24">
+    <div className="min-h-screen bg-background text-foreground">
+      <PageHeader title={title} />
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 md:pt-14 lg:px-8">
+        {content && <div className="prose-lux mb-14 max-w-[65ch]">{content}</div>}
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-[5fr_7fr] lg:gap-24">
           <div className="flex flex-col gap-8">
             <h2 className="heading-display text-3xl text-foreground md:text-4xl">
               {t('details')}
@@ -75,7 +73,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                 return (
                   <div key={key} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-gold/20 py-5">
                     <dt className="label-caps pt-0.5">{t(key === 'working_hours' ? 'hours' : key)}</dt>
-                    <dd className="min-w-0 text-sm leading-relaxed text-foreground">
+                    <dd className="min-w-0 leading-relaxed">
                       {key === 'email' ? (
                         <a href={`mailto:${text}`} className="link-lux break-all">{text}</a>
                       ) : (
@@ -124,7 +122,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                       className="field-lux !px-4 !py-3"
                     />
                     {errors[key as keyof FormData] && (
-                      <p id={`contact-${key}-error`} role="alert" className="mt-1 text-[0.6875rem] text-red-700 dark:text-red-400">{errors[key as keyof FormData]?.message}</p>
+                      <p id={`contact-${key}-error`} role="alert" className="mt-1 text-[0.9375rem] text-red-700 dark:text-red-400">{errors[key as keyof FormData]?.message}</p>
                     )}
                   </div>
                 ))}
@@ -140,12 +138,12 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
                     className="field-lux resize-none !px-4 !py-3"
                   />
                   {errors.message && (
-                    <p id="contact-message-error" role="alert" className="mt-1 text-[0.6875rem] text-red-700 dark:text-red-400">{errors.message.message}</p>
+                    <p id="contact-message-error" role="alert" className="mt-1 text-[0.9375rem] text-red-700 dark:text-red-400">{errors.message.message}</p>
                   )}
                 </div>
 
                 {status === 'error' && (
-                  <p role="alert" className="text-[0.6875rem] text-red-700 dark:text-red-400">{t('form.error')}</p>
+                  <p role="alert" className="text-[0.9375rem] text-red-700 dark:text-red-400">{t('form.error')}</p>
                 )}
 
                 <button

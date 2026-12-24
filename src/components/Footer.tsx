@@ -32,11 +32,11 @@ export function Footer() {
   const linkClass = 'link-lux'
 
   return (
-    <footer data-testid="site-footer" className="band-brand">
+    <footer data-testid="site-footer" className="band-cobalt">
       <div className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 md:pt-20 lg:px-8">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
-          <p className="heading-display text-[clamp(2.75rem,12vw,4.5rem)]">VintagEmpire</p>
-          <ul className="grid gap-x-12 gap-y-3 text-[1.125rem] sm:grid-cols-2">
+          <p className="heading-display text-[clamp(2.65rem,13.4vw,3.25rem)] sm:text-[clamp(3.25rem,9vw,6.5rem)]">VintagEmpire</p>
+          <ul className="grid gap-x-12 gap-y-3 text-[1.0625rem] sm:grid-cols-2">
             <li><Link href="/catalog" className={linkClass}>{tNav('catalog')}</Link></li>
             <li><Link href="/about" className={linkClass}>{tNav('about')}</Link></li>
             <li><Link href="/contacts" className={linkClass}>{tNav('contacts')}</Link></li>

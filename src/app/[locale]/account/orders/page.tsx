@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabaseServer'
 import { formatPrice } from '@/lib/getPriceForRegion'
 import { getLocalizedField } from '@/lib/getLocalizedField'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Piece } from '@/components/ui/Piece'
 import type { Locale, Order } from '@/types'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
@@ -17,16 +18,6 @@ export async function generateMetadata({
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'account.orders' })
   return pageMetadata({ locale, path: '/account/orders', title: t('title'), noindex: true })
-}
-
-const STATUS_STYLES: Record<string, string> = {
-  new: 'text-blue-700 dark:text-blue-400 border-blue-700/30 dark:border-blue-400/30 bg-blue-400/5',
-  awaiting_payment: 'text-amber-700 dark:text-amber-400 border-amber-700/30 dark:border-amber-400/30 bg-amber-400/5',
-  paid: 'text-emerald-700 dark:text-emerald-400 border-emerald-700/30 dark:border-emerald-400/30 bg-emerald-400/5',
-  shipped: 'text-amber-700 dark:text-amber-400 border-amber-700/30 dark:border-amber-400/30 bg-amber-400/5',
-  completed: 'text-gold-rich border-gold/30 bg-gold/5',
-  cancelled: 'text-red-700 dark:text-red-400 border-red-700/30 dark:border-red-400/30 bg-red-400/5',
-  refunded: 'text-red-700 dark:text-red-400 border-red-700/30 dark:border-red-400/30 bg-red-400/5',
 }
 
 export default async function AccountOrdersPage({
@@ -65,15 +56,12 @@ export default async function AccountOrdersPage({
   const localeStr = locale === 'ru' ? 'ru-RU' : locale === 'de' ? 'de-DE' : 'en-GB'
 
   return (
-    <div className="min-h-screen bg-background pt-20 text-foreground">
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-10">
-          <h1 className="heading-display text-5xl text-foreground">{t('title')}</h1>
-        </div>
-
+    <div className="min-h-screen bg-background text-foreground">
+      <PageHeader title={t('title')} />
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 md:pt-14 lg:px-8">
         {!typedOrders.length ? (
-          <div className="flex flex-col items-center gap-6 py-24 text-center">
-            <p className="font-serif text-xl text-muted-foreground">{t('empty')}</p>
+          <div className="flex flex-col items-start gap-8 py-10 md:py-16">
+            <p className="heading-display text-3xl md:text-5xl">{t('empty')}</p>
             <Link
               href="/catalog"
               className="btn-ghost"
@@ -98,7 +86,7 @@ export default async function AccountOrdersPage({
                     <p className="smallcaps text-muted-foreground">
                       {t('date')}
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {new Intl.DateTimeFormat(localeStr, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(order.created_at))}
                     </p>
                   </div>
@@ -106,16 +94,12 @@ export default async function AccountOrdersPage({
                     <p className="smallcaps text-muted-foreground">
                       {t('total')}
                     </p>
-                    <p className="mt-1 font-serif text-base text-gold-rich">
+                    <p className="mt-1 font-medium">
                       {formatPrice(order.total_eur, 'EUR', localeStr)}
                     </p>
                   </div>
                   <div className="flex items-start">
-                    <span
-                      className={`border px-2.5 py-1 smallcaps ${
-                        STATUS_STYLES[order.status] ?? 'text-muted-foreground border-gold/20'
-                      }`}
-                    >
+                    <span className={`smallcaps ${order.status === 'cancelled' || order.status === 'refunded' ? 'text-red-700 dark:text-red-400' : 'text-gold'}`}>
                       {statusT.has(order.status) ? statusT(order.status) : t('unknownStatus')}
                     </span>
                   </div>
@@ -125,27 +109,19 @@ export default async function AccountOrdersPage({
                   <div className="mt-4 flex flex-wrap gap-3">
                     {order.items.slice(0, 3).map((item) => (
                       <div key={item.id} className="flex items-center gap-2">
-                        {item.product?.images?.[0] && (
-                          <Image
-                            src={item.product.images[0]}
-                            alt=""
-                            width={40}
-                            height={48}
-                            className="h-12 w-10 bg-deep object-contain opacity-80"
-                          />
-                        )}
+                        {item.product?.images?.[0] && <span className="stage h-14 w-14 shrink-0"><Piece photo={item.product.images[0]} sizes="56px" /></span>}
                         <div>
-                          <p className="text-[0.6875rem] text-muted-foreground line-clamp-1">
+                          <p className="text-[0.9375rem] text-muted-foreground line-clamp-1">
                             {(item.product && getLocalizedField(item.product as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)) || item.product_snapshot?.name || commonT('item')}
                           </p>
-                          <p className="text-[0.6875rem] text-muted-foreground">
+                          <p className="text-[0.9375rem] text-muted-foreground">
                             {formatPrice(item.price_eur, 'EUR', localeStr)} × {item.quantity}
                           </p>
                         </div>
                       </div>
                     ))}
                     {order.items.length > 3 && (
-                      <p className="self-center text-[0.6875rem] text-muted-foreground">
+                      <p className="self-center text-[0.9375rem] text-muted-foreground">
                         {t('moreItems', { count: order.items.length - 3 })}
                       </p>
                     )}

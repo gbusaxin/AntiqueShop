@@ -69,7 +69,7 @@ export function UserMenu({ user, locale }: UserMenuProps) {
         className="group flex min-h-10 items-center gap-1.5 text-[var(--fg-muted)] transition-colors hover:text-[var(--accent)]"
         aria-label={t('accountMenu')}
       >
-        <span className="flex h-8 w-8 items-center justify-center border border-gold/50 font-display text-[0.9375rem] font-medium text-foreground transition-colors duration-300 group-hover:border-gold">
+        <span className="flex h-8 w-8 items-center justify-center border border-gold/50 text-[0.9375rem] font-medium text-foreground transition-colors duration-300 group-hover:border-gold">
           {initial}
         </span>
         <ChevronDown size={13} aria-hidden="true" className={`transition-transform duration-300 ease-lux ${open ? 'rotate-180' : ''}`} />
@@ -84,13 +84,13 @@ export function UserMenu({ user, locale }: UserMenuProps) {
             exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.14 } }}
             className="absolute right-0 top-12 z-50 min-w-[220px] origin-top-right border border-gold/20 bg-card py-1 shadow-[var(--shadow-lux)]"
           >
-            <p className="truncate border-b border-[var(--border)] px-4 py-3 text-[0.6875rem] text-[var(--fg-muted)]">
+            <p className="truncate border-b border-[var(--border)] px-4 py-3 text-[0.9375rem] text-[var(--fg-muted)]">
               {user.email}
             </p>
             <Link
               href="/account/orders"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-[0.75rem] text-[var(--fg)] transition-colors hover:bg-gold/10 hover:text-gold"
+              className="flex items-center gap-2.5 px-4 py-2.5 text-[0.9375rem] text-[var(--fg)] transition-colors hover:bg-deep hover:text-gold"
             >
               <ShoppingBag size={13} />
               {t('myOrders')}
@@ -98,7 +98,7 @@ export function UserMenu({ user, locale }: UserMenuProps) {
             <Link
               href="/account"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-[0.75rem] text-[var(--fg)] transition-colors hover:bg-gold/10 hover:text-gold"
+              className="flex items-center gap-2.5 px-4 py-2.5 text-[0.9375rem] text-[var(--fg)] transition-colors hover:bg-deep hover:text-gold"
             >
               <User size={13} />
               {t('profile')}
@@ -107,7 +107,7 @@ export function UserMenu({ user, locale }: UserMenuProps) {
               <NextLink
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-[0.75rem] text-[var(--fg)] transition-colors hover:bg-gold/10 hover:text-gold"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-[0.9375rem] text-[var(--fg)] transition-colors hover:bg-deep hover:text-gold"
               >
                 <Settings size={13} />
                 {t('admin')}
@@ -116,7 +116,7 @@ export function UserMenu({ user, locale }: UserMenuProps) {
             <button
               type="button"
               onClick={signOut}
-              className="flex w-full items-center gap-2.5 border-t border-[var(--border)] px-4 py-2.5 text-[0.75rem] text-[var(--fg)] transition-colors hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400"
+              className="flex w-full items-center gap-2.5 border-t border-[var(--border)] px-4 py-2.5 text-[0.9375rem] text-[var(--fg)] transition-colors hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400"
             >
               <LogOut size={13} />
               {t('logout')}

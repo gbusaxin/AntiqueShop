@@ -9,7 +9,6 @@ import { useTheme } from 'next-themes'
 import { ShoppingBag, Heart, Menu, X, Sun, Moon } from 'lucide-react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { UserMenu } from '@/components/UserMenu'
-import { Crest } from '@/components/ui/Crest'
 import { useCollectionStore } from '@/store/collectionStore'
 import { useCollectionHydrated } from '@/store/useStoreHydrated'
 
@@ -19,19 +18,6 @@ const EASE = [0.22, 1, 0.36, 1] as const
 interface NavbarProps {
   locale: string
   user: { email: string; isAdmin: boolean } | null
-}
-
-function Wordmark() {
-  return (
-    <span className="flex min-h-9 items-center gap-3">
-      {/* The narrowest phones have room for the name or the mark, not both */}
-      <span className="max-[374px]:hidden"><Crest size={36} /></span>
-      {/* A notch smaller on 320px phones so the wordmark and the header icons fit on one line */}
-      <span className="heading-display text-[1.5rem] xl:text-[1.75rem]">
-        VintagEmpire
-      </span>
-    </span>
-  )
 }
 
 export function Navbar({ locale, user }: NavbarProps) {
@@ -82,7 +68,7 @@ export function Navbar({ locale, user }: NavbarProps) {
 
   return (
     <header
-      className="band-brand fixed top-0 z-50 w-full"
+      className="band-sky fixed top-0 z-50 w-full"
       style={{ viewTransitionName: 'site-header' }}
       // The open mobile sheet covers the page, so close it once keyboard focus leaves the header (WCAG 2.4.11)
       onBlur={(event) => { if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
@@ -94,8 +80,8 @@ export function Navbar({ locale, user }: NavbarProps) {
         {t('skipToContent')}
       </a>
       <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-        <TransitionLink href="/" className="group" aria-label="VintagEmpire">
-          <Wordmark />
+        <TransitionLink href="/" className="heading-display flex min-h-9 items-center text-[1.375rem] tracking-[-.01em] min-[360px]:text-[1.625rem] sm:text-[1.75rem]">
+          VintagEmpire
         </TransitionLink>
 
         <nav className="hidden items-center gap-6 lg:flex xl:gap-9">
@@ -106,7 +92,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`link-lux py-1.5 text-[1.125rem] font-semibold`}
+                className="link-lux py-1.5 text-[1.0625rem] font-medium"
               >
                 {label}
               </TransitionLink>
@@ -214,7 +200,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           ) : (
             <TransitionLink
               href="/auth/login"
-              className="link-lux ml-3 hidden py-1.5 text-[1.125rem] font-semibold lg:inline"
+              className="link-lux ml-3 hidden py-1.5 text-[1.0625rem] font-medium lg:inline"
             >
               {t('login')}
             </TransitionLink>

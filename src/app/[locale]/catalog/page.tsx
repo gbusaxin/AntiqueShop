@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabaseServer'
 import { FilterSidebar } from '@/components/catalog/FilterSidebar'
 import { ProductGrid } from '@/components/catalog/ProductGrid'
 import { SortControls } from '@/components/catalog/SortControls'
+import { PageHeader } from '@/components/ui/PageHeader'
 import type { ProductCardItem } from '@/components/ProductCard'
 import type { Locale, Category } from '@/types'
 import type { Metadata } from 'next'
@@ -187,88 +188,66 @@ export default async function CatalogPage({
   }
 
   return (
-    <div className="min-h-screen bg-background pt-20 text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <JsonLd data={breadcrumbs} />
       {products.length > 0 && <JsonLd data={itemList} />}
-      <header data-testid="catalog-header" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 md:pt-14 lg:px-8">
-        <div className="grid grid-cols-1 gap-2 pb-6 md:pb-8 lg:grid-cols-12 lg:items-end lg:gap-14">
-          <div className="lg:col-span-8">
-            <div className="overflow-hidden">
-              {/* Keyed so the title rises again when the visitor moves to another category */}
-              <h1 key={categorySlug || 'all'} className="heading-display cat-rise hyphens-auto pb-[0.3em] text-[clamp(3.5rem,11vw,9rem)] leading-[0.9] text-foreground">
-                {categoryName || t('title')}
-              </h1>
-            </div>
-          </div>
-          <div className="cat-fade [animation-delay:250ms] lg:col-span-4 lg:pb-4">
-            {categoryDescription && <p className="mb-3 max-w-sm text-lg leading-snug text-muted-foreground">{categoryDescription}</p>}
-            <p data-visual="dynamic" className="text-xl font-bold">{t('itemCount', { count: total })}</p>
-          </div>
-        </div>
-        <div aria-hidden="true" className="cat-draw h-px bg-gold/40 [animation-delay:150ms]" />
-
+      <PageHeader
+        data-testid="catalog-header"
+        title={categoryName || t('title')}
+        aside={
+          <>
+            {categoryDescription && <p className="mb-2 leading-snug text-muted-foreground">{categoryDescription}</p>}
+            <p data-visual="dynamic" className="text-lg font-medium">{t('itemCount', { count: total })}</p>
+          </>
+        }
+      >
         {offered.length > 0 && (
           <nav aria-label={t('filters.category')}>
-            <ul className="mask-fade-x flex items-baseline gap-x-8 overflow-x-auto py-5 [scrollbar-width:none] md:[-webkit-mask-image:none] md:[mask-image:none] md:flex-wrap md:gap-y-3 md:overflow-visible">
+            <ul className="mask-fade-x flex items-baseline gap-x-7 overflow-x-auto pt-4 [scrollbar-width:none] md:[-webkit-mask-image:none] md:[mask-image:none] md:flex-wrap md:gap-y-1 md:overflow-visible">
               <li className="shrink-0">
                 <TransitionLink
                   href={`/catalog${remainingParams.size ? `?${remainingParams.toString()}` : ''}`}
                   aria-current={!categorySlug ? 'page' : undefined}
-                  className={`link-lux font-display text-[1.1875rem] transition-colors ${!categorySlug ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className="link-lux py-1 text-[1.0625rem]"
                 >
                   {t('allCategories')}
                 </TransitionLink>
               </li>
-              {offered.map((category) => {
-                const active = category.slug === categorySlug
-                return (
-                  <li key={category.id} className="shrink-0">
-                    <TransitionLink
-                      href={`/catalog?category=${encodeURIComponent(category.slug)}`}
-                      aria-current={active ? 'page' : undefined}
-                      className={`link-lux font-display text-[1.1875rem] transition-colors ${active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                    >
-                      {getLocalizedField(category as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)}
-                    </TransitionLink>
-                  </li>
-                )
-              })}
+              {offered.map((category) => (
+                <li key={category.id} className="shrink-0">
+                  <TransitionLink
+                    href={`/catalog?category=${encodeURIComponent(category.slug)}`}
+                    aria-current={category.slug === categorySlug ? 'page' : undefined}
+                    className="link-lux py-1 text-[1.0625rem]"
+                  >
+                    {getLocalizedField(category as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)}
+                  </TransitionLink>
+                </li>
+              ))}
             </ul>
-            <div aria-hidden="true" className="h-px bg-gold/15" />
           </nav>
         )}
-      </header>
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:gap-14">
-          <aside data-testid="catalog-filters" className="w-full shrink-0 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:w-56 lg:self-start lg:overflow-y-auto lg:pr-2 xl:w-60">
-            <FilterSidebar
-              selectedMaterials={materials}
-              materialOptions={materialOptions}
-              priceMin={priceMin}
-              priceMax={priceMax}
-              categorySlug={categorySlug}
-              search={search}
-            />
-          </aside>
-
-          <div className="min-w-0 flex-1">
-            <div className="mb-10 flex items-center justify-end border-b border-gold/15 pb-3 lg:-mt-3">
-              <SortControls currentSort={sort} />
-            </div>
-            <ProductGrid
-              products={products}
-              locale={locale as Locale}
-              total={total}
-            />
-            {totalPages > 1 && (
-              <nav aria-label={t('pagination')} className="mt-16 flex items-center justify-center gap-6 border-t border-gold/15 pt-10">
-                {page > 1 && <TransitionLink href={pageHref(page - 1)} className="btn-ghost !px-6 !py-3">{t('previous')}</TransitionLink>}
-                <span className="heading-display text-lg text-muted-foreground">{t('pageOf', { page, total: totalPages })}</span>
-                {page < totalPages && <TransitionLink href={pageHref(page + 1)} className="btn-ghost !px-6 !py-3">{t('next')}</TransitionLink>}
-              </nav>
-            )}
-          </div>
+      </PageHeader>
+      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 md:pb-24 lg:px-8">
+        <div data-testid="catalog-filters" className="flex flex-wrap items-center justify-between gap-x-8 py-3 md:py-5">
+          <FilterSidebar
+            selectedMaterials={materials}
+            materialOptions={materialOptions}
+            priceMin={priceMin}
+            priceMax={priceMax}
+            categorySlug={categorySlug}
+            search={search}
+          />
+          <SortControls currentSort={sort} />
         </div>
+        <ProductGrid products={products} locale={locale as Locale} total={total} />
+        {totalPages > 1 && (
+          <nav aria-label={t('pagination')} className="mt-14 flex flex-wrap items-center justify-center gap-6">
+            {page > 1 && <TransitionLink href={pageHref(page - 1)} className="btn-ghost">{t('previous')}</TransitionLink>}
+            <span className="text-muted-foreground">{t('pageOf', { page, total: totalPages })}</span>
+            {page < totalPages && <TransitionLink href={pageHref(page + 1)} className="btn-lux">{t('next')}</TransitionLink>}
+          </nav>
+        )}
       </div>
     </div>
   )

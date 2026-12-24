@@ -1,6 +1,8 @@
+import { join } from 'node:path'
 import sharp from 'sharp'
 import { createClient } from '@supabase/supabase-js'
 import { getTranslations } from 'next-intl/server'
+import { cutout } from '@/lib/cutout'
 import { formatYear } from '@/lib/formatYear'
 import { getLocalizedField } from '@/lib/getLocalizedField'
 import { formatPrice } from '@/lib/getPriceForRegion'
@@ -17,15 +19,19 @@ export const revalidate = 3600
 
 const ALLOWED_IMAGE_HOST = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//
 
-/** Satori cannot decode WebP (our upload format) → convert the cover to a compact JPEG data URI. */
-async function toDataUri(url: string | undefined): Promise<string | undefined> {
-  if (!url || !ALLOWED_IMAGE_HOST.test(url)) return undefined
+/** The piece as it stands in the shop, or else its photo. Satori cannot decode WebP (our upload format), hence PNG and JPEG. */
+async function toImage(photo: string | undefined) {
+  const piece = cutout(photo)
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(5000) })
+    if (piece) {
+      const { data, info } = await sharp(join(process.cwd(), 'public', piece.src)).resize(500, 430, { fit: 'inside' }).png().toBuffer({ resolveWithObject: true })
+      return { src: `data:image/png;base64,${data.toString('base64')}`, width: info.width, height: info.height }
+    }
+    if (!photo || !ALLOWED_IMAGE_HOST.test(photo)) return undefined
+    const res = await fetch(photo, { signal: AbortSignal.timeout(5000) })
     if (!res.ok) return undefined
-    const input = Buffer.from(await res.arrayBuffer())
-    const jpeg = await sharp(input).resize(760, 1000, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer()
-    return `data:image/jpeg;base64,${jpeg.toString('base64')}`
+    const jpeg = await sharp(Buffer.from(await res.arrayBuffer())).resize(330, 430, { fit: 'cover' }).jpeg({ quality: 86 }).toBuffer()
+    return { src: `data:image/jpeg;base64,${jpeg.toString('base64')}`, width: 330, height: 430 }
   } catch {
     return undefined
   }
@@ -58,7 +64,7 @@ export default async function ProductOgImage({ params }: { params: Promise<{ loc
     name,
     details: details || undefined,
     price: formatPrice(data.price_eur, 'EUR', localeStr),
-    image: await toDataUri(Array.isArray(data.images) ? data.images[0] : undefined),
+    image: await toImage(Array.isArray(data.images) ? data.images[0] : undefined),
     footnote,
   })
 }

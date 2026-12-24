@@ -251,15 +251,15 @@ export default async function ProductPage({
                   </span>
                 </p>
                 {priceInfo.currency !== 'EUR' && (
-                  <p className="font-display text-[0.9375rem] text-muted-foreground lg:mt-1">
-                    ≈ {formatPrice(priceInfo.amount, priceInfo.currency, localeStr)}
+                  <p className="text-[0.9375rem] text-muted-foreground lg:mt-1">
+                    ≈ {formatPrice(Math.round(priceInfo.amount), priceInfo.currency, localeStr)}
                   </p>
                 )}
               </div>
               <div className={sold ? 'mt-6' : 'max-lg:min-w-0 max-lg:flex-1 lg:mt-6'}>
                 {sold ? (
                   <>
-                    <p className="border-y border-gold/25 py-4 font-display text-lg leading-relaxed text-muted-foreground">{t('soldNotice')}</p>
+                    <p className="border-y border-gold/25 py-4 text-lg leading-relaxed text-muted-foreground">{t('soldNotice')}</p>
                     <TransitionLink
                       href={product.categories ? `/catalog?category=${encodeURIComponent(product.categories.slug)}` : '/catalog'}
                       className="btn-lux mt-3 w-full"
@@ -289,7 +289,7 @@ export default async function ProductPage({
                     <div key={spec.label} className="flex items-baseline gap-3 border-b border-foreground/10 py-3">
                       <dt className="shrink-0 smallcaps text-muted-foreground">{spec.label}</dt>
                       <span aria-hidden="true" className="flex-1" />
-                      <dd className="text-right font-display text-[1.0625rem] text-foreground">{spec.value}</dd>
+                      <dd className="text-right text-[1.0625rem] text-foreground">{spec.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -309,7 +309,7 @@ export default async function ProductPage({
             {provenance && (
               <section className="mt-12 border-l border-gold/40 pl-6">
                 <h2 className="heading-display mb-3 text-3xl">{t('provenance')}</h2>
-                <p className="font-display text-lg leading-relaxed text-foreground/90">{provenance}</p>
+                <p className="text-lg leading-relaxed text-foreground/90">{provenance}</p>
               </section>
             )}
           </article>
@@ -321,7 +321,7 @@ export default async function ProductPage({
               <h2 className="heading-display text-4xl text-foreground md:text-5xl">{t('similarItems')}</h2>
               <TransitionLink href="/catalog" className="link-lux hidden smallcaps text-gold sm:inline">{nav('catalog')}</TransitionLink>
             </div>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="shelves">
               {related.map((p) => (
                 <ProductCard key={p.id} product={p} locale={locale as Locale} />
               ))}

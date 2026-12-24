@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { ProductCard, type ProductCardItem } from '@/components/ProductCard'
+import { Piece } from '@/components/ui/Piece'
 import { SkeletonCard } from '@/components/ui/SkeletonCard'
 import { createClient } from '@/lib/supabase'
 import { getLocalizedField } from '@/lib/getLocalizedField'
@@ -51,7 +51,7 @@ export function FavoritesClient({ locale }: { locale: Locale }) {
 
   if (!hydrated) {
     return (
-      <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="shelves">
         {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
       </div>
     )
@@ -59,28 +59,23 @@ export function FavoritesClient({ locale }: { locale: Locale }) {
 
   if (!favorites.length) {
     return (
-      <div className="cat-fade grid gap-8 py-16 md:grid-cols-12 md:py-24">
-        <div className="md:col-span-7">
-          <p className="heading-display text-4xl leading-tight text-foreground md:text-5xl">{t('empty')}</p>
-        </div>
-        <div className="md:col-span-4 md:col-start-9 md:pt-3">
-          <p className="max-w-sm text-[0.9375rem] leading-relaxed text-muted-foreground">{t('emptyHint')}</p>
-          <Link href="/catalog" className="btn-ghost mt-8">{tHome('footerFullCatalog')}</Link>
-        </div>
+      <div className="cat-fade py-10 md:py-16">
+        <p className="heading-display text-3xl md:text-5xl">{t('empty')}</p>
+        <p className="mt-4 max-w-md text-lg leading-snug text-muted-foreground">{t('emptyHint')}</p>
+        <Link href="/catalog" className="btn-lux mt-8">{tHome('footerFullCatalog')}</Link>
       </div>
     )
   }
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <p className="font-display text-2xl tabular-nums text-gold">{String(favorites.length).padStart(2, '0')}</p>
-        <button type="button" onClick={clearFavorites} className="link-lux smallcaps text-gold">
+      <div className="mb-4 flex justify-end">
+        <button type="button" onClick={clearFavorites} className="link-lux py-2 text-muted-foreground transition-colors hover:text-foreground">
           {t('clear')}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="shelves">
         <AnimatePresence mode="popLayout">
           {favorites.map((saved, i) => {
             const sold = availableIds !== null && !availableIds.has(saved.id)
@@ -116,19 +111,25 @@ function SoldCard({ item, locale, label, removeLabel, onRemove }: {
   const name = getLocalizedField(item as unknown as Record<string, string | null | undefined>, 'name', locale)
   return (
     <div className="relative">
-      <div className="relative aspect-[4/5] overflow-hidden bg-deep grayscale">
-        {item.images?.[0] && <Image src={item.images[0]} alt="" fill sizes="25vw" className="object-cover opacity-60" />}
+      <div className="stage aspect-square opacity-45 grayscale">
+        <Piece photo={item.images?.[0]} sizes="(max-width: 768px) 46vw, 23vw" />
       </div>
-      <p className="mt-5 border-b border-gold/15 pb-2 smallcaps text-muted-foreground">{label}</p>
-      <p className="mt-3 line-clamp-2 font-display text-[1.35rem] leading-snug text-muted-foreground line-through decoration-gold/40">{name}</p>
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={removeLabel}
-        className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center bg-card/90 text-foreground transition-colors hover:text-gold-rich"
-      >
-        <X size={15} aria-hidden="true" />
-      </button>
+      <div className="shelf" />
+      <div className="pr-4 pt-3 text-muted-foreground sm:pr-6 sm:pt-4">
+        <p className="pr-10 text-lg font-medium leading-snug">{label}</p>
+        <p className="mt-1.5 line-clamp-3 leading-snug">{name}</p>
+      </div>
+      {/* Where the other cards have their heart */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`${removeLabel}: ${name}`}
+          className="pointer-events-auto absolute right-0 top-full mt-3 flex h-10 w-10 items-center justify-center transition-colors hover:text-gold sm:right-3"
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   )
 }

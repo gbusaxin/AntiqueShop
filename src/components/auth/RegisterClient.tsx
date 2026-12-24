@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { motion } from 'framer-motion'
+import { CabinetPage } from '@/components/ui/CabinetPage'
 import { Link, useRouter } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabase'
 import { authRedirectUrl } from '@/lib/authRedirect'
@@ -77,119 +77,96 @@ export function RegisterClient() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4 text-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center gap-4"
-        >
-          <div className="flex h-16 w-16 items-center justify-center border border-input">
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" className="text-foreground">
-              <path d="M5 14L11 20L23 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <p className="font-serif text-xl text-foreground">{t('successTitle')}</p>
-          {confirmationRequired && (
-            <>
-              <p className="text-sm text-muted-foreground">{t('successDescription')}</p>
-              <Link href="/auth/login" className="text-base text-foreground underline">{loginT('submit')}</Link>
-            </>
-          )}
-        </motion.div>
-      </div>
+      <CabinetPage title={t('successTitle')}>
+        {confirmationRequired && (
+          <>
+            <p role="status" className="text-lg leading-snug">{t('successDescription')}</p>
+            <Link href="/auth/login" className="btn-lux mt-8">{loginT('submit')}</Link>
+          </>
+        )}
+      </CabinetPage>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-sm"
-      >
-        <div className="mb-10 border-b border-gold/20 pb-8 text-center">
-          <h1 className="heading-display text-5xl text-foreground">{t('title')}</h1>
+    <CabinetPage title={t('title')}>
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        {(
+          [
+            { key: 'name', label: t('name'), type: 'text', autocomplete: 'name' },
+            { key: 'email', label: t('email'), type: 'email', autocomplete: 'email' },
+            { key: 'password', label: t('password'), type: 'password', autocomplete: 'new-password' },
+          ] as { key: 'name' | 'email' | 'password'; label: string; type: string; autocomplete: string }[]
+        ).map(({ key, label, type, autocomplete }) => {
+          const fieldError = key === 'name' ? errors.name : key === 'email' ? errors.email : errors.password
+          return (
+            <div key={key}>
+              <label htmlFor={`register-${key}`} className="label-caps mb-2 block">
+                {label}
+              </label>
+              <input
+                id={`register-${key}`}
+                aria-invalid={!!fieldError}
+                aria-describedby={fieldError ? `register-${key}-error` : undefined}
+                type={type}
+                autoComplete={autocomplete}
+                {...register(key)}
+                className="field-lux !px-4 !py-3 !text-sm"
+              />
+              {fieldError && (
+                <p id={`register-${key}-error`} role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{fieldError.message}</p>
+              )}
+            </div>
+          )
+        })}
+
+        <div>
+          <div className="flex items-start gap-3">
+            <input
+              id="terms-accepted"
+              type="checkbox"
+              aria-invalid={!!errors.terms_accepted}
+              aria-labelledby="terms-label"
+              aria-describedby={errors.terms_accepted ? 'terms-error' : undefined}
+              {...register('terms_accepted')}
+              className="mt-1 h-4 w-4 shrink-0 accent-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            />
+            <span id="terms-label" className="text-sm text-foreground/80">
+              {t.rich('termsConsent', {
+                terms: (chunks) => <Link href="/legal/offer" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">{chunks}</Link>,
+                privacy: (chunks) => <Link href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">{chunks}</Link>,
+              })}
+            </span>
+          </div>
+          {errors.terms_accepted && <p id="terms-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.terms_accepted.message}</p>}
         </div>
 
-        <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          {(
-            [
-              { key: 'name', label: t('name'), type: 'text', autocomplete: 'name' },
-              { key: 'email', label: t('email'), type: 'email', autocomplete: 'email' },
-              { key: 'password', label: t('password'), type: 'password', autocomplete: 'new-password' },
-            ] as { key: 'name' | 'email' | 'password'; label: string; type: string; autocomplete: string }[]
-          ).map(({ key, label, type, autocomplete }) => {
-            const fieldError = key === 'name' ? errors.name : key === 'email' ? errors.email : errors.password
-            return (
-              <div key={key}>
-                <label htmlFor={`register-${key}`} className="label-caps mb-2 block">
-                  {label}
-                </label>
-                <input
-                  id={`register-${key}`}
-                  aria-invalid={!!fieldError}
-                  aria-describedby={fieldError ? `register-${key}-error` : undefined}
-                  type={type}
-                  autoComplete={autocomplete}
-                  {...register(key)}
-                  className="field-lux !px-4 !py-3 !text-sm"
-                />
-                {fieldError && (
-                  <p id={`register-${key}-error`} role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{fieldError.message}</p>
-                )}
-              </div>
-            )
-          })}
-
-          <div>
-            <div className="flex items-start gap-3">
-              <input
-                id="terms-accepted"
-                type="checkbox"
-                aria-invalid={!!errors.terms_accepted}
-                aria-labelledby="terms-label"
-                aria-describedby={errors.terms_accepted ? 'terms-error' : undefined}
-                {...register('terms_accepted')}
-                className="mt-1 h-4 w-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              />
-              <span id="terms-label" className="text-sm text-foreground/80">
-                {t.rich('termsConsent', {
-                  terms: (chunks) => <Link href="/legal/offer" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">{chunks}</Link>,
-                  privacy: (chunks) => <Link href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">{chunks}</Link>,
-                })}
-              </span>
+        {serverError && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{serverError}</p>}
+        {emailTaken && (
+          <div role="alert" className="border border-gold/30 bg-card p-4 text-sm text-foreground">
+            <p>{t('emailTaken')}</p>
+            <div className="mt-3 flex flex-wrap gap-4">
+              <Link href="/auth/login" className="link-lux text-gold">{loginT('submit')}</Link>
+              <Link href="/auth/forgot-password" className="link-lux text-gold">{loginT('forgotPassword')}</Link>
             </div>
-            {errors.terms_accepted && <p id="terms-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{errors.terms_accepted.message}</p>}
           </div>
+        )}
 
-          {serverError && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{serverError}</p>}
-          {emailTaken && (
-            <div role="alert" className="border border-gold/30 bg-card p-4 text-sm text-foreground">
-              <p>{t('emailTaken')}</p>
-              <div className="mt-3 flex flex-wrap gap-4">
-                <Link href="/auth/login" className="link-lux text-gold">{loginT('submit')}</Link>
-                <Link href="/auth/forgot-password" className="link-lux text-gold">{loginT('forgotPassword')}</Link>
-              </div>
-            </div>
-          )}
+        <button
+          type="submit"
+          disabled={loading || !termsAccepted}
+          className="btn-lux mt-2"
+        >
+          {loading ? t('submitting') : t('submit')}
+        </button>
 
-          <button
-            type="submit"
-            disabled={loading || !termsAccepted}
-            className="btn-lux mt-2"
-          >
-            {loading ? t('submitting') : t('submit')}
-          </button>
-
-          <p className="text-center text-base text-foreground/80">
-            {t('hasAccount')}{' '}
-            <Link href="/auth/login" className="text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors">
-              {loginT('submit')}
-            </Link>
-          </p>
-        </form>
-      </motion.div>
-    </div>
+        <p className="text-base text-foreground/80">
+          {t('hasAccount')}{' '}
+          <Link href="/auth/login" className="text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors">
+            {loginT('submit')}
+          </Link>
+        </p>
+      </form>
+    </CabinetPage>
   )
 }

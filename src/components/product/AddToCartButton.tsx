@@ -40,12 +40,12 @@ export function AddToCartButton({ product, label }: AddToCartButtonProps) {
             removeItem(product.id)
             requestAnimationFrame(() => addRef.current?.focus())
           }}
-          className="flex w-14 items-center justify-center border-r border-gold/30 text-gold transition-colors hover:bg-gold/10 hover:text-gold-rich focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground"
+          className="flex w-14 items-center justify-center border-r border-gold/30 text-gold transition-colors hover:bg-deep hover:text-gold-rich focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-foreground"
           aria-label={tCart('remove')}
         >
           <Minus size={14} aria-hidden="true" />
         </button>
-        <Link ref={cartLinkRef} href="/cart" className="group flex flex-1 items-center justify-center gap-3 px-3 outline-offset-[-3px] transition-colors hover:bg-gold/10">
+        <Link ref={cartLinkRef} href="/cart" className="group flex flex-1 items-center justify-center gap-3 px-3 outline-offset-[-3px] transition-colors hover:bg-deep">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-gold-rich">
             <motion.path
               d="M2.5 8.5l3.5 3.5 7.5-8"

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { CheckoutForm } from '@/components/checkout/CheckoutForm'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { getProviderAvailability } from '@/lib/paymentConfig'
 import type { Locale } from '@/types'
 import type { Metadata } from 'next'
@@ -24,11 +25,9 @@ export default async function CheckoutPage({
   const t = await getTranslations({ locale, namespace: 'checkout' })
 
   return (
-    <div className="min-h-screen bg-background pt-20 text-foreground">
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-10">
-          <h1 className="heading-display hyphens-auto text-[2.6rem] text-foreground sm:text-5xl md:text-7xl">{t('title')}</h1>
-        </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <PageHeader title={t('title')} />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
         <CheckoutForm locale={locale as Locale} paymentAvailability={getProviderAvailability()} />
       </div>
     </div>

@@ -109,8 +109,6 @@
     "title": "Objekt",
     "sku": "Art.-Nr. {sku}",
     "goToCart": "Zum Warenkorb",
-    "decreaseQuantity": "Anzahl verringern",
-    "increaseQuantity": "Anzahl erhöhen",
     "addedToCart": "Zum Warenkorb hinzugefügt",
     "breadcrumbs": "Brotkrumennavigation",
     "galleryView": "{name} — Ansicht {number}",
@@ -140,8 +138,6 @@
     "quantity": "Menge",
     "continueShopping": "Weiter einkaufen",
     "emptyDescription": "Entdecken Sie außergewöhnliche Antiquitäten in unserer Kollektion",
-    "decreaseQuantity": "Anzahl verringern",
-    "increaseQuantity": "Anzahl erhöhen",
     "acceptedPayments": "Akzeptierte Zahlungsmethoden"
   },
   "checkout": {

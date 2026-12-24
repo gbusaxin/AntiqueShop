@@ -109,8 +109,6 @@
     "title": "Product",
     "sku": "SKU {sku}",
     "goToCart": "Go to cart",
-    "decreaseQuantity": "Decrease quantity",
-    "increaseQuantity": "Increase quantity",
     "addedToCart": "Added to cart",
     "breadcrumbs": "Breadcrumbs",
     "galleryView": "{name} — view {number}",
@@ -140,8 +138,6 @@
     "quantity": "Quantity",
     "continueShopping": "Continue Shopping",
     "emptyDescription": "Discover exceptional antique objects in our collection",
-    "decreaseQuantity": "Decrease quantity",
-    "increaseQuantity": "Increase quantity",
     "acceptedPayments": "Accepted Payments"
   },
   "checkout": {

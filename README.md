@@ -2,6 +2,10 @@
 
 TODO: Migrate to zod@4.x in a separate PR; it introduces breaking changes. The current Zod 3.x version remains affected by GHSA-mrhx-c7xc-m3w5.
 
+## New products: cut the piece out of its photo
+
+On the shop's shelves a piece stands without its photo's background. The cut-outs are files in `public/cutouts`, one per main photo. After adding products or changing a main photo, run `npm run cutouts` on a Mac with Xcode, look at the new files, commit and push. Until then the shop shows the photo itself. If a cut-out came out badly, set it to `null` in `src/lib/cutouts.json` and delete its file.
+
 ## Deploy (Railway + Supabase)
 
 The app builds from the root `Dockerfile` (Next.js `standalone` output, non-root user, listens on Railway's `PORT`).

@@ -1,5 +1,16 @@
+import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import { TransitionLink } from '@/components/transitions/ViewTransitions'
+
+export interface WindowPiece {
+  id: string
+  slug: string
+  name: string
+  price: string
+  /** The cut-out (lib/cutout.ts): its file and width / height */
+  src: string
+  ratio: number
+}
 
 interface HeroSectionProps {
   /** One word, set across the whole width (.hero-word in globals.css) */
@@ -7,52 +18,42 @@ interface HeroSectionProps {
   titleRest: string
   subtitle: string
   ctaLabel: string
-  item?: { src: string; name: string; slug: string; price: string }
+  pieces: WindowPiece[]
 }
 
-/** What the shop sells in one word, one sentence with the facts, one button, one big photo with its price. */
-export function HeroSection({ title, titleRest, subtitle, ctaLabel, item }: HeroSectionProps) {
+/** The shop window: what the shop sells in one word, and its finest pieces standing in front of it with their prices. */
+export function HeroSection({ title, titleRest, subtitle, ctaLabel, pieces }: HeroSectionProps) {
   return (
-    <section data-testid="hero-section" className="band-brand overflow-hidden pt-[4.75rem]">
+    <section data-testid="hero-section" className="band-sky overflow-hidden pb-10 pt-[4.75rem] lg:pb-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:min-h-[min(calc(100svh-4.75rem),46rem)] lg:grid-cols-[3fr_2fr] lg:gap-x-12">
-          <div className="hero-copy flex flex-col justify-between gap-5 pb-10 pt-2 lg:pb-14 lg:pt-8">
-            <h1 data-testid="hero-title" className="heading-display">
-              <span className="hero-word block overflow-hidden">
-                <span className="hm-mask-up block">{title}</span>
-              </span>{' '}
-              <span className="hm-rise block text-[1.85rem] [animation-delay:200ms] sm:text-4xl lg:text-5xl">{titleRest}</span>
-            </h1>
+        <div className="hero-copy relative">
+          <h1 data-testid="hero-title" className="heading-display">
+            <span className="hero-word paint block">{title}</span>{' '}
+            <span className="block text-[1.85rem] sm:text-4xl lg:w-[29cqw] lg:pt-1 lg:text-[3.2cqw]">{titleRest}</span>
+          </h1>
 
-            <div className="hm-rise [animation-delay:300ms]">
-              <p className="max-w-md text-balance text-xl leading-snug text-muted-foreground lg:text-2xl lg:leading-snug">{subtitle}</p>
-              <TransitionLink href="/catalog" className="btn-lux mt-7 !min-h-14 !px-9 !text-xl">
-                {ctaLabel}
-              </TransitionLink>
-            </div>
-          </div>
-
-          {item && (
-            <TransitionLink
-              href={`/catalog/${item.slug}`}
-              className="group relative -mx-4 block aspect-[4/5] overflow-hidden sm:mx-0 lg:aspect-auto"
-            >
-              {/* The window is clipped, never the image's opacity: the LCP photo paints with the first frame */}
-              <span className="hm-unveil absolute inset-0 block">
-                <Image
-                  src={item.src}
-                  alt={item.name}
-                  fill
-                  priority
-                  // LCP: `priority` alone preloads at Low, behind the font preloads and the scripts
-                  fetchPriority="high"
-                  sizes="(max-width: 1024px) 100vw, 500px"
-                  className="object-cover transition-transform duration-700 ease-lux group-hover:scale-[1.03]"
-                />
-              </span>
-              <span className="band-sun heading-display absolute bottom-0 left-0 px-5 pb-2 pt-3 text-4xl lg:text-5xl">{item.price}</span>
-            </TransitionLink>
+          {pieces.length > 0 && (
+            <ul className="window mt-2 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:pl-[31cqw]">
+              {pieces.map((piece, i) => (
+                <li key={piece.id} className="set-down max-sm:[&:nth-child(4)]:hidden" style={{ '--r': piece.ratio, '--w': piece.ratio ** 0.38, '--i': i + 2 } as CSSProperties}>
+                  <TransitionLink href={`/catalog/${piece.slug}`} className="group relative block outline-offset-4">
+                    <span data-vt-photo={piece.id} className="piece">
+                      <Image src={piece.src} alt="" fill sizes="(max-width: 640px) 36vw, (max-width: 1024px) 26vw, 240px" priority={i < 3} />
+                    </span>
+                    <span className="sr-only">{piece.name}, </span>
+                    <span className="heading-display absolute inset-x-0 top-full pt-5 text-center text-xl sm:text-2xl">{piece.price}</span>
+                  </TransitionLink>
+                </li>
+              ))}
+            </ul>
           )}
+
+          <div className="relative max-lg:pt-14 lg:w-[27cqw] lg:pb-9 lg:pt-4">
+            <p className="max-w-md text-lg leading-snug text-muted-foreground">{subtitle}</p>
+            <TransitionLink href="/catalog" className="btn-lux mt-4 !min-h-14 lg:mt-5 !text-lg max-sm:w-full">
+              {ctaLabel}
+            </TransitionLink>
+          </div>
         </div>
       </div>
     </section>

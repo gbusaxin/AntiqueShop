@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -18,6 +17,7 @@ import {
 import { formatPrice } from '@/lib/getPriceForRegion'
 import { getRegionFromCountryCode } from '@/lib/region'
 import { getLocalizedField } from '@/lib/getLocalizedField'
+import { Piece } from '@/components/ui/Piece'
 import { CountryCombobox } from '@/components/checkout/CountryCombobox'
 import { trackEcommerce } from '@/lib/analytics'
 import type { Locale, PaymentMethod } from '@/types'
@@ -26,7 +26,7 @@ const STATE_COUNTRIES = ['US', 'CA', 'AU']
 
 function FieldError({ message, id }: { message?: string; id?: string }) {
   if (!message) return null
-  return <p id={id} role="alert" className="mt-1 text-[0.6875rem] text-red-700 dark:text-red-400">{message}</p>
+  return <p id={id} role="alert" className="mt-1 text-[0.9375rem] text-red-700 dark:text-red-400">{message}</p>
 }
 
 function InputField({
@@ -258,15 +258,15 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_340px]">
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,42rem)_24rem] lg:justify-between">
       <div>
         <div className="mb-8 flex items-center gap-4">
           {[1, 2].map((s) => (
             <div key={s} aria-current={s === step ? 'step' : undefined} className="flex items-center gap-3">
               <div
-                className={`flex h-7 w-7 items-center justify-center border text-[0.6875rem] font-medium transition-colors ${
+                className={`flex h-8 w-8 items-center justify-center border text-[0.9375rem] font-medium transition-colors ${
                   s === step
-                    ? 'border-gold bg-gold/10 text-foreground'
+                    ? 'border-gold bg-gold text-background'
                     : s < step
                     ? 'border-gold/60 bg-gold/5 text-muted-foreground'
                     : 'border-gold/20 text-muted-foreground'
@@ -334,13 +334,13 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                       // The radio itself is visually hidden, so the card carries the focus ring (WCAG 2.4.7)
                       className={`flex cursor-pointer flex-col gap-1 border p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold ${
                         deliveryMethod === opt.value
-                          ? 'border-gold bg-gold/5'
+                          ? 'border-gold bg-deep'
                           : 'border-gold/20 hover:border-gold/35'
                       }`}
                     >
                       <input type="radio" value={opt.value} {...register('deliveryMethod')} className="sr-only" />
-                      <span className="text-sm text-foreground">{opt.label}</span>
-                      <span className="text-[0.6875rem] text-muted-foreground">{opt.time}</span>
+                      <span className="font-medium">{opt.label}</span>
+                      <span className="text-[0.9375rem] text-muted-foreground">{opt.time}</span>
                     </label>
                   ))}
                 </div>
@@ -349,7 +349,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <button
                 type="button"
                 onClick={goToStep2}
-                className="mt-2 flex items-center justify-center border border-gold/40 bg-gold/10 py-4 smallcaps text-foreground transition-colors hover:bg-gold/20"
+                className="btn-lux mt-2 !min-h-14"
               >
                 {t('continueToPayment')} →
               </button>
@@ -369,7 +369,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <div data-testid="payment-section">
                 <p id={paymentLabelId} className="mb-4 smallcaps text-muted-foreground">{t('paymentMethod')}</p>
                 {provider === 'yookassa' && (
-                  <p className="mb-3 text-[0.6875rem] text-muted-foreground">
+                  <p className="mb-3 text-[0.9375rem] text-muted-foreground">
                     {t('yookassaNotice')}
                   </p>
                 )}
@@ -382,7 +382,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                       <label
                         key={method.id}
                         className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-gold ${
-                          checked ? 'border-gold/60 bg-gold/[0.04]' : 'border-gold/20 hover:border-gold/40'
+                          checked ? 'border-gold bg-deep' : 'border-gold/20 hover:border-gold/40'
                         }`}
                       >
                         <input
@@ -402,11 +402,11 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                           />
                         </span>
                         <span className="flex flex-col gap-1">
-                          <span className={`text-sm ${checked ? 'text-foreground' : 'text-muted-foreground'}`}>
+                          <span className={checked ? 'font-medium' : 'text-muted-foreground'}>
                             {paymentT(METHOD_LABEL_KEYS.get(method.id) ?? method.id)}
                           </span>
                           {hint && checked && (
-                            <span className="text-[0.6875rem] leading-relaxed text-muted-foreground">{hint}</span>
+                            <span className="text-[0.9375rem] leading-snug text-muted-foreground">{hint}</span>
                           )}
                         </span>
                       </label>
@@ -415,7 +415,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                 </div>
                 <FieldError message={errors.paymentMethodId?.message} />
                 {submitError && (
-                  <p role="alert" className="mt-4 border border-red-700/30 bg-red-400/5 p-3 text-[0.75rem] leading-relaxed text-red-700 dark:border-red-400/30 dark:text-red-400">
+                  <p role="alert" className="mt-4 border border-red-700/30 bg-red-400/5 p-3 text-[0.9375rem] leading-snug text-red-700 dark:border-red-400/30 dark:text-red-400">
                     {errorsT(submitError)}
                   </p>
                 )}
@@ -424,8 +424,8 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               {/* Phones: the order summary comes after the button, so the amount is repeated before it */}
               <div className="border-t border-gold/15 pt-4 lg:hidden">
                 <p className="flex items-baseline justify-between">
-                  <span className="smallcaps text-muted-foreground">{cartT('total')}</span>
-                  <span className="font-serif text-xl text-foreground">{formatPrice(totalEur, 'EUR', localeStr)}</span>
+                  <span className="text-lg font-medium">{cartT('total')}</span>
+                  <span className="heading-display text-3xl">{formatPrice(totalEur, 'EUR', localeStr)}</span>
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">{t('shipping_note')}</p>
               </div>
@@ -463,49 +463,26 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
         </AnimatePresence>
       </div>
 
-      <div className="lg:sticky lg:top-24 h-fit">
-        <div className="border border-gold/15 p-6">
-          <p className="mb-5 font-serif text-base text-foreground">{t('orderSummary')}</p>
-          <div className="space-y-3">
-            {items.map((item) => (
-              <div key={item.product.id} className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  {item.product.images?.[0] && (
-                    <Image
-                      src={item.product.images[0]}
-                      alt=""
-                      width={32}
-                      height={40}
-                      className="h-10 w-8 object-cover opacity-80"
-                    />
-                  )}
-                  <div>
-                    <p className="text-[0.6875rem] text-muted-foreground line-clamp-1">
-                      {getLocalizedField(item.product as unknown as Record<string, string | null | undefined>, 'name', locale) || commonT('item')}
-                    </p>
-                    <p className="text-[0.6875rem] text-muted-foreground">×{item.quantity}</p>
-                  </div>
-                </div>
-                <p className="shrink-0 text-sm text-foreground">
-                  {formatPrice(item.priceEur * item.quantity, 'EUR', localeStr)}
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-5 space-y-2 border-t border-gold/10 pt-4 text-sm">
-            <div className="flex justify-between text-muted-foreground">
-              <span>{cartT('subtotal')}</span>
-              <span>{formatPrice(totalEur, 'EUR', localeStr)}</span>
-            </div>
-            <div className="flex justify-between border-t border-gold/10 pt-2">
-              <span className="smallcaps text-muted-foreground">{cartT('total')}</span>
-              <span className="font-serif text-base text-foreground">
-                {formatPrice(totalEur, 'EUR', localeStr)}
+      <div className="band-sky h-fit p-6 sm:p-8 lg:sticky lg:top-28">
+        <h2 className="heading-display mb-6 text-3xl">{t('orderSummary')}</h2>
+        <ul className="space-y-4">
+          {items.map((item) => (
+            <li key={item.product.id} className="flex items-center gap-4">
+              <span className="stage h-16 w-16 shrink-0">
+                <Piece photo={item.product.images?.[0]} sizes="64px" />
               </span>
-            </div>
-            <p className="mt-4 text-sm text-muted-foreground">{t('shipping_note')}</p>
-          </div>
-        </div>
+              <span className="line-clamp-2 min-w-0 flex-1 text-[0.9375rem] leading-snug">
+                {getLocalizedField(item.product as unknown as Record<string, string | null | undefined>, 'name', locale) || commonT('item')}
+              </span>
+              <span className="shrink-0 font-medium">{formatPrice(item.priceEur * item.quantity, 'EUR', localeStr)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 flex items-baseline justify-between gap-4 border-t border-gold/25 pt-4">
+          <span className="text-xl font-medium">{cartT('total')}</span>
+          <span className="heading-display text-4xl">{formatPrice(totalEur, 'EUR', localeStr)}</span>
+        </p>
+        <p className="mt-3 leading-snug text-muted-foreground">{t('shipping_note')}</p>
       </div>
     </form>
   )

@@ -57,7 +57,7 @@ for (const theme of THEMES) {
       const mask = dynamicContent(page)
 
       await expect(page.getByTestId('catalog-header')).toHaveScreenshot(`catalog-header-${theme}.png`, { mask })
-      // On mobile the filters collapse behind a button; the sidebar itself is desktop-only.
+      // Below 1024px the filters fold behind a button
       const filters = page.getByTestId('catalog-filters')
       await expect(filters).toHaveScreenshot(`catalog-filters-${theme}.png`, { mask })
     })

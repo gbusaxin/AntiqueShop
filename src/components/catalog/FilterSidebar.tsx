@@ -1,40 +1,10 @@
 'use client'
 
-import { useCallback, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter, usePathname } from '@/i18n/navigation'
 import * as Checkbox from '@radix-ui/react-checkbox'
 import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
-
-
-/** An index section: roman numeral, small caps label, hairline beneath — like a printed catalogue's contents */
-function FilterGroup({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
-  const [open, setOpen] = useState(true)
-  return (
-    <div className="border-b border-gold/15 pb-3">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="group flex w-full items-baseline gap-3 py-3 text-left smallcaps text-foreground transition-colors hover:text-gold"
-      >
-        <span className="flex-1">{label}</span>
-        <ChevronDown size={12} aria-hidden="true" className={`self-center text-gold/70 transition-transform duration-500 ease-lux ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-lux ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-        <div className="overflow-hidden" inert={!open || undefined}>
-          <div className="pb-2 pt-1">{children}</div>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 function CheckItem({
   label,
@@ -47,20 +17,20 @@ function CheckItem({
 }) {
   const id = useId()
   return (
-    <div className="group/item flex items-center gap-3 py-[5px]">
+    <div className="flex items-center gap-2.5">
       <Checkbox.Root
         id={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="peer flex h-3.5 w-3.5 shrink-0 items-center justify-center border border-gold/60 transition-[background-color,border-color] duration-300 hover:border-gold data-[state=checked]:border-gold-rich data-[state=checked]:bg-gold-rich"
+        className="peer flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center border border-gold/60 bg-card transition-[background-color,border-color] duration-300 hover:border-gold data-[state=checked]:border-gold data-[state=checked]:bg-gold"
       >
         <Checkbox.Indicator>
-          <Check size={9} strokeWidth={3} className="text-[var(--bg)]" />
+          <Check size={12} strokeWidth={3} aria-hidden="true" className="text-[var(--bg)]" />
         </Checkbox.Indicator>
       </Checkbox.Root>
       <label
         htmlFor={id}
-        className="cursor-pointer font-display text-[1.0625rem] leading-tight text-muted-foreground transition-[color,transform] duration-500 ease-lux hover:text-foreground peer-data-[state=checked]:translate-x-0.5 peer-data-[state=checked]:text-foreground"
+        className="cursor-pointer py-2.5 leading-tight"
       >
         {label}
       </label>
@@ -90,122 +60,87 @@ export function FilterSidebar({
   const common = useTranslations('common')
   const router = useRouter()
   const pathname = usePathname()
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [open, setOpen] = useState(false)
   const panelId = useId()
   const [priceFrom, setPriceFrom] = useState(priceMin ? String(priceMin) : '')
   const [priceTo, setPriceTo] = useState(priceMax ? String(priceMax) : '')
   const [searchInput, setSearchInput] = useState(search)
 
-  const updateParam = useCallback(
-    (key: string, value: string | string[] | null) => {
-      const url = new URL(window.location.href)
+  /** Sets the given parameters (an empty value removes one) and goes back to the first page */
+  const apply = (changes: Record<string, string | string[]>) => {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('page')
+    for (const [key, value] of Object.entries(changes)) {
       url.searchParams.delete(key)
-      url.searchParams.delete('page')
-      if (value) {
-        if (Array.isArray(value)) {
-          value.forEach((v) => url.searchParams.append(key, v))
-        } else {
-          url.searchParams.set(key, value)
-        }
-      }
-      router.push(`${pathname}?${url.searchParams.toString()}`)
-    },
-    [router, pathname]
-  )
-
-  const toggleMaterial = (mat: string) => {
-    const next = selectedMaterials.includes(mat)
-      ? selectedMaterials.filter((m) => m !== mat)
-      : [...selectedMaterials, mat]
-    updateParam('material', next.length ? next : null)
+      for (const item of [value].flat()) if (item) url.searchParams.append(key, item)
+    }
+    if (url.search !== window.location.search) router.push(`${pathname}${url.search}`)
   }
+  const applyFields = () => apply({ search: searchInput.trim(), price_min: priceFrom, price_max: priceTo })
+
+  const toggleMaterial = (material: string) =>
+    apply({ material: selectedMaterials.includes(material) ? selectedMaterials.filter((m) => m !== material) : [...selectedMaterials, material] })
 
   const materials = materialOptions
     .map((value) => ({ value, label: t.has(`materials.${value}`) ? t(`materials.${value}`) : value }))
     .sort((a, b) => a.label.localeCompare(b.label))
   const showMaterials = materials.length > 1 || selectedMaterials.length > 0
 
-  const filterCount = selectedMaterials.length +
-    (priceMin > 0 || priceMax > 0 ? 1 : 0) +
-    (categorySlug ? 1 : 0) + (search ? 1 : 0)
-  const hasFilters = filterCount > 0
+  const filterCount = selectedMaterials.length + (priceMin > 0 || priceMax > 0 ? 1 : 0) + (search ? 1 : 0)
 
+  // The category is where the visitor is, not a filter: it stays
   const clearAll = () => {
-    router.push(pathname)
+    router.push(categorySlug ? `${pathname}?category=${encodeURIComponent(categorySlug)}` : pathname)
     setPriceFrom('')
     setPriceTo('')
     setSearchInput('')
   }
 
-  const FiltersContent = (
-    <div className="flex flex-col border-t border-gold/25">
-      {hasFilters && (
-        <button
-          type="button"
-          onClick={clearAll}
-          className="link-lux mb-3 flex items-center gap-2 self-start smallcaps text-gold"
-        >
-          <X size={10} aria-hidden="true" /> {t('clearAllFilters')}
-        </button>
-      )}
-
-      <FilterGroup label={common('search')}>
-        <form role="search" className="relative" onSubmit={(event) => { event.preventDefault(); updateParam('search', searchInput.trim() || null) }}>
-          <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} className="field-lux !pr-11" />
-          <button
-            type="submit"
-            aria-label={common('search')}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gold transition-colors hover:text-gold-rich"
-          >
-            <Search size={14} aria-hidden="true" />
-          </button>
-        </form>
-      </FilterGroup>
-
-
-      {showMaterials && (
-        <FilterGroup label={t('filters.material')}>
-          {materials.map(({ value, label }) => (
-            <CheckItem
-              key={value}
-              label={label}
-              checked={selectedMaterials.includes(value)}
-              onCheckedChange={() => toggleMaterial(value)}
-            />
-          ))}
-        </FilterGroup>
-      )}
-
-      <FilterGroup label={t('priceCurrency', { currency: 'EUR' })}>
-        <div className="grid grid-cols-2 gap-2 pb-3">
-          <input type="number" min="0" aria-label={t('minimumPrice')} placeholder={t('min')} value={priceFrom} onChange={(e) => setPriceFrom(e.target.value)} onBlur={() => updateParam('price_min', priceFrom || null)} className="field-lux" />
-          <input type="number" min="0" aria-label={t('maximumPrice')} placeholder={t('max')} value={priceTo} onChange={(e) => setPriceTo(e.target.value)} onBlur={() => updateParam('price_max', priceTo || null)} className="field-lux" />
-        </div>
-      </FilterGroup>
-    </div>
-  )
-
   return (
     <>
       <button
         type="button"
-        onClick={() => setMobileOpen((v) => !v)}
-        aria-expanded={mobileOpen}
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
         aria-controls={panelId}
-        className="flex min-h-11 items-center gap-3 smallcaps text-foreground lg:hidden"
+        className="flex min-h-11 items-center gap-2.5 font-medium lg:hidden"
       >
-        <SlidersHorizontal size={14} aria-hidden="true" className="text-gold" />
-        {hasFilters ? t('filterCount', { count: filterCount }) : t('filtersTitle')}
-        <ChevronDown size={12} aria-hidden="true" className={`text-gold/70 transition-transform duration-500 ease-lux ${mobileOpen ? 'rotate-180' : ''}`} />
+        <SlidersHorizontal size={16} aria-hidden="true" />
+        {filterCount ? t('filterCount', { count: filterCount }) : t('filtersTitle')}
+        <ChevronDown size={14} aria-hidden="true" className={`transition-transform duration-500 ease-lux ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      <div id={panelId} className={`grid transition-[grid-template-rows] duration-500 ease-lux lg:hidden ${mobileOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-        <div className="overflow-hidden" inert={!mobileOpen || undefined}>
-          <div className="pt-4">{FiltersContent}</div>
-        </div>
-      </div>
+      <div id={panelId} className={`${open ? 'flex' : 'hidden'} order-last basis-full flex-wrap items-center gap-x-6 gap-y-3 pb-4 lg:order-none lg:flex lg:flex-1 lg:basis-0 lg:pb-0`}>
+        <form role="search" className="flex flex-wrap items-center gap-3 max-sm:w-full" onSubmit={(event) => { event.preventDefault(); applyFields() }}>
+          <div className="relative w-full sm:w-64">
+            <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} className="field-lux !pr-11" />
+            <button
+              type="submit"
+              aria-label={common('search')}
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gold transition-colors hover:text-foreground"
+            >
+              <Search size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <span aria-hidden="true" className="text-muted-foreground sm:pl-3">{t('priceCurrency', { currency: 'EUR' })}</span>
+          <input type="number" min="0" aria-label={t('minimumPrice')} placeholder={t('min')} value={priceFrom} onChange={(event) => setPriceFrom(event.target.value)} onBlur={applyFields} className="field-lux !w-24" />
+          <input type="number" min="0" aria-label={t('maximumPrice')} placeholder={t('max')} value={priceTo} onChange={(event) => setPriceTo(event.target.value)} onBlur={applyFields} className="field-lux !w-24" />
+        </form>
 
-      <div className="hidden lg:block">{FiltersContent}</div>
+        {showMaterials && (
+          <div role="group" aria-label={t('filters.material')} className="flex flex-wrap gap-x-6">
+            {materials.map(({ value, label }) => (
+              <CheckItem key={value} label={label} checked={selectedMaterials.includes(value)} onCheckedChange={() => toggleMaterial(value)} />
+            ))}
+          </div>
+        )}
+
+        {filterCount > 0 && (
+          <button type="button" onClick={clearAll} className="group flex min-h-11 items-center gap-1.5 text-gold">
+            <X size={14} aria-hidden="true" /> <span className="link-lux">{t('clearAllFilters')}</span>
+          </button>
+        )}
+      </div>
     </>
   )
 }

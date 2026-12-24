@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { motion } from 'framer-motion'
+import { CabinetPage } from '@/components/ui/CabinetPage'
 import { Link, useRouter } from '@/i18n/navigation'
 import { useCartStore } from '@/store/cartStore'
 import { useSearchParams } from 'next/navigation'
@@ -81,12 +81,10 @@ export default function CheckoutSuccessPage() {
 
   if (state === 'checking') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4 text-center text-foreground">
+      <CabinetPage title={t('checking')}>
         <title>{`${t('checking')} — VintagEmpire`}</title>
-        <div className="h-14 w-14 animate-spin rounded-full border border-gold/20 border-t-gold-rich" aria-hidden="true" />
-        <p className="text-xl font-bold" role="status">{t('checking')}</p>
-        <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">{t('checkingDescription')}</p>
-      </div>
+        <p className="text-lg leading-snug" role="status">{t('checkingDescription')}</p>
+      </CabinetPage>
     )
   }
 
@@ -97,78 +95,15 @@ export default function CheckoutSuccessPage() {
     state === 'paid' ? t('processingDescription') : state === 'awaiting' ? t('awaitingDescription') : t('pendingDescription')
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center text-foreground">
+    <CabinetPage title={heading} piece="22a35624-80a1-4291-91a2-8f90ef2b0ea7">
       <title>{`${pageTitle} — VintagEmpire`}</title>
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.6, type: 'spring', stiffness: 120 }}
-        className="mb-8 flex h-20 w-20 items-center justify-center border border-gold/30"
-      >
-        <motion.svg
-          width="36"
-          height="36"
-          viewBox="0 0 36 36"
-          fill="none"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
-          className="text-gold-rich"
-        >
-          {settled ? (
-            <motion.path
-              d="M7 18L14 25L29 10"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-            />
-          ) : (
-            <motion.path
-              d="M18 6a12 12 0 1 0 0 24a12 12 0 1 0 0-24M18 11v7l5 3"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1, delay: 0.4 }}
-            />
-          )}
-        </motion.svg>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.5 }}
-        className="flex flex-col items-center gap-4"
-      >
-        <h1 className="heading-display text-5xl text-foreground md:text-6xl">{heading}</h1>
-
-        {orderId && (
-          <p className="text-xs tracking-wide text-muted-foreground">
-            {t('orderReference', { orderId: orderId.slice(0, 8).toUpperCase() })}
-          </p>
-        )}
-
-        <div className="mx-auto mt-2 h-px w-12 bg-gold/30" />
-
-        <p className="max-w-sm text-xs leading-relaxed tracking-wide text-muted-foreground">{description}</p>
-        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{checkoutT('shipping_note')}</p>
-
-        <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
-          <Link href="/account/orders" className="btn-lux">
-            {t('viewOrders')}
-          </Link>
-          <Link href="/catalog" className="btn-ghost">
-            {t('continueShopping')}
-          </Link>
-        </div>
-      </motion.div>
-    </div>
+      {orderId && <p className="mb-4 text-xl font-medium">{t('orderReference', { orderId: orderId.slice(0, 8).toUpperCase() })}</p>}
+      <p className="text-lg leading-snug">{description}</p>
+      <p className="mt-3 text-muted-foreground">{checkoutT('shipping_note')}</p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/account/orders" className="btn-lux">{t('viewOrders')}</Link>
+        <Link href="/catalog" className="btn-ghost">{t('continueShopping')}</Link>
+      </div>
+    </CabinetPage>
   )
 }

@@ -9,7 +9,7 @@ import type { ContactMapSettings } from './mapSettings'
 
 const locationIcon = divIcon({
   className: '',
-  html: '<span style="display:block;width:20px;height:20px;border:3px solid white;border-radius:50%;background:#996e37;box-shadow:0 1px 5px #0008"></span>',
+  html: '<span style="display:block;width:20px;height:20px;border:3px solid white;border-radius:50%;background:#1F3F9E;box-shadow:0 1px 5px #0008"></span>',
   iconSize: [20, 20],
   iconAnchor: [10, 10],
   popupAnchor: [0, -12],

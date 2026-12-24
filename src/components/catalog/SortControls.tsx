@@ -25,14 +25,14 @@ export function SortControls({ currentSort }: { currentSort: string }) {
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <label htmlFor={id} className="shrink-0 smallcaps text-muted-foreground">{t('sort')}</label>
+    <>
+      <label htmlFor={id} className="sr-only">{t('sort')}</label>
       <span className="relative">
         <select
           id={id}
           value={currentSort}
           onChange={(e) => handleChange(e.target.value)}
-          className="min-h-11 cursor-pointer appearance-none border-0 border-b border-gold/60 bg-transparent py-2 pl-0 pr-6 font-display text-[1.0625rem] text-foreground transition-colors hover:border-gold focus-visible:border-gold"
+          className="min-h-11 cursor-pointer appearance-none border-0 border-b border-gold/60 bg-transparent py-2 pl-0 pr-6 font-medium text-foreground transition-colors hover:border-gold focus-visible:border-gold"
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value} className="bg-card text-foreground">
@@ -40,8 +40,8 @@ export function SortControls({ currentSort }: { currentSort: string }) {
             </option>
           ))}
         </select>
-        <ChevronDown size={12} aria-hidden="true" className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-gold" />
+        <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-gold" />
       </span>
-    </div>
+    </>
   )
 }

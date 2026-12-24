@@ -1,10 +1,11 @@
-import Image from 'next/image'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabaseServer'
 import { formatPrice } from '@/lib/getPriceForRegion'
 import { getLocalizedField } from '@/lib/getLocalizedField'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Piece } from '@/components/ui/Piece'
 import type { Locale, Order } from '@/types'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
@@ -49,21 +50,26 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ l
   ].filter(Boolean) : []
 
   return (
-    <main className="min-h-screen px-4 pb-20 pt-28 text-[var(--fg)] sm:px-6">
-      <div className="mx-auto max-w-4xl">
-        <Link href="/account/orders" className="text-sm text-[var(--accent)] hover:underline">← {t('title')}</Link>
-        <h1 className="heading-display mt-6 text-4xl text-foreground sm:text-5xl">{t('orderReference', { number: order.id.slice(0, 8).toUpperCase() })}</h1>
-        <div className="mt-6 flex flex-wrap gap-4 text-sm text-[var(--fg-muted)]">
-          <span>{t('date')}: {new Intl.DateTimeFormat(localeStr, { dateStyle: 'long' }).format(new Date(order.created_at))}</span>
-          <span>{t('status')}: {statusT.has(order.status) ? statusT(order.status) : t('unknownStatus')}</span>
-        </div>
-        <div className="mt-10 grid gap-8 md:grid-cols-2">
+    <main className="min-h-screen">
+      <PageHeader
+        title={t('orderReference', { number: order.id.slice(0, 8).toUpperCase() })}
+        aside={
+          <>
+            <p>{t('date')}: {new Intl.DateTimeFormat(localeStr, { dateStyle: 'long' }).format(new Date(order.created_at))}</p>
+            <p>{t('status')}: {statusT.has(order.status) ? statusT(order.status) : t('unknownStatus')}</p>
+          </>
+        }
+      >
+        <Link href="/account/orders" className="link-lux mt-4 inline-block">← {t('title')}</Link>
+      </PageHeader>
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 md:pt-14 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-2">
           <section className="border border-[var(--border)] p-5 sm:p-7">
             <h2 className="heading-display mb-5 text-3xl">{t('details.items')}</h2>
             <ul className="divide-y divide-[var(--border)]">
               {order.items?.map((item) => (
                 <li key={item.id} className="flex gap-4 py-4">
-                  {item.product?.images?.[0] && <Image src={item.product.images[0]} alt="" width={64} height={80} className="h-20 w-16 shrink-0 bg-deep object-contain" />}
+                  {item.product?.images?.[0] && <span className="stage h-20 w-20 shrink-0"><Piece photo={item.product.images[0]} sizes="80px" /></span>}
                   <div className="min-w-0 flex-1">
                     <p className="text-sm">{(item.product && getLocalizedField(item.product as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)) || item.product_snapshot?.name || commonT('item')}</p>
                     <p className="mt-1 text-sm text-[var(--fg-muted)]">{t('details.quantity')}: {item.quantity}</p>

@@ -79,8 +79,8 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
       >
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-5 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:items-center sm:justify-between">
-            <div className="flex-1 pr-4">
-              <p className="max-w-[68ch] text-sm leading-relaxed text-foreground">
+            <div className="flex-1 sm:pr-4">
+              <p className="max-w-[68ch] text-sm leading-snug text-foreground sm:leading-relaxed">
                 {t.rich('disclosure', {
                   privacy: (chunks) => (
                     <Link href="/legal/privacy" className="underline decoration-gold/50 underline-offset-4 transition-colors hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
@@ -123,7 +123,7 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
                             <span className="label-caps !text-foreground">
                               {cat.name}
                             </span>
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-sm text-muted-foreground">
                               {cat.always ? t('alwaysOn') : t('optional')}
                             </span>
                           </div>

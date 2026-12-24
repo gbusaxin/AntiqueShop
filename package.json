@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "cutouts": "node --env-file=.env.local scripts/cutouts.mjs",
     "prepare:standalone": "cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
     "start:standalone": "PORT=3000 HOSTNAME=127.0.0.1 node .next/standalone/server.js",
     "lint": "eslint . --max-warnings=0",

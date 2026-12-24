@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation'
 import { ContentText } from '@/components/admin/MarkdownEditor'
 import { JsonLd } from '@/components/JsonLd'
 import { BlogGallery } from '@/components/blog/BlogGallery'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { getBlogPost } from '@/components/blog/queries'
 import { localizedBlog } from '@/components/blog/types'
 import { blogDate, blogListHref, blogUrl } from '@/components/blog/metadata'
@@ -63,38 +64,36 @@ export default async function BlogArticlePage({ params }: ArticlePageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background pt-24 text-foreground">
+    <article className="min-h-screen bg-background text-foreground">
       <JsonLd data={jsonLd} />
-      <article className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <Link href="/blog" locale={locale} className="mb-10 inline-flex items-center gap-2 text-sm underline decoration-primary/40 underline-offset-4 hover:text-gold">
-            <ArrowLeft size={16} aria-hidden="true" /> {t('backToBlog')}
-          </Link>
-          <header>
-            <h1 className="heading-display break-words text-5xl sm:text-6xl lg:text-7xl">{title}</h1>
-            <time dateTime={date} className="mt-6 block text-sm text-[var(--fg-muted)]">{blogDate(date, locale)}</time>
-            {excerpt && <p className="mt-8 break-words font-serif text-xl leading-relaxed text-[var(--fg-muted)] sm:text-2xl">{excerpt}</p>}
-            {post.tags.length > 0 && (
-              <ul aria-label={t('tags')} className="mt-6 flex flex-wrap gap-3">
-                {post.tags.map((tag, index) => (
-                  <li key={`${tag}-${index}`} className="max-w-full">
-                    <Link href={blogListHref(1, tag)} locale={locale} className="inline-block break-words border border-gold/25 px-3 py-1.5 text-xs transition-colors hover:bg-gold/10">{tag}</Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </header>
+      <PageHeader title={title} aside={<time dateTime={date} className="block text-lg font-medium">{blogDate(date, locale)}</time>}>
+        <Link href="/blog" locale={locale} className="link-lux mt-4 inline-flex items-center gap-2">
+          <ArrowLeft size={16} aria-hidden="true" /> {t('backToBlog')}
+        </Link>
+      </PageHeader>
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="max-w-3xl">
+          {excerpt && <p className="break-words text-xl leading-relaxed sm:text-2xl">{excerpt}</p>}
+          {post.tags.length > 0 && (
+            <ul aria-label={t('tags')} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-muted-foreground">
+              {post.tags.map((tag, index) => (
+                <li key={`${tag}-${index}`} className="max-w-full">
+                  <Link href={blogListHref(1, tag)} locale={locale} className="break-words underline underline-offset-4 hover:text-gold">{tag}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <BlogGallery images={post.images} title={title} locale={locale} />
-        <div className="mx-auto mt-12 max-w-3xl border-t border-gold/20 pt-10 sm:mt-16 sm:pt-12 [&>div]:text-base [&>div]:leading-8 [&_blockquote]:font-serif [&_blockquote]:text-xl [&_h1]:text-3xl [&_h2]:text-3xl [&_h3]:text-2xl [&_h4]:text-xl [&_h5]:text-lg [&_h6]:text-base [&_pre]:text-sm">
+        <div className="mt-12 max-w-3xl sm:mt-16 [&>div]:text-base [&>div]:leading-8 [&_blockquote]:font-serif [&_blockquote]:text-xl [&_h1]:text-3xl [&_h2]:text-3xl [&_h3]:text-2xl [&_h4]:text-xl [&_h5]:text-lg [&_h6]:text-base [&_pre]:text-sm">
           <ContentText content={localizedBlog(post, locale, 'content')} />
         </div>
-        <footer className="mx-auto mt-16 max-w-3xl border-t border-gold/20 pt-8">
+        <footer className="mt-16 max-w-3xl border-t border-gold/20 pt-8">
           <Link href="/blog" locale={locale} className="inline-flex items-center gap-2 text-sm underline underline-offset-4 hover:text-gold">
             <ArrowLeft size={16} aria-hidden="true" /> {t('allArticles')}
           </Link>
         </footer>
-      </article>
-    </div>
+      </div>
+    </article>
   )
 }

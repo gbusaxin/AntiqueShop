@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link } from '@/i18n/navigation'
+import { CabinetPage } from '@/components/ui/CabinetPage'
 import { createClient } from '@/lib/supabase'
 import { authRedirectUrl } from '@/lib/authRedirect'
 
@@ -38,14 +39,11 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="text-center">
-          <h1 className="heading-display text-4xl text-foreground">{t('title')}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t('description')}</p>
-        </div>
+    <CabinetPage title={t('title')}>
+      <div className="space-y-6">
+        <p className="text-lg leading-snug">{t('description')}</p>
         {sent ? (
-          <p role="status" className="text-sm text-foreground">{t('sent')}</p>
+          <p role="status" className="font-medium text-gold">{t('sent')}</p>
         ) : (
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div>
@@ -57,8 +55,8 @@ export default function ForgotPasswordPage() {
             <button type="submit" disabled={loading} className="btn-lux">{loading ? t('submitting') : t('submit')}</button>
           </form>
         )}
-        <p className="text-center text-base"><Link href="/auth/login" className="text-foreground underline underline-offset-2">{t('backToLogin')}</Link></p>
+        <p><Link href="/auth/login" className="text-foreground underline underline-offset-2">{t('backToLogin')}</Link></p>
       </div>
-    </div>
+    </CabinetPage>
   )
 }
