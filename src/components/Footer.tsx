@@ -2,6 +2,7 @@
 
 import { Link } from '@/i18n/navigation'
 import { useTranslations } from 'next-intl'
+import { ChevronDown } from 'lucide-react'
 import { useRegionStore } from '@/store/regionStore'
 import { REGION_CURRENCIES } from '@/lib/region'
 import type { Region } from '@/types'
@@ -75,7 +76,7 @@ export function Footer() {
                   </option>
                 ))}
               </select>
-              <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[0.6875rem] text-gold">▼</span>
+              <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-gold" />
             </div>
             <span className="text-[0.9375rem] text-gold">{currency}</span>
           </div>

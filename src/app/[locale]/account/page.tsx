@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { ArrowRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabaseServer'
 import { formatPrice } from '@/lib/getPriceForRegion'
@@ -52,7 +53,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           <section className="border border-[var(--border)] p-5 sm:p-8 lg:self-start">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="heading-display text-3xl">{t('orders.title')}</h2>
-              <Link href="/account/orders" className="text-sm text-[var(--accent)] underline underline-offset-4">{t('allOrders')} →</Link>
+              <Link href="/account/orders" className="inline-flex items-center gap-1.5 text-sm text-[var(--accent)] underline underline-offset-4">{t('allOrders')} <ArrowRight size={14} aria-hidden="true" /></Link>
             </div>
             {!ordersResult.data?.length ? (
               <div className="space-y-4">

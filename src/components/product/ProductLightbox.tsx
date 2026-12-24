@@ -56,7 +56,7 @@ export function ProductLightbox({ images, initialIndex, alt, open, onClose, onSe
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-[100] bg-[#0B1330]/[.97]"
+                  className="fixed inset-0 z-[100] bg-[#0B1330]"
                 />
               </Dialog.Overlay>
               <Dialog.Content

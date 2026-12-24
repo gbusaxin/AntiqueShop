@@ -114,7 +114,7 @@ export default async function HomePage({
         rows={departments.map(({ category, rows }, i) => ({
           slug: category.slug,
           name: named(category),
-          stock: `${tHome('pieces', { count: rows.length })} ${tHome('priceFrom', { price: priceFrom(rows) })}`,
+          stock: `${tHome('pieces', { count: rows.length })} ${tHome('priceFrom', { count: rows.length, price: priceFrom(rows) })}`,
           pieces: rest(rows)
             .flatMap(({ images }) => cutout(images?.[0]) ?? (images?.[0] ? { src: images[0], ratio: 3 / 4 } : []))
             .slice(0, i === 0 ? 3 : 1),

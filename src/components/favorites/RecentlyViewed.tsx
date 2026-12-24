@@ -7,8 +7,8 @@ import { useCollectionStore } from '@/store/collectionStore'
 import { useCollectionHydrated } from '@/store/useStoreHydrated'
 import type { Locale } from '@/types'
 
-/** Records the current product and shows the other pieces this visitor opened recently. */
-export function RecentlyViewed({ current, locale }: { current: ProductCardItem; locale: Locale }) {
+/** The pieces this visitor opened recently. On a product page: records that piece (`current`) and shows the others. */
+export function RecentlyViewed({ current, locale }: { current?: ProductCardItem; locale: Locale }) {
   const t = useTranslations('favorites')
   const hydrated = useCollectionHydrated()
   const recent = useCollectionStore((s) => s.recent)
@@ -16,11 +16,11 @@ export function RecentlyViewed({ current, locale }: { current: ProductCardItem; 
 
   // Wait for hydration, otherwise the stored list would overwrite this push.
   useEffect(() => {
-    if (hydrated) pushRecent(current)
+    if (hydrated && current) pushRecent(current)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- record once per product id
-  }, [hydrated, current.id])
+  }, [hydrated, current?.id])
 
-  const others = recent.filter((item) => item.id !== current.id).slice(0, 4)
+  const others = recent.filter((item) => item.id !== current?.id).slice(0, 4)
   if (!hydrated || !others.length) return null
 
   return (

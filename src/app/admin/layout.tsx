@@ -3,6 +3,7 @@ import { AdminSidebar } from '@/components/admin/AdminSidebar'
 import { AdminTopbar } from '@/components/admin/AdminTopbar'
 import { Toaster } from 'sonner'
 import { DocumentShell } from '@/components/DocumentShell'
+import { PageSlot } from '@/components/PageSlot'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireAdminPage()
@@ -19,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AdminSidebar email={user.email ?? ''} />
       <div className="flex min-w-0 flex-1 flex-col md:ml-56">
         <AdminTopbar unreadCount={unreadCount ?? 0} />
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8"><PageSlot>{children}</PageSlot></main>
       </div>
       <Toaster
         position="top-right"

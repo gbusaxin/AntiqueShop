@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabaseServer'
 import { formatPrice } from '@/lib/getPriceForRegion'
@@ -127,8 +128,8 @@ export default async function AccountOrdersPage({
                     )}
                   </div>
                 )}
-                <Link href={`/account/orders/${order.id}`} className="mt-4 inline-block text-sm text-gold-rich underline underline-offset-4 hover:text-gold">
-                  {t('viewDetails')} →
+                <Link href={`/account/orders/${order.id}`} className="mt-4 inline-flex items-center gap-1.5 text-sm text-gold-rich underline underline-offset-4 hover:text-gold">
+                  {t('viewDetails')} <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
             ))}
@@ -136,9 +137,9 @@ export default async function AccountOrdersPage({
         )}
         {totalPages > 1 && (
           <nav aria-label={t('pagination')} className="mt-8 flex items-center justify-center gap-4 text-sm">
-            {page > 1 && <Link href={`/account/orders?page=${page - 1}`} className="text-gold-rich hover:underline">← {t('previous')}</Link>}
+            {page > 1 && <Link href={`/account/orders?page=${page - 1}`} className="inline-flex items-center gap-1.5 text-gold-rich hover:underline"><ArrowLeft size={14} aria-hidden="true" /> {t('previous')}</Link>}
             <span>{t('pageOf', { page, total: totalPages })}</span>
-            {page < totalPages && <Link href={`/account/orders?page=${page + 1}`} className="text-gold-rich hover:underline">{t('next')} →</Link>}
+            {page < totalPages && <Link href={`/account/orders?page=${page + 1}`} className="inline-flex items-center gap-1.5 text-gold-rich hover:underline">{t('next')} <ArrowRight size={14} aria-hidden="true" /></Link>}
           </nav>
         )}
       </div>

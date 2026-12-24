@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter, usePathname } from '@/i18n/navigation'
 import * as Checkbox from '@radix-ui/react-checkbox'
@@ -66,6 +66,11 @@ export function FilterSidebar({
   const [priceTo, setPriceTo] = useState(priceMax ? String(priceMax) : '')
   const [searchInput, setSearchInput] = useState(search)
 
+  // Another category, a link or "back" changes the address: the fields must not go on showing the old filter
+  useEffect(() => setSearchInput(search), [search])
+  useEffect(() => setPriceFrom(priceMin ? String(priceMin) : ''), [priceMin])
+  useEffect(() => setPriceTo(priceMax ? String(priceMax) : ''), [priceMax])
+
   /** Sets the given parameters (an empty value removes one) and goes back to the first page */
   const apply = (changes: Record<string, string | string[]>) => {
     const url = new URL(window.location.href)
@@ -110,7 +115,7 @@ export function FilterSidebar({
         <ChevronDown size={14} aria-hidden="true" className={`transition-transform duration-500 ease-lux ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      <div id={panelId} className={`${open ? 'flex' : 'hidden'} order-last basis-full flex-wrap items-center gap-x-6 gap-y-3 pb-4 lg:order-none lg:flex lg:flex-1 lg:basis-0 lg:pb-0`}>
+      <div id={panelId} className={`${open ? 'flex' : 'hidden'} order-last basis-full flex-wrap items-center gap-x-6 gap-y-3 py-4 lg:order-none lg:flex lg:flex-1 lg:basis-0 lg:py-0`}>
         <form role="search" className="flex flex-wrap items-center gap-3 max-sm:w-full" onSubmit={(event) => { event.preventDefault(); applyFields() }}>
           <div className="relative w-full sm:w-64">
             <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} className="field-lux !pr-11" />

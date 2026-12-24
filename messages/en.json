@@ -4,7 +4,7 @@
     "footerFullCatalog": "Full Catalog",
     "footerRegion": "Region",
     "pieces": "{count, plural, one {# piece} other {# pieces}}",
-    "priceFrom": "from {price}"
+    "priceFrom": "{count, plural, =1 {for} other {from}} {price}"
   },
   "nav": {
     "home": "Home",
@@ -138,7 +138,10 @@
     "quantity": "Quantity",
     "continueShopping": "Continue Shopping",
     "emptyDescription": "Discover exceptional antique objects in our collection",
-    "acceptedPayments": "Accepted Payments"
+    "acceptedPayments": "Accepted Payments",
+    "removed": "Removed from your cart",
+    "sold": "Already sold, so we removed it from your cart: {name}",
+    "repriced": "The price has changed: {name}"
   },
   "checkout": {
     "title": "Checkout",
@@ -228,9 +231,9 @@
     "errors": {
       "invalid_request": "Please check your order details and try again.",
       "method_unavailable": "This payment method isn’t available for the selected country. Please choose another.",
-      "not_available": "One of the pieces has just been sold. Please review your cart.",
+      "not_available": "One of the pieces has just been sold, so we removed it from your order. Please check what is left.",
       "reserved": "Another collector is checking out this piece right now. Please try again in half an hour or contact us.",
-      "price_changed": "The price has changed. Please refresh the page and review your order.",
+      "price_changed": "The price has changed and the total is updated. Please check it and place your order again.",
       "not_configured": "Online payment is temporarily unavailable. Write to us and we’ll arrange the order personally.",
       "provider_error": "The payment provider didn’t respond. Please try again or choose another method.",
       "server_error": "Something went wrong. Please try again in a minute.",
@@ -531,7 +534,8 @@
     "search": "Search",
     "item": "Item",
     "backToHome": "Back to Home",
-    "tryAgain": "Try Again"
+    "tryAgain": "Try Again",
+    "undo": "Undo"
   },
   "blog": {
     "title": "Journal",
@@ -571,7 +575,8 @@
     "remove": "Remove from favorites",
     "unavailable": "No longer available",
     "clear": "Clear list",
-    "recentlyViewed": "Recently viewed"
+    "recentlyViewed": "Recently viewed",
+    "cleared": "List cleared"
   },
   "seo": {
     "homeTitle": "VintagEmpire — Antique Shop: Porcelain, Crystal, Pewter & Fine Art",

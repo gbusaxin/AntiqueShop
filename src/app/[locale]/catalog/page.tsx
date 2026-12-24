@@ -203,7 +203,7 @@ export default async function CatalogPage({
       >
         {offered.length > 0 && (
           <nav aria-label={t('filters.category')}>
-            <ul className="mask-fade-x flex items-baseline gap-x-7 overflow-x-auto pt-4 [scrollbar-width:none] md:[-webkit-mask-image:none] md:[mask-image:none] md:flex-wrap md:gap-y-1 md:overflow-visible">
+            <ul className="mask-fade-x flex items-baseline gap-x-7 overflow-x-auto pb-1 pt-4 [scrollbar-width:none] md:[-webkit-mask-image:none] md:[mask-image:none] md:flex-wrap md:gap-y-1 md:overflow-visible md:pb-0">
               <li className="shrink-0">
                 <TransitionLink
                   href={`/catalog${remainingParams.size ? `?${remainingParams.toString()}` : ''}`}

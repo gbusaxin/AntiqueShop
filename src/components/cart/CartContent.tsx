@@ -2,9 +2,13 @@
 
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import { Trash2 } from 'lucide-react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Link } from '@/i18n/navigation'
-import { useCartStore } from '@/store/cartStore'
+import { useCartStore, type CartItem } from '@/store/cartStore'
+import { useCartHydrated } from '@/store/useStoreHydrated'
+import { EmptyCart } from '@/components/cart/EmptyCart'
+import { useFreshCart } from '@/components/cart/useFreshCart'
 import { Piece } from '@/components/ui/Piece'
 import { useRegionStore } from '@/store/regionStore'
 import { formatPrice } from '@/lib/getPriceForRegion'
@@ -19,29 +23,27 @@ interface CartContentProps {
 
 export function CartContent({ locale, paymentAvailability }: CartContentProps) {
   const t = useTranslations('cart')
+  const commonT = useTranslations('common')
   const checkoutT = useTranslations('checkout')
   const paymentT = useTranslations('payment')
-  const { items, totalEur, removeItem } = useCartStore()
+  const { items, totalEur, addItem, removeItem } = useCartStore()
+  const hydrated = useCartHydrated()
+  useFreshCart(locale)
   const { region } = useRegionStore()
   const providers = getPaymentProvidersForRegion(region, paymentAvailability)
   const reduceMotion = useReducedMotion()
 
   const localeStr = locale === 'ru' ? 'ru-RU' : locale === 'de' ? 'de-DE' : 'en-GB'
   // The row leaves with the button that was pressed: keep keyboard focus in the page, not on <body> (WCAG 2.4.3)
-  const remove = (id: string) => {
-    removeItem(id)
+  const remove = ({ product, priceEur }: CartItem) => {
+    removeItem(product.id)
     document.getElementById('main-content')?.focus({ preventScroll: true })
+    toast(t('removed'), { duration: 8000, action: { label: commonT('undo'), onClick: () => addItem(product, priceEur) } })
   }
 
-  if (!items.length) {
-    return (
-      <div className="py-10 md:py-16">
-        <p className="heading-display text-3xl md:text-5xl">{t('empty')}</p>
-        <p className="mt-4 max-w-md text-lg leading-snug text-muted-foreground">{t('emptyDescription')}</p>
-        <Link href="/catalog" className="btn-lux mt-8">{t('continueShopping')}</Link>
-      </div>
-    )
-  }
+  // Never "empty" to a buyer with pieces in the cart, not even for the moment before the browser has read it
+  if (!hydrated) return null
+  if (!items.length) return <EmptyCart locale={locale} />
 
   return (
     <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_360px] lg:gap-20">
@@ -77,7 +79,7 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => remove(item.product.id)}
+                        onClick={() => remove(item)}
                         className="-mr-2 -mt-2 flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-red-700 dark:hover:text-red-400"
                         aria-label={`${t('remove')}: ${name}`}
                       >
@@ -93,8 +95,8 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
           })}
         </AnimatePresence>
 
-        <Link href="/catalog" className="link-lux mt-8 inline-block text-muted-foreground transition-colors hover:text-foreground">
-          ← {t('continueShopping')}
+        <Link href="/catalog" className="link-lux mt-8 inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowLeft size={16} aria-hidden="true" /> {t('continueShopping')}
         </Link>
       </div>
 

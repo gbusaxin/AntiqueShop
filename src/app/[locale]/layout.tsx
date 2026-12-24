@@ -15,6 +15,7 @@ import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import { Suspense } from 'react'
 import { MarketingTags } from '@/components/analytics/MarketingTags'
+import { PageSlot } from '@/components/PageSlot'
 
 export default async function LocaleLayout({
   children,
@@ -56,7 +57,7 @@ export default async function LocaleLayout({
             <ViewTransitionsProvider>
               <div className="storefront relative flex min-h-screen flex-col">
                 <Navbar locale={locale} user={navUser} />
-                <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
+                <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none"><PageSlot>{children}</PageSlot></main>
                 <Footer />
                 <CookieBanner initialConsent={consentCookie === 'accepted' || consentCookie === 'declined' ? consentCookie : null} />
                 <Suspense fallback={null}>
@@ -68,6 +69,7 @@ export default async function LocaleLayout({
                   mobileOffset={{ bottom: 'calc(1rem + var(--buy-bar-h, 0px))' }}
                   toastOptions={{
                     className: '!rounded-none !border !border-gold/30 !bg-card !text-foreground !text-base !shadow-[var(--shadow-lux)]',
+                    classNames: { actionButton: '!h-auto !rounded-none !bg-transparent !px-2 !py-1 !text-base !text-gold !underline !underline-offset-4' },
                   }}
                 />
               </div>

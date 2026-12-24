@@ -117,6 +117,44 @@ test.describe('TEST 4 — Product page + add to cart + persist', () => {
   })
 })
 
+test.describe('TEST 4b — Cart kept from an earlier visit', () => {
+  test('takes over the current price and lets go of a sold piece', async ({ page }) => {
+    await page.goto('/ru/catalog')
+    await page.waitForLoadState('networkidle')
+    const cards = page.getByTestId('product-card')
+    if ((await cards.count()) === 0) {
+      test.skip()
+      return
+    }
+    await cards.first().click()
+    await page.getByTestId('add-to-cart').click()
+
+    // Age the cart: an old price, and a second piece the shop does not have
+    const price = await page.evaluate(() => {
+      const cart = JSON.parse(localStorage.getItem('cart-storage')!)
+      const [item] = cart.state.items
+      cart.state.items = [
+        { ...item, priceEur: 1 },
+        { ...item, product: { ...item.product, id: crypto.randomUUID() } },
+      ]
+      localStorage.setItem('cart-storage', JSON.stringify(cart))
+      return item.priceEur as number
+    })
+
+    await page.goto('/ru/cart')
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cart-storage')!).state.items.map((i: { priceEur: number }) => i.priceEur)))
+      .toEqual([price])
+    await expect(page.getByTestId('cart-item')).toHaveCount(1)
+  })
+
+  test('an empty cart leads to the catalogue, not to a checkout form', async ({ page }) => {
+    await page.goto('/ru/checkout')
+    await expect(page.getByRole('main').locator('a[href$="/catalog"]')).toBeVisible()
+    await expect(page.locator('input[name="firstName"]')).toHaveCount(0)
+  })
+})
+
 test.describe('TEST 5 — Checkout flow (no real payment)', () => {
   test('checkout page renders with payment section and submit button', async ({ page }) => {
     await page.goto('/ru/catalog')

@@ -11,6 +11,7 @@ import { formatPrice, getPriceForRegion } from '@/lib/getPriceForRegion'
 import { getExchangeRates } from '@/lib/exchangeRates'
 import { getCookieRegion, getRegionFromHeaders, REGION_CURRENCIES } from '@/lib/region'
 import { PhotoGallery } from '@/components/product/PhotoGallery'
+import { formatSize } from '@/lib/formatSize'
 import { formatYear } from '@/lib/formatYear'
 import { AddToCartButton } from '@/components/product/AddToCartButton'
 import { ViewTracker } from '@/components/product/ViewTracker'
@@ -190,7 +191,7 @@ export default async function ProductPage({
     { label: t('year'), value: product.year_circa ? formatYear(product.year_circa, locale, true) : null },
     { label: t('country'), value: country },
     { label: t('material'), value: product.material ? material : null },
-    { label: t('size'), value: product.size },
+    { label: t('size'), value: formatSize(product.size, locale) },
     { label: catalog('filters.category'), value: categoryName || null },
   ].filter((spec): spec is { label: string; value: string } => Boolean(spec.value))
 

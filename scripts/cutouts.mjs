@@ -1,7 +1,8 @@
 /* eslint-disable security/detect-non-literal-fs-filename, security/detect-object-injection -- run by hand, over the shop's own photos */
 // Cuts new pieces out of their main photos for the shop's shelves. Needs a Mac with Xcode: npm run cutouts
 // Look at the new files in public/cutouts afterwards. If one came out badly, set it to null in src/lib/cutouts.json
-// and delete the file: the shop then shows the photo itself.
+// and delete the file: the shop then shows the photo itself. A piece cut by hand, or out of another of its photos, can be
+// saved under the main photo's name, with its size in cutouts.json.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

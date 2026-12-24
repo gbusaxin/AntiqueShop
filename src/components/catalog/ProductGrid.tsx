@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Link } from '@/i18n/navigation'
 import { ProductCard, type ProductCardItem } from '@/components/ProductCard'
 import { SkeletonCard } from '@/components/ui/SkeletonCard'
 import type { Locale } from '@/types'
@@ -17,6 +18,7 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 export function ProductGrid({ products, locale, total, loading }: ProductGridProps) {
   const t = useTranslations('catalog')
+  const tHome = useTranslations('home')
   if (loading) {
     return (
       <div className="shelves">
@@ -34,8 +36,9 @@ export function ProductGrid({ products, locale, total, loading }: ProductGridPro
       {/* Pieces are set down once on mount (.set-down in globals.css); on a filter change the ones that stay glide
           to their new places, the ones that leave fade, and the new ones are set down */}
       {!products.length ? (
-        <div className="border-y border-gold/20 py-24">
-          <p className="heading-display max-w-md text-3xl text-muted-foreground">{t('noResults')}</p>
+        <div className="border-t border-gold/20 py-10 md:py-16">
+          <p className="heading-display max-w-2xl text-3xl md:text-5xl">{t('noResults')}</p>
+          <Link href="/catalog" className="btn-lux mt-8">{tHome('footerFullCatalog')}</Link>
         </div>
       ) : (
         <div data-testid="products-grid" className="shelves">

@@ -6,8 +6,12 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link, useRouter } from '@/i18n/navigation'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { Link } from '@/i18n/navigation'
 import { CHECKOUT_FORM_KEY, useCartStore } from '@/store/cartStore'
+import { useCartHydrated } from '@/store/useStoreHydrated'
+import { EmptyCart } from '@/components/cart/EmptyCart'
+import { useFreshCart } from '@/components/cart/useFreshCart'
 import { useRegionStore } from '@/store/regionStore'
 import {
   getPaymentMethodsForRegion,
@@ -118,8 +122,9 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
   const errorsT = useTranslations('checkout.errors')
   const hintsT = useTranslations('checkout.methodHints')
   const paymentT = useTranslations('payment')
-  const router = useRouter()
   const { items, totalEur } = useCartStore()
+  const hydrated = useCartHydrated()
+  const refreshCart = useFreshCart(locale)
   const { region: storeRegion } = useRegionStore()
 
   const {
@@ -250,12 +255,15 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
       }
       const code = CHECKOUT_ERRORS.find((c) => c === json.error) ?? 'server_error'
       setSubmitError(code)
-      if (code === 'price_changed' || code === 'not_available') router.refresh()
+      if (code === 'price_changed' || code === 'not_available') await refreshCart()
     } catch {
       setSubmitError('network')
     }
     setSubmitting(false)
   }
+
+  if (!hydrated) return null
+  if (!items.length) return <EmptyCart locale={locale} />
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,42rem)_24rem] lg:justify-between">
@@ -351,7 +359,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                 onClick={goToStep2}
                 className="btn-lux mt-2 !min-h-14"
               >
-                {t('continueToPayment')} →
+                {t('continueToPayment')} <ArrowRight size={18} aria-hidden="true" />
               </button>
             </motion.div>
           )}
@@ -447,7 +455,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                   }}
                   className="btn-ghost"
                 >
-                  ← {commonT('back')}
+                  <ArrowLeft size={18} aria-hidden="true" /> {commonT('back')}
                 </button>
                 <button
                   type="submit"

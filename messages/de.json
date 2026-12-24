@@ -4,7 +4,7 @@
     "footerFullCatalog": "Gesamter Katalog",
     "footerRegion": "Region",
     "pieces": "{count, plural, one {# Stück} other {# Stücke}}",
-    "priceFrom": "ab {price}"
+    "priceFrom": "{count, plural, =1 {für} other {ab}} {price}"
   },
   "nav": {
     "home": "Startseite",
@@ -138,7 +138,10 @@
     "quantity": "Menge",
     "continueShopping": "Weiter einkaufen",
     "emptyDescription": "Entdecken Sie außergewöhnliche Antiquitäten in unserer Kollektion",
-    "acceptedPayments": "Akzeptierte Zahlungsmethoden"
+    "acceptedPayments": "Akzeptierte Zahlungsmethoden",
+    "removed": "Aus dem Warenkorb entfernt",
+    "sold": "Bereits verkauft und aus dem Warenkorb entfernt: {name}",
+    "repriced": "Der Preis hat sich geändert: {name}"
   },
   "checkout": {
     "title": "Kasse",
@@ -228,9 +231,9 @@
     "errors": {
       "invalid_request": "Bitte prüfen Sie Ihre Bestelldaten und versuchen Sie es erneut.",
       "method_unavailable": "Diese Zahlungsart ist für das gewählte Land nicht verfügbar. Bitte wählen Sie eine andere.",
-      "not_available": "Eines der Stücke wurde soeben verkauft. Bitte prüfen Sie Ihren Warenkorb.",
+      "not_available": "Eines der Stücke wurde soeben verkauft, wir haben es aus Ihrer Bestellung entfernt. Bitte prüfen Sie, was übrig ist.",
       "reserved": "Dieses Stück wird gerade von einem anderen Sammler gekauft. Bitte versuchen Sie es in einer halben Stunde erneut oder kontaktieren Sie uns.",
-      "price_changed": "Der Preis hat sich geändert. Bitte laden Sie die Seite neu und prüfen Sie Ihre Bestellung.",
+      "price_changed": "Der Preis hat sich geändert, die Summe ist bereits aktualisiert. Bitte prüfen Sie sie und bestellen Sie erneut.",
       "not_configured": "Die Online-Zahlung ist vorübergehend nicht verfügbar. Schreiben Sie uns – wir wickeln die Bestellung persönlich ab.",
       "provider_error": "Der Zahlungsanbieter antwortet nicht. Bitte versuchen Sie es erneut oder wählen Sie eine andere Zahlungsart.",
       "server_error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es in einer Minute erneut.",
@@ -531,7 +534,8 @@
     "search": "Suchen",
     "item": "Objekt",
     "backToHome": "Zur Startseite",
-    "tryAgain": "Erneut versuchen"
+    "tryAgain": "Erneut versuchen",
+    "undo": "Rückgängig"
   },
   "blog": {
     "title": "Journal",
@@ -571,7 +575,8 @@
     "remove": "Von der Merkliste entfernen",
     "unavailable": "Nicht mehr verfügbar",
     "clear": "Liste leeren",
-    "recentlyViewed": "Zuletzt angesehen"
+    "recentlyViewed": "Zuletzt angesehen",
+    "cleared": "Liste geleert"
   },
   "seo": {
     "homeTitle": "VintagEmpire — Antiquitäten: Porzellan, Kristall, Zinn & Kunst",

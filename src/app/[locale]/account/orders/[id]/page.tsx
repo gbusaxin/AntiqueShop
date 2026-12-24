@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { ArrowLeft } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabaseServer'
 import { formatPrice } from '@/lib/getPriceForRegion'
@@ -60,7 +61,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ l
           </>
         }
       >
-        <Link href="/account/orders" className="link-lux mt-4 inline-block">← {t('title')}</Link>
+        <Link href="/account/orders" className="link-lux mt-4 inline-flex items-center gap-2"><ArrowLeft size={16} aria-hidden="true" /> {t('title')}</Link>
       </PageHeader>
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 md:pt-14 lg:px-8">
         <div className="grid gap-8 md:grid-cols-2">

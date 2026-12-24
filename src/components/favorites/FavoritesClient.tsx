@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Link } from '@/i18n/navigation'
 import { ProductCard, type ProductCardItem } from '@/components/ProductCard'
+import { RecentlyViewed } from '@/components/favorites/RecentlyViewed'
 import { Piece } from '@/components/ui/Piece'
 import { SkeletonCard } from '@/components/ui/SkeletonCard'
 import { createClient } from '@/lib/supabase'
@@ -20,9 +22,11 @@ const EASE = [0.22, 1, 0.36, 1] as const
 export function FavoritesClient({ locale }: { locale: Locale }) {
   const t = useTranslations('favorites')
   const tHome = useTranslations('home')
+  const tCommon = useTranslations('common')
   const hydrated = useCollectionHydrated()
   const favorites = useCollectionStore((s) => s.favorites)
   const removeFavorite = useCollectionStore((s) => s.removeFavorite)
+  const replaceFavorites = useCollectionStore((s) => s.replaceFavorites)
   const clearFavorites = useCollectionStore((s) => s.clearFavorites)
   // ids confirmed as still for sale; null = not checked yet (or the check failed → trust the snapshot)
   const [availableIds, setAvailableIds] = useState<Set<string> | null>(null)
@@ -59,18 +63,26 @@ export function FavoritesClient({ locale }: { locale: Locale }) {
 
   if (!favorites.length) {
     return (
-      <div className="cat-fade py-10 md:py-16">
-        <p className="heading-display text-3xl md:text-5xl">{t('empty')}</p>
-        <p className="mt-4 max-w-md text-lg leading-snug text-muted-foreground">{t('emptyHint')}</p>
-        <Link href="/catalog" className="btn-lux mt-8">{tHome('footerFullCatalog')}</Link>
+      <div className="cat-fade">
+        <div className="py-10 md:py-16">
+          <p className="heading-display text-3xl md:text-5xl">{t('empty')}</p>
+          <p className="mt-4 max-w-md text-lg leading-snug text-muted-foreground">{t('emptyHint')}</p>
+          <Link href="/catalog" className="btn-lux mt-8">{tHome('footerFullCatalog')}</Link>
+        </div>
+        <RecentlyViewed locale={locale} />
       </div>
     )
+  }
+
+  const clear = () => {
+    clearFavorites()
+    toast(t('cleared'), { duration: 8000, action: { label: tCommon('undo'), onClick: () => replaceFavorites(favorites) } })
   }
 
   return (
     <div>
       <div className="mb-4 flex justify-end">
-        <button type="button" onClick={clearFavorites} className="link-lux py-2 text-muted-foreground transition-colors hover:text-foreground">
+        <button type="button" onClick={clear} className="link-lux py-2 text-muted-foreground transition-colors hover:text-foreground">
           {t('clear')}
         </button>
       </div>
