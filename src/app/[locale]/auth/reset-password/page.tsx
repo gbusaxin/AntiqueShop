@@ -90,8 +90,7 @@ export default function ResetPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <p className="font-display text-3xl font-medium tracking-wide text-foreground">Vintag<span className="italic text-gold">Empire</span></p>
-          <h1 className="heading-display mt-3 text-4xl text-foreground">{t('title')}</h1>
+          <h1 className="heading-display text-4xl text-foreground">{t('title')}</h1>
         </div>
         {status === 'checking' && <p role="status" className="text-sm text-muted-foreground">{t('checking')}</p>}
         {status === 'invalid' && (

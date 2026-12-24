@@ -7,8 +7,8 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useRouter } from '@/i18n/navigation'
-import { useCartStore } from '@/store/cartStore'
+import { Link, useRouter } from '@/i18n/navigation'
+import { CHECKOUT_FORM_KEY, useCartStore } from '@/store/cartStore'
 import { useRegionStore } from '@/store/regionStore'
 import {
   getPaymentMethodsForRegion,
@@ -128,6 +128,8 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
     handleSubmit,
     watch,
     setValue,
+    getValues,
+    reset,
     formState: { errors },
     trigger,
   } = useForm<FormData>({
@@ -163,12 +165,30 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
     })
   }, [])
 
-  // A new shipping country can rule out the method picked before (Klarna, SEPA, YooKassa)
+  // The first method (card) is picked in advance; a new shipping country can also rule out the one
+  // picked before (Klarna, SEPA, YooKassa)
   useEffect(() => {
-    if (selectedMethod && !methodIds.split(',').includes(selectedMethod)) {
-      setValue('paymentMethodId', '', { shouldValidate: false })
-    }
+    const ids = methodIds.split(',')
+    if (!ids.includes(selectedMethod)) setValue('paymentMethodId', ids[0], { shouldValidate: false })
   }, [methodIds, selectedMethod, setValue])
+
+  // A reload, or coming back from the payment page, doesn't lose what the buyer typed
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(CHECKOUT_FORM_KEY)
+      if (saved) reset({ ...getValues(), ...JSON.parse(saved) })
+    } catch {
+      // Storage blocked or unreadable: start with an empty form
+    }
+    const { unsubscribe } = watch((values) => {
+      try {
+        sessionStorage.setItem(CHECKOUT_FORM_KEY, JSON.stringify(values))
+      } catch {
+        // Storage blocked: the form simply isn't kept
+      }
+    })
+    return unsubscribe
+  }, [getValues, reset, watch])
   const showState = STATE_COUNTRIES.includes(watchedCountry)
 
   const localeStr = locale === 'ru' ? 'ru-RU' : locale === 'de' ? 'de-DE' : 'en-GB'
@@ -246,10 +266,10 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <div
                 className={`flex h-7 w-7 items-center justify-center border text-[0.6875rem] font-medium transition-colors ${
                   s === step
-                    ? 'border-primary bg-primary/10 text-foreground'
+                    ? 'border-gold bg-gold/10 text-foreground'
                     : s < step
-                    ? 'border-primary/60 bg-primary/5 text-muted-foreground'
-                    : 'border-primary/20 text-muted-foreground'
+                    ? 'border-gold/60 bg-gold/5 text-muted-foreground'
+                    : 'border-gold/20 text-muted-foreground'
                 }`}
               >
                 {s}
@@ -257,7 +277,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <span className={`smallcaps ${s === step ? 'text-foreground' : 'text-muted-foreground'}`}>
                 {s === 1 ? cartT('shipping') : t('paymentStep')}
               </span>
-              {s < 2 && <div className="h-px w-8 bg-primary/15" />}
+              {s < 2 && <div className="h-px w-8 bg-gold/15" />}
             </div>
           ))}
         </div>
@@ -314,12 +334,12 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                       // The radio itself is visually hidden, so the card carries the focus ring (WCAG 2.4.7)
                       className={`flex cursor-pointer flex-col gap-1 border p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold ${
                         deliveryMethod === opt.value
-                          ? 'border-gold bg-primary/5'
-                          : 'border-primary/20 hover:border-primary/35'
+                          ? 'border-gold bg-gold/5'
+                          : 'border-gold/20 hover:border-gold/35'
                       }`}
                     >
                       <input type="radio" value={opt.value} {...register('deliveryMethod')} className="sr-only" />
-                      <span className="text-xs text-foreground">{opt.label}</span>
+                      <span className="text-sm text-foreground">{opt.label}</span>
                       <span className="text-[0.6875rem] text-muted-foreground">{opt.time}</span>
                     </label>
                   ))}
@@ -329,7 +349,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
               <button
                 type="button"
                 onClick={goToStep2}
-                className="mt-2 flex items-center justify-center border border-primary/40 bg-primary/10 py-4 smallcaps text-foreground transition-colors hover:bg-primary/20"
+                className="mt-2 flex items-center justify-center border border-gold/40 bg-gold/10 py-4 smallcaps text-foreground transition-colors hover:bg-gold/20"
               >
                 {t('continueToPayment')} →
               </button>
@@ -362,7 +382,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                       <label
                         key={method.id}
                         className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-gold ${
-                          checked ? 'border-gold/60 bg-gold/[0.04]' : 'border-primary/20 hover:border-primary/40'
+                          checked ? 'border-gold/60 bg-gold/[0.04]' : 'border-gold/20 hover:border-gold/40'
                         }`}
                       >
                         <input
@@ -382,7 +402,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                           />
                         </span>
                         <span className="flex flex-col gap-1">
-                          <span className={`text-xs ${checked ? 'text-foreground' : 'text-muted-foreground'}`}>
+                          <span className={`text-sm ${checked ? 'text-foreground' : 'text-muted-foreground'}`}>
                             {paymentT(METHOD_LABEL_KEYS.get(method.id) ?? method.id)}
                           </span>
                           {hint && checked && (
@@ -401,7 +421,24 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                 )}
               </div>
 
-              <div className="flex gap-3">
+              {/* Phones: the order summary comes after the button, so the amount is repeated before it */}
+              <div className="border-t border-gold/15 pt-4 lg:hidden">
+                <p className="flex items-baseline justify-between">
+                  <span className="smallcaps text-muted-foreground">{cartT('total')}</span>
+                  <span className="font-serif text-xl text-foreground">{formatPrice(totalEur, 'EUR', localeStr)}</span>
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">{t('shipping_note')}</p>
+              </div>
+
+              {/* New tab, so the buyer stays on this step */}
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {t.rich('termsNote', {
+                  terms: (chunks) => <Link href="/legal/offer" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">{chunks}</Link>,
+                  privacy: (chunks) => <Link href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">{chunks}</Link>,
+                })}
+              </p>
+
+              <div className="flex flex-col-reverse gap-3 sm:flex-row">
                 <button
                   type="button"
                   onClick={() => {
@@ -427,7 +464,7 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
       </div>
 
       <div className="lg:sticky lg:top-24 h-fit">
-        <div className="border border-primary/15 p-6">
+        <div className="border border-gold/15 p-6">
           <p className="mb-5 font-serif text-base text-foreground">{t('orderSummary')}</p>
           <div className="space-y-3">
             {items.map((item) => (
@@ -449,18 +486,18 @@ export function CheckoutForm({ locale, paymentAvailability }: CheckoutFormProps)
                     <p className="text-[0.6875rem] text-muted-foreground">×{item.quantity}</p>
                   </div>
                 </div>
-                <p className="shrink-0 text-xs text-foreground">
+                <p className="shrink-0 text-sm text-foreground">
                   {formatPrice(item.priceEur * item.quantity, 'EUR', localeStr)}
                 </p>
               </div>
             ))}
           </div>
-          <div className="mt-5 space-y-2 border-t border-primary/10 pt-4 text-xs">
+          <div className="mt-5 space-y-2 border-t border-gold/10 pt-4 text-sm">
             <div className="flex justify-between text-muted-foreground">
               <span>{cartT('subtotal')}</span>
               <span>{formatPrice(totalEur, 'EUR', localeStr)}</span>
             </div>
-            <div className="flex justify-between border-t border-primary/10 pt-2">
+            <div className="flex justify-between border-t border-gold/10 pt-2">
               <span className="smallcaps text-muted-foreground">{cartT('total')}</span>
               <span className="font-serif text-base text-foreground">
                 {formatPrice(totalEur, 'EUR', localeStr)}

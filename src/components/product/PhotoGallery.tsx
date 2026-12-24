@@ -97,7 +97,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
               alt=""
               fill
               sizes="(max-width: 640px) 80vw, (max-width: 1024px) 90vw, 55vw"
-              className="object-contain p-[7%]"
+              className="object-contain"
             />
           )}
           <Image
@@ -107,7 +107,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
             fill
             // Real width on phones is the screen minus page padding and the frame's inset
             sizes="(max-width: 640px) 80vw, (max-width: 1024px) 90vw, 55vw"
-            className={`object-contain p-[7%] ${previous !== null ? 'cat-photo-in' : ''}`}
+            className={`object-contain ${previous !== null ? 'cat-photo-in' : ''}`}
             onAnimationEnd={() => setPrevious(null)}
             priority={selected === 0}
             // The first photo is the page's LCP element: fetch it ahead of scripts and other images
@@ -127,7 +127,7 @@ export function PhotoGallery({ images, alt, productId }: PhotoGalleryProps) {
                     alt=""
                     fill
                     sizes="(max-width: 768px) 260vw, 130vw"
-                    className="object-contain p-[7%]"
+                    className="object-contain"
                   />
                 )}
               </div>

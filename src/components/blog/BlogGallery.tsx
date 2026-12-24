@@ -10,7 +10,7 @@ export async function BlogGallery({ images, title, locale }: { images: string[];
       <div className="grid gap-6 sm:grid-cols-2">
         {images.map((image, index) => (
           <figure key={`${image}-${index}`} className={index === 0 ? 'min-w-0 sm:col-span-2' : 'min-w-0'}>
-            <div className={`relative overflow-hidden bg-primary/5 ${index === 0 ? 'aspect-[4/3] sm:aspect-[16/9]' : 'aspect-[4/3]'}`}>
+            <div className={`relative overflow-hidden bg-gold/5 ${index === 0 ? 'aspect-[4/3] sm:aspect-[16/9]' : 'aspect-[4/3]'}`}>
               <Image
                 src={image}
                 alt={t('imageAlt', { title, number: index + 1 })}

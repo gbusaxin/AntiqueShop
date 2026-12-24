@@ -138,7 +138,7 @@ export function CountryCombobox({ value, onChange, error }: Props) {
               onMouseEnter={() => setActiveIndex(index)}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => select(country.code)}
-              className={`flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm text-foreground ${index === activeIndex ? 'bg-primary/10' : 'hover:bg-primary/5'}`}
+              className={`flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm text-foreground ${index === activeIndex ? 'bg-gold/10' : 'hover:bg-gold/5'}`}
             >
               <Check aria-hidden="true" className={`h-4 w-4 shrink-0 ${country.code === value ? 'opacity-100' : 'opacity-0'}`} />
               <span className="flex-1">{country.name}</span>

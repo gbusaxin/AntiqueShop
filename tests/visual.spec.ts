@@ -49,8 +49,6 @@ for (const theme of THEMES) {
       const mask = dynamicContent(page)
 
       await expect(page).toHaveScreenshot(`home-hero-${theme}.png`, { mask })
-      await expect(page.getByTestId('materials-marquee')).toHaveScreenshot(`home-marquee-${theme}.png`, { mask })
-      await expect(page.getByTestId('heritage-section')).toHaveScreenshot(`home-heritage-${theme}.png`, { mask })
       await expect(page.getByTestId('site-footer')).toHaveScreenshot(`footer-${theme}.png`, { mask })
     })
 

@@ -71,7 +71,6 @@ export default async function BlogArticlePage({ params }: ArticlePageProps) {
             <ArrowLeft size={16} aria-hidden="true" /> {t('backToBlog')}
           </Link>
           <header>
-            <p className="mb-5 smallcaps text-[var(--fg-muted)]">{t('eyebrow')}</p>
             <h1 className="heading-display break-words text-5xl sm:text-6xl lg:text-7xl">{title}</h1>
             <time dateTime={date} className="mt-6 block text-sm text-[var(--fg-muted)]">{blogDate(date, locale)}</time>
             {excerpt && <p className="mt-8 break-words font-serif text-xl leading-relaxed text-[var(--fg-muted)] sm:text-2xl">{excerpt}</p>}
@@ -79,7 +78,7 @@ export default async function BlogArticlePage({ params }: ArticlePageProps) {
               <ul aria-label={t('tags')} className="mt-6 flex flex-wrap gap-3">
                 {post.tags.map((tag, index) => (
                   <li key={`${tag}-${index}`} className="max-w-full">
-                    <Link href={blogListHref(1, tag)} locale={locale} className="inline-block break-words border border-primary/25 px-3 py-1.5 text-xs transition-colors hover:bg-primary/10">{tag}</Link>
+                    <Link href={blogListHref(1, tag)} locale={locale} className="inline-block break-words border border-gold/25 px-3 py-1.5 text-xs transition-colors hover:bg-gold/10">{tag}</Link>
                   </li>
                 ))}
               </ul>
@@ -87,10 +86,10 @@ export default async function BlogArticlePage({ params }: ArticlePageProps) {
           </header>
         </div>
         <BlogGallery images={post.images} title={title} locale={locale} />
-        <div className="mx-auto mt-12 max-w-3xl border-t border-primary/20 pt-10 sm:mt-16 sm:pt-12 [&>div]:text-base [&>div]:leading-8 [&_blockquote]:font-serif [&_blockquote]:text-xl [&_h1]:text-3xl [&_h2]:text-3xl [&_h3]:text-2xl [&_h4]:text-xl [&_h5]:text-lg [&_h6]:text-base [&_pre]:text-sm">
+        <div className="mx-auto mt-12 max-w-3xl border-t border-gold/20 pt-10 sm:mt-16 sm:pt-12 [&>div]:text-base [&>div]:leading-8 [&_blockquote]:font-serif [&_blockquote]:text-xl [&_h1]:text-3xl [&_h2]:text-3xl [&_h3]:text-2xl [&_h4]:text-xl [&_h5]:text-lg [&_h6]:text-base [&_pre]:text-sm">
           <ContentText content={localizedBlog(post, locale, 'content')} />
         </div>
-        <footer className="mx-auto mt-16 max-w-3xl border-t border-primary/20 pt-8">
+        <footer className="mx-auto mt-16 max-w-3xl border-t border-gold/20 pt-8">
           <Link href="/blog" locale={locale} className="inline-flex items-center gap-2 text-sm underline underline-offset-4 hover:text-gold">
             <ArrowLeft size={16} aria-hidden="true" /> {t('allArticles')}
           </Link>

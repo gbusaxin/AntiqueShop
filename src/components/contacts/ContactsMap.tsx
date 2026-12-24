@@ -20,7 +20,7 @@ export function ContactsMap({ settings }: { settings: ContactMapSettings; locale
 
   return (
     <div className="space-y-3">
-      <div role="region" aria-label={t('label')} className="relative z-0 overflow-hidden border border-primary/15">
+      <div role="region" aria-label={t('label')} className="relative z-0 overflow-hidden border border-gold/15">
         <LeafletMap {...settings} />
       </div>
       <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">

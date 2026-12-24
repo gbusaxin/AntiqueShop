@@ -55,5 +55,6 @@ export function validatePriceDeviation(
 }
 
 export function formatPrice(amount: number, currency: string, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount)
+  // Whole prices without the empty cents: "100 €", not "100,00 €"
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, ...(Number.isInteger(amount) && { minimumFractionDigits: 0 }) }).format(amount)
 }

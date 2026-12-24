@@ -18,6 +18,9 @@ interface CartState {
   clearCart: () => void
 }
 
+/** What the buyer typed at checkout, kept for this tab only (sessionStorage) until the order is placed */
+export const CHECKOUT_FORM_KEY = 'checkout-form'
+
 /** Every piece is one of a kind: checkout accepts exactly one of each */
 export const MAX_QUANTITY = 1
 
@@ -60,7 +63,15 @@ export const useCartStore = create<CartState>()(
           )
           return { items, ...getTotals(items) }
         }),
-      clearCart: () => set({ items: [], totalEur: 0, totalItems: 0 }),
+      // Called once the order is placed
+      clearCart: () => {
+        try {
+          sessionStorage.removeItem(CHECKOUT_FORM_KEY)
+        } catch {
+          // Storage blocked: nothing was kept either
+        }
+        set({ items: [], totalEur: 0, totalItems: 0 })
+      },
     }),
     {
       name: 'cart-storage',

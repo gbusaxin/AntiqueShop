@@ -6,7 +6,6 @@ import { useRegionStore } from '@/store/regionStore'
 import { REGION_CURRENCIES } from '@/lib/region'
 import type { Region } from '@/types'
 import { OPEN_COOKIE_SETTINGS } from '@/components/CookieBanner'
-import { Crest } from '@/components/ui/Crest'
 
 const REGIONS: { value: Region; currency: string }[] = [
   { value: 'EU', currency: REGION_CURRENCIES.EU },
@@ -30,53 +29,32 @@ export function Footer() {
   const tRegion = useTranslations('region')
   const tCookie = useTranslations('cookie')
 
-  const linkClass = 'link-lux text-foreground/80 transition-colors hover:text-foreground'
+  const linkClass = 'link-lux'
 
   return (
-    <footer data-testid="site-footer" className="border-t border-foreground/15 bg-deep text-muted-foreground">
-      <div className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="flex flex-col items-start gap-6 sm:flex-row lg:col-span-5">
-            <Crest size={128} legend={`VintagEmpire · ${t('city')} · MCMLXXXVII`} />
-            <div>
-              <p className="font-display text-3xl text-foreground">
-                Vintag<span className="italic">Empire</span>
-              </p>
-              <p className="mt-4 max-w-sm text-[1.0625rem] leading-relaxed">
-                {t('footerDescription')}
-              </p>
-              <p className="label-caps mt-6">{t('city')} · {t('established', { year: 1987 })}</p>
-            </div>
-          </div>
-
-          <div className="lg:col-span-3">
-            <p className="label-caps mb-5 border-b border-foreground/15 pb-3">{t('footerCollection')}</p>
-            <ul className="space-y-3 text-[1.0625rem]">
-              <li><Link href="/catalog" className={linkClass}>{t('footerFullCatalog')}</Link></li>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-4">
-            <p className="label-caps mb-5 border-b border-foreground/15 pb-3">{t('footerInformation')}</p>
-            <ul className="space-y-3 text-[1.0625rem]">
-              <li><Link href="/about" className={linkClass}>{t('footerAbout')}</Link></li>
-              <li><Link href="/contacts" className={linkClass}>{tNav('contacts')}</Link></li>
-              <li><a href="mailto:gbusaxin@gmail.com" className={`break-all ${linkClass}`}>gbusaxin@gmail.com</a></li>
-              <li><Link href="/legal/privacy" className={linkClass}>{tLegal('privacy.title')}</Link></li>
-              <li><Link href="/legal/offer" className={linkClass}>{tLegal('offer.title')}</Link></li>
-            </ul>
-          </div>
+    <footer data-testid="site-footer" className="band-brand">
+      <div className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 md:pt-20 lg:px-8">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
+          <p className="heading-display text-[clamp(2.75rem,12vw,4.5rem)]">VintagEmpire</p>
+          <ul className="grid gap-x-12 gap-y-3 text-[1.125rem] sm:grid-cols-2">
+            <li><Link href="/catalog" className={linkClass}>{tNav('catalog')}</Link></li>
+            <li><Link href="/about" className={linkClass}>{tNav('about')}</Link></li>
+            <li><Link href="/contacts" className={linkClass}>{tNav('contacts')}</Link></li>
+            <li><a href="mailto:gbusaxin@gmail.com" className={`break-all ${linkClass}`}>gbusaxin@gmail.com</a></li>
+            <li><Link href="/legal/offer" className={linkClass}>{tLegal('offer.title')}</Link></li>
+            <li><Link href="/legal/privacy" className={linkClass}>{tLegal('privacy.title')}</Link></li>
+          </ul>
         </div>
 
-        <div className="mt-20 flex flex-col gap-5 border-t border-foreground/15 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-5 border-t border-foreground/15 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <p data-visual="dynamic" className="num text-[0.9375rem]">
-              © {new Date().getFullYear()} VintagEmpire. {t('footerRights')}
+              © {new Date().getFullYear()} VintagEmpire
             </p>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS))}
-              className="link-lux min-h-6 text-[0.9375rem] text-foreground/80 hover:text-foreground"
+              className="link-lux min-h-6 text-[0.9375rem]"
             >
               {tCookie('footerLink')}
             </button>

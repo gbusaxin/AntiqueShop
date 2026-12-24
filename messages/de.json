@@ -1,21 +1,10 @@
 {
   "home": {
-    "featured": "Ausgewählte Stücke",
-    "heritageEyebrow": "Unser Erbe",
-    "heritageTitle": "Jahrzehnte der Suche nach außergewöhnlichen Objekten",
-    "heritageFirst": "VintagEmpire wurde 1987 im Herzen Wiens gegründet und widmet sich seit Jahrzehnten der Suche und Authentifizierung feinster Antiquitäten aus Europa und darüber hinaus. Jedes Stück unserer Sammlung wird wegen seiner historischen Bedeutung, seines künstlerischen Werts und seines hervorragenden Zustands ausgewählt.",
-    "heritageSecond": "Wir arbeiten direkt mit privaten Nachlässen, Auktionshäusern und Fachhändlern zusammen, um Ihnen Objekte mit nachgewiesener Herkunft anzubieten — Stücke, deren Geschichten so schön sind wie ihre Gestalt.",
-    "heritageLink": "Unsere Geschichte entdecken",
-    "heritageYears": "Jahre Erfahrung",
-    "footerDescription": "Seltene Antiquitäten von außergewöhnlicher Schönheit und belegter Herkunft, ausgewählt für anspruchsvolle Sammler.",
-    "footerCollection": "Kollektion",
+    "featured": "Neu eingetroffen",
     "footerFullCatalog": "Gesamter Katalog",
-    "footerInformation": "Informationen",
-    "footerAbout": "Über das Geschäft",
-    "footerRights": "Alle Rechte vorbehalten.",
     "footerRegion": "Region",
-    "city": "Wien",
-    "established": "Seit {year}"
+    "pieces": "{count, plural, one {# Stück} other {# Stücke}}",
+    "priceFrom": "ab {price}"
   },
   "nav": {
     "home": "Startseite",
@@ -38,12 +27,13 @@
     "skipToContent": "Zum Hauptinhalt springen"
   },
   "hero": {
-    "title": "Seltene Antiquitäten von außergewöhnlicher Schönheit",
-    "subtitle": "Entdecken Sie eine sorgfältig kuratierte Sammlung von Stücken mit Geschichte, Charakter und bleibendem Wert.",
-    "ctaButton": "Kollektion entdecken"
+    "title": "Porzellan",
+    "titleRest": "alter deutscher Marken",
+    "subtitle": "Dazu Kristall, Zinn und Uhren. {count, plural, one {# Stück} other {# Stücke}} ab {price}, jedes nur einmal.",
+    "ctaButton": "Katalog öffnen"
   },
   "categories": {
-    "title": "Kategorien",
+    "title": "Was wir verkaufen",
     "porcelain": "Porzellan",
     "crystal": "Kristall",
     "silver": "Silber",
@@ -55,7 +45,7 @@
     "other": "Sonstiges"
   },
   "catalog": {
-    "title": "Antiquitätenkatalog",
+    "title": "Katalog",
     "filters": {
       "material": "Material",
       "country": "Land",
@@ -70,8 +60,6 @@
     "next": "Weiter",
     "pageOf": "Seite {page} von {total}",
     "searchPlaceholder": "Artikel suchen",
-    "description": "Entdecken Sie unsere sorgfältig zusammengestellte Sammlung seltener Antiquitäten aus ganz Europa.",
-    "eyebrow": "Unsere Kollektion",
     "categoryNotFound": "Kategorie nicht gefunden",
     "selectedCategory": "Kategorie: {name}",
     "clearCategoryFilter": "Kategoriefilter entfernen",
@@ -106,8 +94,7 @@
       "Brass": "Messing",
       "Enamel": "Emaillierter Stahl",
       "Polyresin": "Polyresin"
-    },
-    "lot": "Los"
+    }
   },
   "product": {
     "addToCart": "In den Warenkorb",
@@ -121,8 +108,7 @@
     "similarItems": "Ähnliche Artikel",
     "title": "Objekt",
     "sku": "Art.-Nr. {sku}",
-    "circa": "um {year}",
-    "inCart": "Im Warenkorb",
+    "goToCart": "Zum Warenkorb",
     "decreaseQuantity": "Anzahl verringern",
     "increaseQuantity": "Anzahl erhöhen",
     "addedToCart": "Zum Warenkorb hinzugefügt",
@@ -153,7 +139,6 @@
     "remove": "Entfernen",
     "quantity": "Menge",
     "continueShopping": "Weiter einkaufen",
-    "eyebrow": "Ihre Auswahl",
     "emptyDescription": "Entdecken Sie außergewöhnliche Antiquitäten in unserer Kollektion",
     "decreaseQuantity": "Anzahl verringern",
     "increaseQuantity": "Anzahl erhöhen",
@@ -176,7 +161,8 @@
     },
     "shippingMethod": "Versandart",
     "paymentMethod": "Zahlungsart",
-    "placeOrder": "Bestellung aufgeben",
+    "placeOrder": "Zahlungspflichtig bestellen",
+    "termsNote": "Mit Ihrer Bestellung stimmen Sie unseren <terms>Verkaufsbedingungen</terms> zu. Wie wir mit Ihren Daten umgehen, steht in der <privacy>Datenschutzerklärung</privacy>.",
     "orderSummary": "Bestellübersicht",
     "success": {
       "title": "Bestellung bestätigt",
@@ -194,7 +180,6 @@
       "awaitingDescription": "Ihre Bank bearbeitet die Zahlung – das dauert meist einige Werktage. Das Stück ist für Sie reserviert; wir melden uns, sobald der Betrag eingegangen ist, und bereiten den Versand vor.",
       "pendingDescription": "Ihre Zahlung wird noch bearbeitet. Sobald sie eingeht, senden wir Ihnen eine Bestätigung per E-Mail."
     },
-    "eyebrow": "Sicher einkaufen",
     "paymentStep": "Bezahlung",
     "selectCountry": "Land auswählen…",
     "country_search": "Land suchen…",
@@ -409,8 +394,7 @@
     "mission": "Wir bewahren die Schönheit der Vergangenheit und bieten modernen Sammlern authentische Objekte.",
     "team": "Unser Team",
     "history": "Unsere Geschichte",
-    "contact": "Kontaktieren Sie uns",
-    "description": "Seit 1987 kuratieren wir außergewöhnliche Antiquitäten. Erfahren Sie mehr über unsere Geschichte und Werte."
+    "contact": "Kontaktieren Sie uns"
   },
   "contacts": {
     "title": "Kontakt",
@@ -426,7 +410,6 @@
       "submit": "Nachricht senden",
       "success": "Vielen Dank! Ihre Nachricht wurde gesendet.",
       "error": "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
-      "eyebrow": "Schreiben Sie uns",
       "successTitle": "Nachricht gesendet",
       "responseTime": "Wir antworten innerhalb eines Werktags.",
       "phoneOptional": "Telefon (optional)",
@@ -439,7 +422,6 @@
       },
       "itemPrefill": "Guten Tag! Ich interessiere mich für „{name}“ (Art.-Nr. {sku}). "
     },
-    "eyebrow": "Kontaktieren Sie uns",
     "details": "Kontaktdaten",
     "map": {
       "label": "Standort auf der Karte",
@@ -488,16 +470,12 @@
       "regions": "Regionen"
     }
   },
-  "currency": {
-    "converted": "≈ aus EUR umgerechnet",
-    "rateDate": "Kurs vom {date}"
-  },
   "cookie": {
     "message": "Wir verwenden Cookies, um Ihren Besuch angenehmer zu gestalten.",
     "accept": "Akzeptieren",
     "decline": "Ablehnen",
     "settings": "Einstellungen",
-    "disclosure": "Wir verwenden Cookies, um Ihr Einkaufserlebnis zu verbessern, Besuche zu analysieren und Inhalte anzupassen. Mit „Akzeptieren“ stimmen Sie der Verwendung gemäß unserer <privacy>Datenschutzerklärung</privacy> (DSGVO / 152-FZ) zu.",
+    "disclosure": "Notwendige Cookies sind immer aktiv. Für Statistik und Werbung brauchen wir Ihre Einwilligung. Siehe <privacy>Datenschutzerklärung</privacy>.",
     "alwaysOn": "Immer aktiv",
     "optional": "Optional",
     "hideDetails": "Details ausblenden",
@@ -562,7 +540,6 @@
   "blog": {
     "title": "Journal",
     "description": "Geschichten, Einblicke und Entdeckungen aus der Welt der Antiquitäten.",
-    "eyebrow": "Unser Journal",
     "postCount": "{count, plural, =0 {Keine Artikel} one {# Artikel} other {# Artikel}}",
     "filterTag": "Nach Thema filtern",
     "tagPlaceholder": "Thema eingeben",
@@ -592,7 +569,6 @@
   },
   "favorites": {
     "title": "Merkliste",
-    "eyebrow": "Ihre Auswahl",
     "empty": "Sie haben sich noch nichts gemerkt",
     "emptyHint": "Tippen Sie auf das Herz eines Objekts, um es hier zu speichern.",
     "add": "Zur Merkliste hinzufügen",
@@ -602,10 +578,10 @@
     "recentlyViewed": "Zuletzt angesehen"
   },
   "seo": {
-    "homeTitle": "VintagEmpire — Antiquitäten: Porzellan, Kristall, Silber & Kunst",
-    "homeDescription": "Antikes und Vintage-Porzellan, Kristall, Silber, Gemälde und Dekorationsobjekte mit Geschichte. Jedes Stück ein Unikat – mit ausführlichen Fotos und Beschreibung.",
+    "homeTitle": "VintagEmpire — Antiquitäten: Porzellan, Kristall, Zinn & Kunst",
+    "homeDescription": "Antikes und Vintage-Porzellan, Kristall, Zinn, Gemälde und Dekorationsobjekte mit Geschichte. Jedes Stück ein Unikat – mit ausführlichen Fotos und Beschreibung.",
     "catalogTitle": "Antiquitäten & Vintage kaufen",
-    "catalogDescription": "Antiquitäten und Vintage-Stücke kaufen: Porzellan, Kristall, Silber, Gemälde, Geschirr und Dekor. Jedes Stück ein Unikat, mit Fotos und Preis.",
+    "catalogDescription": "Antiquitäten und Vintage-Stücke kaufen: Porzellan, Kristall, Zinn, Gemälde, Geschirr und Dekor. Jedes Stück ein Unikat, mit Fotos und Preis.",
     "categoryTitle": "{category} – Antiquitäten & Vintage",
     "categoryDescription": "{category}: antike und Vintage-Unikate mit ausführlichen Fotos, Beschreibung, Preis und sicherer Online-Zahlung.",
     "pageSuffix": "Seite {page}",
@@ -617,7 +593,6 @@
     "productDescription": "{name}{details}. Echtes Unikat – {price}.",
     "soldTitle": "{name} (verkauft)",
     "breadcrumbHome": "Startseite",
-    "ogTagline": "Antiquitäten, Porzellan und Kunst mit Geschichte",
-    "ogEyebrow": "Antiquitätengeschäft"
+    "ogTagline": "Porzellan alter deutscher Marken"
   }
 }

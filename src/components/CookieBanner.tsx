@@ -77,8 +77,8 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
         aria-label={t('footerLink')}
         className="hero-rise fixed bottom-0 left-0 right-0 z-[100] border-t border-gold/30 bg-card text-foreground"
       >
-        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-5 lg:px-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:items-center sm:justify-between">
             <div className="flex-1 pr-4">
               <p className="max-w-[68ch] text-sm leading-relaxed text-foreground">
                 {t.rich('disclosure', {
@@ -123,7 +123,7 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
                             <span className="label-caps !text-foreground">
                               {cat.name}
                             </span>
-                            <span className="text-xs italic text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {cat.always ? t('alwaysOn') : t('optional')}
                             </span>
                           </div>
@@ -139,7 +139,7 @@ export function CookieBanner({ initialConsent = null }: { initialConsent?: Conse
                 type="button"
                 aria-expanded={showDetails}
                 onClick={() => setShowDetails((v) => !v)}
-                className="mt-2 min-h-6 text-sm text-foreground underline decoration-gold/50 underline-offset-4 transition-colors hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="mt-1 min-h-6 text-sm sm:mt-2 text-foreground underline decoration-gold/50 underline-offset-4 transition-colors hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {showDetails ? t('hideDetails') : t('details')}
               </button>

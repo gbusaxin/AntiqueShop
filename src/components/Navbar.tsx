@@ -23,11 +23,12 @@ interface NavbarProps {
 
 function Wordmark() {
   return (
-    <span className="flex items-center gap-2 min-[360px]:gap-3">
-      <Crest size={34} draw />
+    <span className="flex min-h-9 items-center gap-3">
+      {/* The narrowest phones have room for the name or the mark, not both */}
+      <span className="max-[374px]:hidden"><Crest size={36} /></span>
       {/* A notch smaller on 320px phones so the wordmark and the header icons fit on one line */}
-      <span className="font-display text-[1.2rem] leading-none tracking-[0.01em] text-foreground min-[360px]:text-[1.4rem] xl:text-[1.55rem]">
-        Vintag<span className="italic">Empire</span>
+      <span className="heading-display text-[1.5rem] xl:text-[1.75rem]">
+        VintagEmpire
       </span>
     </span>
   )
@@ -44,18 +45,10 @@ export function Navbar({ locale, user }: NavbarProps) {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const [mounted, setMounted] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
   const reduceMotion = useReducedMotion()
 
   useEffect(() => { setMounted(true) }, [])
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   // Close the mobile sheet on navigation and lock page scroll while it is open
   useEffect(() => { setOpen(false) }, [pathname])
@@ -75,26 +68,21 @@ export function Navbar({ locale, user }: NavbarProps) {
     }
   }, [open])
 
-  const isActive = (href: string) => href === '/'
-    ? pathname === '/'
-    : pathname === href || pathname.startsWith(`${href}/`)
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   const navLinks = [
-    { href: '/', label: t('home') },
     { href: '/catalog', label: t('catalog') },
     { href: '/about', label: t('about') },
     { href: '/contacts', label: t('contacts') },
   ]
 
   const mobileLinks = [...navLinks, { href: '/favorites', label: t('favorites') }]
-  const iconButton = 'relative flex h-10 w-10 items-center justify-center text-foreground/80 transition-colors duration-300 hover:text-foreground'
+  const iconButton = 'relative flex h-10 w-10 items-center justify-center text-foreground transition-colors duration-300 hover:text-gold'
   const badge = 'num absolute right-0.5 top-0.5 min-w-[14px] text-center text-[0.75rem] font-semibold leading-none text-gold'
 
   return (
     <header
-      data-scrolled={scrolled}
-      data-menu={open}
-      className="header-bar fixed top-0 z-50 w-full"
+      className="band-brand fixed top-0 z-50 w-full"
       style={{ viewTransitionName: 'site-header' }}
       // The open mobile sheet covers the page, so close it once keyboard focus leaves the header (WCAG 2.4.11)
       onBlur={(event) => { if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
@@ -105,9 +93,6 @@ export function Navbar({ locale, user }: NavbarProps) {
       >
         {t('skipToContent')}
       </a>
-      {/* Opaque ground (no glass): reaches 8px above the header so the condensed state leaves no gap */}
-      <div aria-hidden="true" className="header-ground pointer-events-none absolute inset-x-0 -top-2 bottom-0 bg-background" />
-      <span aria-hidden="true" className="header-rule pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gold/25" />
       <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
         <TransitionLink href="/" className="group" aria-label="VintagEmpire">
           <Wordmark />
@@ -121,9 +106,7 @@ export function Navbar({ locale, user }: NavbarProps) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`link-lux smallcaps py-1.5 text-[1rem] transition-colors xl:text-[1.0625rem] duration-300 hover:text-foreground ${
-                  active ? 'font-medium text-foreground' : 'text-muted-foreground'
-                }`}
+                className={`link-lux py-1.5 text-[1.125rem] font-semibold`}
               >
                 {label}
               </TransitionLink>
@@ -142,9 +125,9 @@ export function Navbar({ locale, user }: NavbarProps) {
                   aria-label={t('switchLanguage', { language: l.toUpperCase() })}
                   aria-pressed={l === activeLocale}
                   onClick={() => router.replace(pathname, { locale: l })}
-                  className={`min-h-6 min-w-6 px-1.5 py-1 smallcaps transition-colors ${
+                  className={`min-h-6 min-w-6 px-1.5 py-1 text-[0.9375rem] font-medium uppercase transition-colors ${
                     l === activeLocale
-                      ? 'font-semibold text-gold'
+                      ? 'text-gold'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -231,7 +214,7 @@ export function Navbar({ locale, user }: NavbarProps) {
           ) : (
             <TransitionLink
               href="/auth/login"
-              className="btn-ghost ml-2 hidden !min-h-10 !px-5 !py-1.5 lg:inline-flex"
+              className="link-lux ml-3 hidden py-1.5 text-[1.125rem] font-semibold lg:inline"
             >
               {t('login')}
             </TransitionLink>
@@ -267,7 +250,7 @@ export function Navbar({ locale, user }: NavbarProps) {
               variants={{ show: { transition: { staggerChildren: 0.055, delayChildren: 0.18 } } }}
               className="flex max-h-[calc(100dvh-4.5rem)] min-h-[calc(100dvh-4.5rem)] flex-col overflow-y-auto px-6 py-8"
             >
-              {mobileLinks.map(({ href, label }, i) => (
+              {mobileLinks.map(({ href, label }) => (
                 <TransitionLink
                   key={href}
                   href={href}
@@ -275,13 +258,6 @@ export function Navbar({ locale, user }: NavbarProps) {
                   aria-current={isActive(href) ? 'page' : undefined}
                   className={`flex items-baseline gap-4 overflow-hidden border-b border-gold/15 py-4 ${isActive(href) ? 'text-gold' : 'text-foreground'}`}
                 >
-                  <motion.span
-                    aria-hidden="true"
-                    variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.6 } } }}
-                    className="num text-[0.6875rem] tracking-label text-muted-foreground"
-                  >
-                    {String(i + 1).padStart(2, '0')}
-                  </motion.span>
                   <motion.span
                     variants={{ hidden: { y: '110%' }, show: { y: 0, transition: { duration: 0.8, ease: EASE } } }}
                     className="heading-display block text-4xl"
@@ -310,8 +286,8 @@ export function Navbar({ locale, user }: NavbarProps) {
                         router.replace(pathname, { locale: l })
                         setOpen(false)
                       }}
-                      className={`min-h-10 min-w-10 smallcaps ${
-                        l === activeLocale ? 'font-semibold text-gold' : 'text-muted-foreground'
+                      className={`min-h-10 min-w-10 font-medium uppercase ${
+                        l === activeLocale ? 'text-gold' : 'text-muted-foreground'
                       }`}
                     >
                       {l}

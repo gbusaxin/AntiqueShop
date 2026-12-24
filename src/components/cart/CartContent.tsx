@@ -37,7 +37,7 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
     return (
       <div className="flex flex-col items-start gap-8 py-16 md:py-24">
         <div>
-          <p className="heading-display text-4xl italic text-foreground md:text-5xl">{t('empty')}</p>
+          <p className="heading-display text-4xl text-foreground md:text-5xl">{t('empty')}</p>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
             {t('emptyDescription')}
           </p>
@@ -134,7 +134,7 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
                         <Plus size={12} />
                       </button>
                     </div>
-                    <p className="num-oldstyle font-serif text-lg text-foreground">
+                    <p className="font-serif text-lg text-foreground">
                       {formatPrice(item.priceEur * item.quantity, 'EUR', localeStr)}
                     </p>
                   </div>

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { ShoppingBag, Minus } from 'lucide-react'
 import { toast } from 'sonner'
+import { Link } from '@/i18n/navigation'
 import { useCartStore } from '@/store/cartStore'
 import { trackEcommerce } from '@/lib/analytics'
 import type { Product } from '@/types'
@@ -12,7 +13,6 @@ import type { Product } from '@/types'
 interface AddToCartButtonProps {
   product: Product
   label: string
-  inCartLabel?: string
 }
 
 /**
@@ -20,7 +20,7 @@ interface AddToCartButtonProps {
  * Adding wipes the curtain away to the right and draws the check; removing pulls it back.
  * Transitions only run after the visitor acts, so a piece already in the cart shows its state at once.
  */
-export function AddToCartButton({ product, label, inCartLabel }: AddToCartButtonProps) {
+export function AddToCartButton({ product, label }: AddToCartButtonProps) {
   const t = useTranslations('product')
   const tCart = useTranslations('cart')
   const { items, addItem, removeItem } = useCartStore()
@@ -28,7 +28,7 @@ export function AddToCartButton({ product, label, inCartLabel }: AddToCartButton
   const inCart = items.some((i) => i.product.id === product.id)
   const [acted, setActed] = useState(false)
   const addRef = useRef<HTMLButtonElement>(null)
-  const statusRef = useRef<HTMLDivElement>(null)
+  const cartLinkRef = useRef<HTMLAnchorElement>(null)
 
   return (
     <div className="relative h-[3.75rem]">
@@ -45,7 +45,7 @@ export function AddToCartButton({ product, label, inCartLabel }: AddToCartButton
         >
           <Minus size={14} aria-hidden="true" />
         </button>
-        <div ref={statusRef} tabIndex={-1} className="flex flex-1 items-center justify-center gap-3 pr-14 outline-none">
+        <Link ref={cartLinkRef} href="/cart" className="group flex flex-1 items-center justify-center gap-3 px-3 outline-offset-[-3px] transition-colors hover:bg-gold/10">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-gold-rich">
             <motion.path
               d="M2.5 8.5l3.5 3.5 7.5-8"
@@ -58,8 +58,8 @@ export function AddToCartButton({ product, label, inCartLabel }: AddToCartButton
               transition={acted ? { duration: 0.6, delay: inCart ? 0.35 : 0, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
             />
           </svg>
-          <span className="smallcaps text-gold">{inCartLabel ?? t('inCart')}</span>
-        </div>
+          <span className="smallcaps text-gold">{t('goToCart')}</span>
+        </Link>
       </div>
 
       <button
@@ -77,9 +77,9 @@ export function AddToCartButton({ product, label, inCartLabel }: AddToCartButton
             value: product.price_eur,
             items: [{ id: product.sku || product.id, name: product.name_en ?? product.name_ru ?? product.slug, price: product.price_eur }],
           })
-          requestAnimationFrame(() => statusRef.current?.focus())
+          requestAnimationFrame(() => cartLinkRef.current?.focus())
         }}
-        className="cat-curtain btn-lux group absolute inset-0 w-full"
+        className="cat-curtain btn-lux group absolute inset-0 w-full max-lg:!px-3"
       >
         <ShoppingBag size={16} aria-hidden="true" className="transition-transform duration-500 ease-lux group-hover:-translate-y-0.5" />
         {label}

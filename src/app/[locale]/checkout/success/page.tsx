@@ -84,21 +84,21 @@ export default function CheckoutSuccessPage() {
       <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4 text-center text-foreground">
         <title>{`${t('checking')} — VintagEmpire`}</title>
         <div className="h-14 w-14 animate-spin rounded-full border border-gold/20 border-t-gold-rich" aria-hidden="true" />
-        <p className="eyebrow" role="status">{t('checking')}</p>
+        <p className="text-xl font-bold" role="status">{t('checking')}</p>
         <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">{t('checkingDescription')}</p>
       </div>
     )
   }
 
   const settled = state === 'paid'
-  const eyebrow = settled ? t('title') : t('awaitingTitle')
+  const pageTitle = settled ? t('title') : t('awaitingTitle')
   const heading = settled ? t('heading') : t('awaitingHeading')
   const description =
     state === 'paid' ? t('processingDescription') : state === 'awaiting' ? t('awaitingDescription') : t('pendingDescription')
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center text-foreground">
-      <title>{`${eyebrow} — VintagEmpire`}</title>
+      <title>{`${pageTitle} — VintagEmpire`}</title>
       <motion.div
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -147,7 +147,6 @@ export default function CheckoutSuccessPage() {
         transition={{ duration: 0.6, delay: 0.5 }}
         className="flex flex-col items-center gap-4"
       >
-        <p className="eyebrow">{eyebrow}</p>
         <h1 className="heading-display text-5xl text-foreground md:text-6xl">{heading}</h1>
 
         {orderId && (

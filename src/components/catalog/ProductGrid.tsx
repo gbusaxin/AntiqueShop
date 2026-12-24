@@ -15,7 +15,8 @@ interface ProductGridProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const
 // The lead lot spans two columns and two rows on wide screens: it is drawn at about 40% of the viewport
-const LEAD_SIZES = '(max-width: 640px) calc(100vw - 64px), (max-width: 1280px) 50vw, 40vw'
+const LEAD_SIZES = '(max-width: 640px) calc(50vw - 24px), (max-width: 1280px) 50vw, 40vw'
+const SIZES = '(max-width: 640px) calc(50vw - 24px), (max-width: 1024px) 50vw, 25vw'
 
 export function ProductGrid({ products, locale, total, loading }: ProductGridProps) {
   const t = useTranslations('catalog')
@@ -40,10 +41,10 @@ export function ProductGrid({ products, locale, total, loading }: ProductGridPro
           to their new places, the ones that leave fade, and the new ones unveil */}
       {!products.length ? (
         <div className="border-y border-gold/20 py-24">
-          <p className="heading-display max-w-md text-3xl italic text-muted-foreground">{t('noResults')}</p>
+          <p className="heading-display max-w-md text-3xl text-muted-foreground">{t('noResults')}</p>
         </div>
       ) : (
-        <div data-testid="products-grid" className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 xl:grid-cols-3">
+        <div data-testid="products-grid" className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-16 xl:grid-cols-3">
           <AnimatePresence initial={false} mode="popLayout">
             {products.map((product, i) => {
               const feature = lead && i === 0
@@ -59,8 +60,8 @@ export function ProductGrid({ products, locale, total, loading }: ProductGridPro
                     product={product}
                     locale={locale}
                     enter={i}
-                    feature={feature}
-                    sizes={feature ? LEAD_SIZES : undefined}
+                    feature={feature ? 'xl' : undefined}
+                    sizes={feature ? LEAD_SIZES : SIZES}
                     priority={i === 0}
                   />
                 </motion.div>

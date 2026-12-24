@@ -101,9 +101,9 @@ test.describe('TEST 4 — Product page + add to cart + persist', () => {
     await expect(addBtn).toBeVisible()
 
     await addBtn.click()
-    await page.waitForTimeout(500)
 
-    await page.getByTestId('cart-link').click()
+    // The button turns into the way to the cart
+    await page.getByRole('main').locator('a[href$="/cart"]').click()
     await page.waitForURL('**/cart')
     await page.waitForLoadState('networkidle')
 

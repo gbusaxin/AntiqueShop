@@ -15,7 +15,6 @@ export async function GET(request: Request) {
   const title = (params.get('title') ?? '').replace(/\s+/g, ' ').trim().slice(0, 90) || t('ogTagline')
   const image = await renderBrandOgImage({
     title,
-    eyebrow: t('ogEyebrow'),
     footnote: new URL(getSiteUrl()).host,
   })
 

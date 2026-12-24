@@ -11,6 +11,7 @@ import { formatPrice, getPriceForRegion } from '@/lib/getPriceForRegion'
 import { getExchangeRates } from '@/lib/exchangeRates'
 import { getCookieRegion, getRegionFromHeaders, REGION_CURRENCIES } from '@/lib/region'
 import { PhotoGallery } from '@/components/product/PhotoGallery'
+import { formatYear } from '@/lib/formatYear'
 import { AddToCartButton } from '@/components/product/AddToCartButton'
 import { ViewTracker } from '@/components/product/ViewTracker'
 import { ProductViewEvent } from '@/components/analytics/ProductViewEvent'
@@ -81,7 +82,7 @@ export async function generateMetadata({
   const record = product as unknown as Record<string, string | null | undefined>
   const name = getLocalizedField(record, 'name', locale as Locale)
   const material = product.material && catalog.has(`materials.${product.material}`) ? catalog(`materials.${product.material}`) : product.material
-  const details = [product.year_circa ? t('circa', { year: product.year_circa }) : null, material].filter(Boolean).join(', ')
+  const details = [product.year_circa ? formatYear(product.year_circa, locale, true) : null, material].filter(Boolean).join(', ')
   const localeStr = locale === 'ru' ? 'ru-RU' : locale === 'de' ? 'de-DE' : 'en-GB'
   // Snippet leads with what searchers compare (piece, age, material, price), then the shop's own text
   const summary = seo('productDescription', { name, details: details ? ` — ${details}` : '', price: formatPrice(product.price_eur ?? 0, 'EUR', localeStr) })
@@ -104,10 +105,9 @@ export default async function ProductPage({
   params: Promise<{ locale: string; slug: string }>
 }) {
   const { locale, slug } = await params
-  const [t, nav, currency, catalog, found, seo] = await Promise.all([
+  const [t, nav, catalog, found, seo] = await Promise.all([
     getTranslations({ locale, namespace: 'product' }),
     getTranslations({ locale, namespace: 'nav' }),
-    getTranslations({ locale, namespace: 'currency' }),
     getTranslations({ locale, namespace: 'catalog' }),
     getProduct(slug),
     getTranslations({ locale, namespace: 'seo' }),
@@ -187,7 +187,7 @@ export default async function ProductPage({
   const country = countryName(product.country_of_origin, locale)
   // The lot's particulars, in the order a printed catalogue gives them
   const specs = [
-    { label: t('year'), value: product.year_circa ? t('circa', { year: product.year_circa }) : null },
+    { label: t('year'), value: product.year_circa ? formatYear(product.year_circa, locale, true) : null },
     { label: t('country'), value: country },
     { label: t('material'), value: product.material ? material : null },
     { label: t('size'), value: product.size },
@@ -229,28 +229,66 @@ export default async function ProductPage({
           <article className="flex flex-col lg:col-span-5">
             <header>
               <div className="flex items-center justify-between gap-4">
-                <p className="cat-fade font-display text-lg italic text-gold [animation-delay:150ms]">{t('lotNumber', { sku: product.sku })}</p>
+                <p className="cat-fade text-[1.0625rem] text-muted-foreground [animation-delay:150ms]">{t('lotNumber', { sku: product.sku })}</p>
                 <FavoriteButton item={cardItem} className="h-11 w-11 shrink-0 border border-gold/25" />
               </div>
-              <div className="mt-4 overflow-hidden pb-[0.2em]">
-                <h1 className="heading-display cat-rise text-4xl leading-[1.04] text-foreground [animation-delay:120ms] md:text-[3.4rem]">{name}</h1>
+              <div className="mt-4 overflow-hidden">
+                <h1 className="heading-display cat-rise pb-[0.3em] text-4xl leading-[1.02] text-foreground [animation-delay:120ms] md:text-5xl">{name}</h1>
               </div>
             </header>
 
-            {/* Double rule, as in a printed auction catalogue */}
-            <div aria-hidden="true" className="mb-2 mt-8 space-y-[3px]">
-              <div className="cat-draw h-px bg-gold/40 [animation-delay:300ms]" />
-              <div className="cat-draw h-px bg-gold/20 [animation-delay:380ms]" />
+            {/* Phones: price and button stay in reach in a bar at the bottom of the screen (globals.css makes room for it) */}
+            <div
+              data-buy-bar={sold ? undefined : ''}
+              className={`cat-fade mt-6 [animation-delay:350ms] ${sold ? '' : 'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--cookie-banner-h,0px)] max-lg:z-40 max-lg:mt-0 max-lg:flex max-lg:items-center max-lg:gap-4 max-lg:border-t max-lg:border-gold/30 max-lg:bg-background max-lg:px-4 max-lg:py-3 sm:max-lg:px-6'}`}
+            >
+              <div className={sold ? '' : 'max-lg:shrink-0'}>
+                <p className={sold ? 'smallcaps text-muted-foreground' : 'sr-only'}>{sold ? t('soldLabel') : t('priceLabel')}</p>
+                {/* Euros first, as in the catalogue, the cart and the order; the visitor's currency is a guide */}
+                <p className="mt-1 overflow-hidden pb-[0.14em] max-lg:mt-0">
+                  <span className={`heading-display cat-rise block [animation-delay:420ms] ${sold ? 'text-6xl text-muted-foreground line-through decoration-2' : 'text-3xl lg:text-7xl'}`}>
+                    {formatPrice(product.price_eur ?? 0, 'EUR', localeStr)}
+                  </span>
+                </p>
+                {priceInfo.currency !== 'EUR' && (
+                  <p className="font-display text-[0.9375rem] text-muted-foreground lg:mt-1">
+                    ≈ {formatPrice(priceInfo.amount, priceInfo.currency, localeStr)}
+                  </p>
+                )}
+              </div>
+              <div className={sold ? 'mt-6' : 'max-lg:min-w-0 max-lg:flex-1 lg:mt-6'}>
+                {sold ? (
+                  <>
+                    <p className="border-y border-gold/25 py-4 font-display text-lg leading-relaxed text-muted-foreground">{t('soldNotice')}</p>
+                    <TransitionLink
+                      href={product.categories ? `/catalog?category=${encodeURIComponent(product.categories.slug)}` : '/catalog'}
+                      className="btn-lux mt-3 w-full"
+                    >
+                      {t('soldBrowse')}
+                    </TransitionLink>
+                  </>
+                ) : (
+                  <AddToCartButton product={product} label={t('addToCart')} />
+                )}
+              </div>
             </div>
 
+            <TransitionLink
+              href={`/contacts?item=${encodeURIComponent(product.sku)}#contact-form`}
+              className="btn-ghost cat-fade group mt-3 w-full [animation-delay:450ms]"
+            >
+              <MessageCircle size={14} aria-hidden="true" className="text-gold transition-transform duration-500 ease-lux group-hover:-rotate-12" />
+              {t('askAboutItem')}
+            </TransitionLink>
+
             {specs.length > 0 && (
-              <section className="cat-fade [animation-delay:450ms]">
+              <section className="cat-fade mt-8 [animation-delay:550ms]">
                 <h2 className="sr-only">{t('detailsTitle')}</h2>
                 <dl className="flex flex-col">
                   {specs.map((spec) => (
                     <div key={spec.label} className="flex items-baseline gap-3 border-b border-foreground/10 py-3">
                       <dt className="shrink-0 smallcaps text-muted-foreground">{spec.label}</dt>
-                      <span aria-hidden="true" className="mb-1 min-w-4 flex-1 border-b border-dotted border-foreground/25" />
+                      <span aria-hidden="true" className="flex-1" />
                       <dd className="text-right font-display text-[1.0625rem] text-foreground">{spec.value}</dd>
                     </div>
                   ))}
@@ -258,53 +296,11 @@ export default async function ProductPage({
               </section>
             )}
 
-            <div className="cat-fade mt-8 [animation-delay:550ms]">
-              <p className="smallcaps text-muted-foreground">{sold ? t('soldLabel') : t('priceLabel')}</p>
-              {/* The price is typeset last: it rises out of its own line once the particulars are in */}
-              <p className="mt-1 overflow-hidden pb-[0.14em]">
-                <span className={`heading-display cat-rise block text-5xl [animation-delay:620ms] ${sold ? 'text-muted-foreground line-through decoration-1' : 'text-gold-rich'}`}>
-                  {formatPrice(priceInfo.amount, priceInfo.currency, localeStr)}
-                </span>
-              </p>
-              {priceInfo.isConverted && priceInfo.originalEur && (
-                <p className="mt-1 font-display text-[0.9375rem] italic text-muted-foreground">
-                  {formatPrice(priceInfo.originalEur, 'EUR', localeStr)} · {currency('converted')}
-                </p>
-              )}
-            </div>
-
-            <div className="cat-fade mt-8 [animation-delay:650ms]">
-              {sold ? (
-                <>
-                  <p className="border-y border-gold/25 py-4 font-display text-lg italic leading-relaxed text-muted-foreground">{t('soldNotice')}</p>
-                  <TransitionLink
-                    href={product.categories ? `/catalog?category=${encodeURIComponent(product.categories.slug)}` : '/catalog'}
-                    className="btn-lux mt-3 w-full"
-                  >
-                    {t('soldBrowse')}
-                  </TransitionLink>
-                </>
-              ) : (
-                <AddToCartButton
-                  product={product}
-                  label={t('addToCart')}
-                  inCartLabel={t('inCart')}
-                />
-              )}
-              <TransitionLink
-                href={`/contacts?item=${encodeURIComponent(product.sku)}#contact-form`}
-                className="btn-ghost group mt-3 w-full"
-              >
-                <MessageCircle size={14} aria-hidden="true" className="text-gold transition-transform duration-500 ease-lux group-hover:-rotate-12" />
-                {t('askAboutItem')}
-              </TransitionLink>
-            </div>
-
             {leadParagraph && (
               <section className="mt-14">
-                <h2 className="eyebrow mb-5">{t('descriptionTitle')}</h2>
+                <h2 className="heading-display mb-4 text-3xl">{t('descriptionTitle')}</h2>
                 <div className="space-y-4 text-[1.0625rem] leading-[1.75] text-muted-foreground">
-                  <p className="flow-root first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[3.6rem] first-letter:leading-[0.8] first-letter:text-gold-rich">{leadParagraph}</p>
+                  <p>{leadParagraph}</p>
                   {restParagraphs.map((para, i) => <p key={i}>{para}</p>)}
                 </div>
               </section>
@@ -312,8 +308,8 @@ export default async function ProductPage({
 
             {provenance && (
               <section className="mt-12 border-l border-gold/40 pl-6">
-                <h2 className="eyebrow mb-3">{t('provenance')}</h2>
-                <p className="font-display text-lg italic leading-relaxed text-foreground/90">{provenance}</p>
+                <h2 className="heading-display mb-3 text-3xl">{t('provenance')}</h2>
+                <p className="font-display text-lg leading-relaxed text-foreground/90">{provenance}</p>
               </section>
             )}
           </article>

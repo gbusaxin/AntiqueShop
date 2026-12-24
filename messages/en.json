@@ -1,21 +1,10 @@
 {
   "home": {
-    "featured": "Featured Pieces",
-    "heritageEyebrow": "Our Heritage",
-    "heritageTitle": "Decades of Curating Exceptional Objects",
-    "heritageFirst": "Founded in 1987 in the heart of Vienna, VintagEmpire has spent decades sourcing and authenticating the finest antique objects from across Europe and beyond. Each piece in our collection is selected for its historical significance, artistic merit, and exceptional condition.",
-    "heritageSecond": "We work directly with private estates, auction houses, and specialist dealers to bring you objects that carry genuine provenance — items with stories as beautiful as their form.",
-    "heritageLink": "Discover Our Story",
-    "heritageYears": "Years of Excellence",
-    "footerDescription": "Rare antique objects of exceptional beauty and provenance, curated for discerning collectors.",
-    "footerCollection": "Collection",
+    "featured": "New arrivals",
     "footerFullCatalog": "Full Catalog",
-    "footerInformation": "Information",
-    "footerAbout": "About the Shop",
-    "footerRights": "All rights reserved.",
     "footerRegion": "Region",
-    "city": "Vienna",
-    "established": "Est. {year}"
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "priceFrom": "from {price}"
   },
   "nav": {
     "home": "Home",
@@ -38,12 +27,13 @@
     "skipToContent": "Skip to main content"
   },
   "hero": {
-    "title": "Rare Antique Objects of Exceptional Beauty",
-    "subtitle": "Discover a carefully curated collection of pieces with history, character, and enduring value.",
-    "ctaButton": "Explore the Collection"
+    "title": "Porcelain",
+    "titleRest": "from old German makers",
+    "subtitle": "Also crystal, pewter and clocks. {count, plural, one {# piece} other {# pieces}} from {price}, one of each.",
+    "ctaButton": "Open the catalog"
   },
   "categories": {
-    "title": "Categories",
+    "title": "What we sell",
     "porcelain": "Porcelain",
     "crystal": "Crystal",
     "silver": "Silver",
@@ -55,7 +45,7 @@
     "other": "Other"
   },
   "catalog": {
-    "title": "Antique Catalog",
+    "title": "Catalog",
     "filters": {
       "material": "Material",
       "country": "Country",
@@ -70,8 +60,6 @@
     "next": "Next",
     "pageOf": "Page {page} of {total}",
     "searchPlaceholder": "Search items",
-    "description": "Browse our curated collection of rare antique objects from across Europe.",
-    "eyebrow": "Our Collection",
     "categoryNotFound": "Category not found",
     "selectedCategory": "Category: {name}",
     "clearCategoryFilter": "Clear category filter",
@@ -106,8 +94,7 @@
       "Brass": "Brass",
       "Enamel": "Enamelled steel",
       "Polyresin": "Polyresin"
-    },
-    "lot": "Lot"
+    }
   },
   "product": {
     "addToCart": "Add to Cart",
@@ -121,8 +108,7 @@
     "similarItems": "Similar Items",
     "title": "Product",
     "sku": "SKU {sku}",
-    "circa": "c. {year}",
-    "inCart": "In Cart",
+    "goToCart": "Go to cart",
     "decreaseQuantity": "Decrease quantity",
     "increaseQuantity": "Increase quantity",
     "addedToCart": "Added to cart",
@@ -153,7 +139,6 @@
     "remove": "Remove",
     "quantity": "Quantity",
     "continueShopping": "Continue Shopping",
-    "eyebrow": "Your Selection",
     "emptyDescription": "Discover exceptional antique objects in our collection",
     "decreaseQuantity": "Decrease quantity",
     "increaseQuantity": "Increase quantity",
@@ -176,7 +161,8 @@
     },
     "shippingMethod": "Shipping Method",
     "paymentMethod": "Payment Method",
-    "placeOrder": "Place Order",
+    "placeOrder": "Order and pay",
+    "termsNote": "By ordering you agree to our <terms>Terms of Sale</terms>. Our <privacy>Privacy Policy</privacy> explains how we handle your data.",
     "orderSummary": "Order Summary",
     "success": {
       "title": "Order Confirmed",
@@ -194,7 +180,6 @@
       "awaitingDescription": "Your bank is processing the payment — this usually takes a few business days. The piece is reserved for you; we’ll write as soon as the funds arrive and prepare shipping.",
       "pendingDescription": "Your payment is still being processed. We’ll email a confirmation as soon as it arrives."
     },
-    "eyebrow": "Secure Purchase",
     "paymentStep": "Payment",
     "selectCountry": "Select country…",
     "country_search": "Search countries…",
@@ -409,8 +394,7 @@
     "mission": "We preserve the beauty of the past by offering authentic objects to modern collectors.",
     "team": "Our Team",
     "history": "Our History",
-    "contact": "Contact Us",
-    "description": "Curating exceptional antique objects since 1987. Our story, our values, our team."
+    "contact": "Contact Us"
   },
   "contacts": {
     "title": "Contact Us",
@@ -426,7 +410,6 @@
       "submit": "Send Message",
       "success": "Thank you! Your message has been sent.",
       "error": "We could not send your message. Please try again.",
-      "eyebrow": "Write to Us",
       "successTitle": "Message Sent",
       "responseTime": "We will respond within one business day.",
       "phoneOptional": "Phone (optional)",
@@ -439,7 +422,6 @@
       },
       "itemPrefill": "Hello! I am interested in “{name}” (SKU {sku}). "
     },
-    "eyebrow": "Get in Touch",
     "details": "Contact details",
     "map": {
       "label": "Location on the map",
@@ -488,16 +470,12 @@
       "regions": "Regions"
     }
   },
-  "currency": {
-    "converted": "≈ converted from EUR",
-    "rateDate": "rate on {date}"
-  },
   "cookie": {
     "message": "We use cookies to make your visit more enjoyable.",
     "accept": "Accept",
     "decline": "Decline",
     "settings": "Settings",
-    "disclosure": "We use cookies to improve your experience, analyze traffic, and personalize content. By clicking “Accept”, you consent to our use of cookies in accordance with <privacy>our Privacy Policy</privacy> (GDPR / 152-ФЗ).",
+    "disclosure": "Essential cookies are always on. Statistics and advertising need your consent. See our <privacy>Privacy Policy</privacy>.",
     "alwaysOn": "Always on",
     "optional": "Optional",
     "hideDetails": "Hide details",
@@ -562,7 +540,6 @@
   "blog": {
     "title": "Journal",
     "description": "Stories, insights, and discoveries from the world of antiques.",
-    "eyebrow": "Our Journal",
     "postCount": "{count, plural, one {# article} other {# articles}}",
     "filterTag": "Filter by tag",
     "tagPlaceholder": "Enter a tag",
@@ -592,7 +569,6 @@
   },
   "favorites": {
     "title": "Favorites",
-    "eyebrow": "Your selection",
     "empty": "You have not saved anything yet",
     "emptyHint": "Tap the heart on any piece to keep it here.",
     "add": "Add to favorites",
@@ -602,10 +578,10 @@
     "recentlyViewed": "Recently viewed"
   },
   "seo": {
-    "homeTitle": "VintagEmpire — Antique Shop: Porcelain, Crystal, Silver & Fine Art",
-    "homeDescription": "Antique and vintage porcelain, crystal, silver, paintings and decorative objects with a story. Every piece is one of a kind, with detailed photos and descriptions.",
+    "homeTitle": "VintagEmpire — Antique Shop: Porcelain, Crystal, Pewter & Fine Art",
+    "homeDescription": "Antique and vintage porcelain, crystal, pewter, paintings and decorative objects with a story. Every piece is one of a kind, with detailed photos and descriptions.",
     "catalogTitle": "Antiques & Vintage Collection",
-    "catalogDescription": "Shop antique and vintage pieces: porcelain, crystal, silver, paintings, tableware and decor. Every item is one of a kind, with photos and prices.",
+    "catalogDescription": "Shop antique and vintage pieces: porcelain, crystal, pewter, paintings, tableware and decor. Every item is one of a kind, with photos and prices.",
     "categoryTitle": "Antique & Vintage {category}",
     "categoryDescription": "Antique and vintage {category}: one-of-a-kind pieces with detailed photos, descriptions, prices and secure online checkout.",
     "pageSuffix": "page {page}",
@@ -617,7 +593,6 @@
     "productDescription": "{name}{details}. Authentic one-of-a-kind piece — {price}.",
     "soldTitle": "{name} (sold)",
     "breadcrumbHome": "Home",
-    "ogTagline": "Antiques, porcelain and art with a story",
-    "ogEyebrow": "Antique shop"
+    "ogTagline": "Porcelain from old German makers"
   }
 }

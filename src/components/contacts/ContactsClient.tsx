@@ -56,8 +56,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
   return (
     <div className="min-h-screen bg-background pt-20 text-foreground">
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 md:pt-24 lg:px-8">
-        <p className="eyebrow">{t('eyebrow')}</p>
-        <h1 className="heading-display mt-5 text-5xl text-foreground md:text-7xl">{title}</h1>
+        <h1 className="heading-display text-5xl text-foreground md:text-7xl">{title}</h1>
         {content && <div className="prose-lux mt-8 max-w-[65ch] text-muted-foreground">{content}</div>}
       </section>
 
@@ -91,8 +90,7 @@ export function ContactsClient({ title, content, metadata, locale, defaultMessag
           </div>
 
           <div>
-            <p id="contact-form" className="eyebrow scroll-mt-32">{t('form.eyebrow')}</p>
-            <h2 className="heading-display mb-8 mt-4 text-3xl text-foreground md:text-4xl">{t('form.submit')}</h2>
+            <h2 id="contact-form" className="heading-display mb-8 scroll-mt-32 text-3xl text-foreground md:text-4xl">{t('form.submit')}</h2>
 
             {status === 'success' ? (
               <motion.div

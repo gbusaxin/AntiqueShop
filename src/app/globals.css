@@ -3,31 +3,28 @@
 @tailwind utilities;
 
 /*
- * VintagEmpire — "old money" catalogue system.
- * Light: bone paper, iron-gall ink, racing green; brass only on the crest.
- * Dark: a library at night — bottle-green panelling, parchment type, a lifted sage green.
+ * VintagEmpire storefront.
+ * Light: white ground, racing green, mustard for prices. Dark: bottle green panelling.
  * The accent keeps its historical token name (`--gold-rgb`, Tailwind `gold`) so call sites don't churn;
- * it is the heritage green now. `--primary`/`--input` keep their previous values so the admin stays untouched.
+ * it is the green now, and mustard inside .band-brand. `--primary`/`--input` keep their previous values
+ * so the admin stays untouched.
  */
 :root {
-  --bg: #F2EDE2;
-  --fg: #1B1A17;
-  --fg-muted: #5A554B;
-  --accent: #1F3D2D;
-  --accent-light: #2F5A43;
-  --border: #D6CDBB;
+  --bg: #FFFFFF;
+  --fg: #13231B;
+  --fg-muted: #4C5C53;
+  --accent: #0F442E;
+  --accent-light: #1C6446;
+  --border: #D3DED7;
   --input: #D9D2C5;
   --primary: #8B6F47;
   --primary-rgb: 139 111 71;
   --primary-foreground: #FFFFFF;
-  --gold-rgb: 31 61 45;
-  --gold-rich-rgb: 22 44 32;
-  --brass-rgb: 127 98 40;
-  --card-rgb: 250 247 240;
-  --deep-rgb: 233 226 211;
-  --shadow-rgb: 40 32 20;
-  --grain-opacity: .035;
-  /* One soft shadow, kept for floating layers only (menus, toasts, lightbox) — surfaces use hairlines */
+  --gold-rgb: 15 68 46;
+  --gold-rich-rgb: 15 68 46;
+  --card-rgb: 255 255 255;
+  --deep-rgb: 233 240 235;
+  --shadow-rgb: 10 30 20;
   --shadow-lux: 0 1px 2px rgb(var(--shadow-rgb) / .05), 0 16px 36px -22px rgb(var(--shadow-rgb) / .3);
   /* Motion: one curve, three durations. Everything slow and decelerating, nothing bouncy. */
   --ease-lux: cubic-bezier(.22, 1, .36, 1);
@@ -50,11 +47,9 @@
   --primary-foreground: #14110F;
   --gold-rgb: 163 188 166;
   --gold-rich-rgb: 194 211 195;
-  --brass-rgb: 196 168 110;
   --card-rgb: 24 34 28;
   --deep-rgb: 11 16 13;
   --shadow-rgb: 0 0 0;
-  --grain-opacity: .05;
   --shadow-lux: 0 1px 2px rgb(0 0 0 / .35), 0 20px 44px -24px rgb(0 0 0 / .7);
   color-scheme: dark;
 }
@@ -66,35 +61,60 @@
 body {
   background-color: var(--bg);
   color: var(--fg);
-  font-family: var(--font-garamond), 'EB Garamond', Georgia, serif;
+  font-family: var(--font-vollkorn), Georgia, serif;
   min-height: 100vh;
   transition: background-color .4s ease, color .4s ease;
 }
 
-/* Book setting: old-style figures in running text, and Garamond's small x-height brought up to a
-   screen-reading size, so the existing 11-15px text sizes stay legible without touching every call site */
 .storefront {
-  font-size-adjust: ex-height .46;
-  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-variant-numeric: lining-nums proportional-nums;
   font-kerning: normal;
+}
+
+/* Colour bands. They re-point the tokens, so buttons, links and text inside take the band's colours by themselves. */
+.band-brand,
+.band-sun {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.band-brand {
+  --bg: #0F442E;
+  --fg: #FFFFFF;
+  --fg-muted: #CFE0D6;
+  --accent: #F2BC3B;
+  --border: rgb(255 255 255 / .22);
+  --gold-rgb: 242 188 59;
+  --gold-rich-rgb: 242 188 59;
+  --card-rgb: 21 82 57;
+  --deep-rgb: 21 82 57;
+}
+
+.band-sun {
+  --bg: #F2BC3B;
+  --fg: #0F2E20;
+  --fg-muted: #2F4030;
+  --accent: #0F442E;
+  --border: rgb(15 46 32 / .3);
+  --gold-rgb: 15 68 46;
+  --gold-rich-rgb: 15 68 46;
 }
 
 /* Focus scrolled into view lands clear of the fixed header and the cookie banner (WCAG 2.4.11);
    CookieBanner.tsx sets --cookie-banner-h while it is shown */
 html:has(.storefront) {
-  scroll-padding: 6rem 0 var(--cookie-banner-h, 0px);
+  scroll-padding: 6rem 0 calc(var(--cookie-banner-h, 0px) + var(--buy-bar-h, 0px));
 }
 
 /* ...and the end of the footer can still scroll up out from under the banner */
 .storefront {
-  padding-bottom: var(--cookie-banner-h, 0px);
+  padding-bottom: calc(var(--cookie-banner-h, 0px) + var(--buy-bar-h, 0px));
 }
 
-/* Safari < 17 and Chrome < 127 ignore font-size-adjust and would set the storefront ~12% smaller than
-   designed. Storefront sizes are all in rem, so lifting the root size restores the same proportions. */
-@supports not (font-size-adjust: ex-height .46) {
-  html:has(.storefront) {
-    font-size: 112%;
+/* Phones and tablets: the product page's price and buy button, fixed to the bottom of the screen */
+@media (max-width: 1023.98px) {
+  html:has([data-buy-bar]) {
+    --buy-bar-h: 5.5rem;
   }
 }
 
@@ -121,65 +141,41 @@ html:has(.storefront) {
 
 /* ───────────── Storefront ───────────── */
 
-/* Fine paper grain over the whole storefront — printed-catalogue feel */
-.storefront::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 @layer components {
-  /* Labels, nav, buttons: true small caps of the book face, a size up from the old 11px capitals */
+  /* Labels and navigation: plain text, no capitals or tracking */
   .smallcaps,
-  .label-caps,
-  .eyebrow {
+  .label-caps {
     font-size: 1.0625rem;
     font-weight: 500;
-    letter-spacing: .07em;
-    font-variant-caps: all-small-caps;
-    font-variant-numeric: oldstyle-nums;
     line-height: 1.3;
   }
 
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: .75rem;
-    color: rgb(var(--gold-rgb));
-  }
-
-  .eyebrow::before {
-    content: '';
-    display: block;
-    width: 1.75rem;
-    height: 1px;
-    background: currentColor;
-    opacity: .6;
-  }
-
-  .eyebrow-center::after {
-    content: '';
-    display: block;
-    width: 1.75rem;
-    height: 1px;
-    background: currentColor;
-    opacity: .6;
-  }
-
   .heading-display {
-    font-family: var(--font-garamond), 'EB Garamond', Georgia, serif;
-    font-weight: 400;
-    letter-spacing: -.012em;
-    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1;
     text-wrap: balance;
   }
 
+  /* The hero's one word fills its column in every language: at weight 800 "Porzellan" is the widest, 4.5em */
+  .hero-copy {
+    container-type: inline-size;
+  }
+
+  .hero-word {
+    margin-bottom: -.2em; /* no descenders in "Porcelain" or "Porzellan" */
+    padding-bottom: .12em;
+    font-size: calc(100cqw / 4.6);
+    letter-spacing: -.03em;
+  }
+
+  .hero-word:lang(ru) {
+    margin-bottom: 0;
+    font-size: calc(100cqw / 4.1);
+  }
+
   /*
-   * Buttons — one pair, square, letter-spaced. Hover is a solid wipe (a curtain drawn across, not a
+   * Buttons — one pair, square. Hover is a solid wipe (a curtain drawn across, not a
    * shine); press settles the button by 2%. Hover is gated to real pointers so taps don't stick.
    */
   .btn-lux,
@@ -193,10 +189,9 @@ html:has(.storefront) {
     overflow: hidden;
     min-height: 48px;
     padding: .7rem 2rem .8rem;
-    font-size: 1.0625rem;
-    font-weight: 500;
-    letter-spacing: .07em;
-    font-variant-caps: all-small-caps;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
     transition: transform var(--dur-press) var(--ease-lux), color var(--dur-ui) ease, border-color var(--dur-ui) ease;
   }
 
@@ -211,7 +206,7 @@ html:has(.storefront) {
     transition: transform 600ms var(--ease-lux);
   }
 
-  /* Primary: heritage green, with ink drawn in from the left */
+  /* Primary: solid accent, with ink drawn in from the left */
   .btn-lux {
     background: rgb(var(--gold-rgb));
     color: var(--bg);
@@ -273,15 +268,9 @@ html:has(.storefront) {
     background-size: 100% 1px;
   }
 
-  /*
-   * Catalogue plate: the photograph is tipped into a mat behind a hairline window, so every piece is
-   * shown the same way whatever the studio background. On hover the mat lifts (never the picture).
-   */
+  /* The photograph of a piece, edge to edge */
   .plate {
     position: relative;
-    background: rgb(var(--card-rgb));
-    padding: clamp(10px, 6%, 26px);
-    box-shadow: 0 0 0 1px var(--border);
     transition: transform var(--dur-ui) var(--ease-lux), box-shadow var(--dur-ui) var(--ease-lux);
   }
 
@@ -291,35 +280,17 @@ html:has(.storefront) {
     background: rgb(var(--deep-rgb));
   }
 
-  /* The bevel of the window: a hairline over the photograph's edge */
-  .plate-window::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    pointer-events: none;
-    box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb) / .16);
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .group:hover .plate-lift,
     .plate-lift:hover {
       transform: translateY(-2px);
-      box-shadow: 0 0 0 1px var(--border), 0 18px 28px -20px rgb(var(--shadow-rgb) / .38);
+      box-shadow: 0 18px 28px -20px rgb(var(--shadow-rgb) / .38);
     }
   }
 
-  .arch {
-    border-radius: 999px 999px 0 0;
-  }
-
-  /* Prices and figures: old-style, tabular in columns so totals line up */
+  /* Figures in columns, so totals line up */
   .num {
-    font-variant-numeric: oldstyle-nums tabular-nums;
-  }
-
-  .num-oldstyle {
-    font-variant-numeric: oldstyle-nums proportional-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   /* Long-form copy from the CMS (ContentText): book measure, display-face headings, hairline rules */
@@ -331,7 +302,7 @@ html:has(.storefront) {
 
   .prose-lux :is(h1, h2, h3, h4) {
     margin-top: 2.5rem;
-    font-family: var(--font-garamond), 'EB Garamond', Georgia, serif;
+    font-family: var(--font-vollkorn), Georgia, serif;
     font-size: 1.875rem;
     font-weight: 500;
     line-height: 1.15;
@@ -345,9 +316,8 @@ html:has(.storefront) {
 
   .prose-lux blockquote {
     border-left: 1px solid rgb(var(--gold-rgb));
-    font-family: var(--font-garamond), 'EB Garamond', Georgia, serif;
+    font-family: var(--font-vollkorn), Georgia, serif;
     font-size: 1.375rem;
-    font-style: italic;
     line-height: 1.5;
   }
 
@@ -357,14 +327,14 @@ html:has(.storefront) {
     text-underline-offset: 4px;
   }
 
-  /* The quiet label: small caps (above) in the muted ink, for definition lists and table heads */
+  /* The quiet label: muted ink, for definition lists and table heads */
   .label-caps {
     color: var(--fg-muted);
   }
 
   .mask-fade-x {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+    mask-image: linear-gradient(to right, #000 88%, transparent);
   }
 
   .skeleton-shimmer {
@@ -405,9 +375,7 @@ html:has(.storefront) {
   .btn-lux::before,
   .btn-ghost::before,
   .plate,
-  .link-lux,
-  .header-rule,
-  .header-bar {
+  .link-lux {
     transition: none !important;
   }
 
@@ -415,35 +383,6 @@ html:has(.storefront) {
   .btn-ghost:active {
     transform: none !important;
   }
-}
-
-/* Site header: condenses on scroll by sliding up 8px (transform only), its ground fades in and a
-   hairline draws out from the centre. Classes are toggled by Navbar.tsx via data-scrolled. */
-.header-bar {
-  transition: transform 700ms var(--ease-lux);
-}
-
-.header-ground {
-  opacity: 0;
-  transition: opacity 500ms ease;
-}
-
-.header-rule {
-  transform: scaleX(0);
-  transition: transform 900ms var(--ease-lux);
-}
-
-[data-scrolled='true'].header-bar {
-  transform: translateY(-8px);
-}
-
-[data-scrolled='true'] .header-ground,
-[data-menu='true'] .header-ground {
-  opacity: 1;
-}
-
-[data-scrolled='true'] .header-rule {
-  transform: scaleX(1);
 }
 
 /* The crest (Crest.tsx) is drawn once per page load: the rings are inked round from the top, then

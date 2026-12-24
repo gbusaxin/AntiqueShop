@@ -1,14 +1,12 @@
-import { EB_Garamond, Inter } from 'next/font/google'
+import { Inter, Vollkorn } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { PostHogProvider } from '@/components/providers/PostHogProvider'
 
-// One book face for the whole storefront: display, text, small caps and old-style figures.
-// Cyrillic stays preloaded although en/de never use it (52 KB): without the preload /ru swaps late and,
-// because `font-size-adjust` (globals.css) defeats the metric-matched fallback, re-wraps (CLS 0.1 on Slow 4G).
-const garamond = EB_Garamond({
+// One face for the whole storefront: Vollkorn, a sturdy German book type (most of the stock is German), with Cyrillic.
+// Cyrillic stays preloaded although en/de never use it: without the preload /ru swaps late and re-wraps.
+const vollkorn = Vollkorn({
   subsets: ['latin', 'cyrillic'],
-  style: ['normal', 'italic'],
-  variable: '--font-garamond',
+  variable: '--font-vollkorn',
   display: 'swap',
 })
 // Admin only: not preloaded, so storefront pages never download it
@@ -21,7 +19,7 @@ const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', 
 export function DocumentShell({ lang, children }: { lang: string; children: React.ReactNode }) {
   return (
     <html lang={lang} suppressHydrationWarning>
-      <body className={`${garamond.variable} ${inter.variable} antialiased`}>
+      <body className={`${vollkorn.variable} ${inter.variable} antialiased`}>
         <ThemeProvider>
           <PostHogProvider>{children}</PostHogProvider>
         </ThemeProvider>

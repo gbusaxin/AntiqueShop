@@ -68,8 +68,7 @@ export function LoginClient() {
         className="w-full max-w-sm"
       >
         <div className="mb-10 border-b border-gold/20 pb-8 text-center">
-          <p className="label-caps">VintagEmpire</p>
-          <h1 className="heading-display mt-3 text-5xl text-foreground">{t('title')}</h1>
+          <h1 className="heading-display text-5xl text-foreground">{t('title')}</h1>
         </div>
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">

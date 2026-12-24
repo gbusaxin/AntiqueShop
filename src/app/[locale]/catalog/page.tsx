@@ -108,11 +108,13 @@ export default async function CatalogPage({
   const page = /^\d{1,5}$/.test(pageParam) ? Math.max(1, Number(pageParam)) : 1
 
   const supabase = await createClient()
-  const { data: categoryRows } = await supabase.from('categories').select('*').eq('is_active', true).order('sort_order')
-  const categories = (categoryRows ?? []) as Category[]
+  const { data: categoryRows } = await supabase.from('categories').select('*, products(id)').eq('is_active', true).eq('products.is_available', true).limit(1, { referencedTable: 'products' }).order('sort_order')
+  const categories = (categoryRows ?? []) as (Category & { products: { id: string }[] })[]
   const selectedCategory = categories.find((category) => category.slug === categorySlug)
   // An unknown category is a 404, not an empty page that search engines would index as thin content
   if (categorySlug && !selectedCategory) notFound()
+  // A category with nothing for sale keeps its page (old links, search engines) but isn't offered
+  const offered = categories.filter((category) => category.products.length > 0 || category === selectedCategory)
   const remainingParams = new URLSearchParams()
   for (const [key, value] of Object.entries(sp)) {
     if (key !== 'category' && key !== 'page' && value !== undefined) {
@@ -188,45 +190,43 @@ export default async function CatalogPage({
     <div className="min-h-screen bg-background pt-20 text-foreground">
       <JsonLd data={breadcrumbs} />
       {products.length > 0 && <JsonLd data={itemList} />}
-      <header data-testid="catalog-header" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 md:pt-20 lg:px-8">
-        {/* Title page of a sale catalogue: the title set large on the left, the note and count on the right */}
-        <div className="grid grid-cols-1 gap-8 pb-10 md:pb-14 lg:grid-cols-12 lg:items-end lg:gap-14">
+      <header data-testid="catalog-header" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 md:pt-14 lg:px-8">
+        <div className="grid grid-cols-1 gap-2 pb-6 md:pb-8 lg:grid-cols-12 lg:items-end lg:gap-14">
           <div className="lg:col-span-8">
-            <p className="eyebrow cat-fade">{t('eyebrow')}</p>
-            <div className="mt-6 overflow-hidden pb-[0.2em]">
+            <div className="overflow-hidden">
               {/* Keyed so the title rises again when the visitor moves to another category */}
-              <h1 key={categorySlug || 'all'} className="heading-display cat-rise text-[clamp(2.75rem,7vw,6.25rem)] leading-[0.98] text-foreground">
+              <h1 key={categorySlug || 'all'} className="heading-display cat-rise hyphens-auto pb-[0.3em] text-[clamp(3.5rem,11vw,9rem)] leading-[0.9] text-foreground">
                 {categoryName || t('title')}
               </h1>
             </div>
           </div>
           <div className="cat-fade [animation-delay:250ms] lg:col-span-4 lg:pb-4">
-            <p className="max-w-sm font-display text-lg italic leading-relaxed text-muted-foreground">{categoryDescription || t('description')}</p>
-            <p data-visual="dynamic" className="mt-6 smallcaps text-gold">{t('itemCount', { count: total })}</p>
+            {categoryDescription && <p className="mb-3 max-w-sm text-lg leading-snug text-muted-foreground">{categoryDescription}</p>}
+            <p data-visual="dynamic" className="text-xl font-bold">{t('itemCount', { count: total })}</p>
           </div>
         </div>
         <div aria-hidden="true" className="cat-draw h-px bg-gold/40 [animation-delay:150ms]" />
 
-        {categories.length > 0 && (
+        {offered.length > 0 && (
           <nav aria-label={t('filters.category')}>
             <ul className="mask-fade-x flex items-baseline gap-x-8 overflow-x-auto py-5 [scrollbar-width:none] md:[-webkit-mask-image:none] md:[mask-image:none] md:flex-wrap md:gap-y-3 md:overflow-visible">
               <li className="shrink-0">
                 <TransitionLink
                   href={`/catalog${remainingParams.size ? `?${remainingParams.toString()}` : ''}`}
                   aria-current={!categorySlug ? 'page' : undefined}
-                  className={`link-lux font-display text-[1.1875rem] transition-colors ${!categorySlug ? 'italic text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`link-lux font-display text-[1.1875rem] transition-colors ${!categorySlug ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   {t('allCategories')}
                 </TransitionLink>
               </li>
-              {categories.map((category) => {
+              {offered.map((category) => {
                 const active = category.slug === categorySlug
                 return (
                   <li key={category.id} className="shrink-0">
                     <TransitionLink
                       href={`/catalog?category=${encodeURIComponent(category.slug)}`}
                       aria-current={active ? 'page' : undefined}
-                      className={`link-lux font-display text-[1.1875rem] transition-colors ${active ? 'italic text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                      className={`link-lux font-display text-[1.1875rem] transition-colors ${active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                     >
                       {getLocalizedField(category as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)}
                     </TransitionLink>
@@ -263,7 +263,7 @@ export default async function CatalogPage({
             {totalPages > 1 && (
               <nav aria-label={t('pagination')} className="mt-16 flex items-center justify-center gap-6 border-t border-gold/15 pt-10">
                 {page > 1 && <TransitionLink href={pageHref(page - 1)} className="btn-ghost !px-6 !py-3">{t('previous')}</TransitionLink>}
-                <span className="heading-display text-lg italic text-muted-foreground">{t('pageOf', { page, total: totalPages })}</span>
+                <span className="heading-display text-lg text-muted-foreground">{t('pageOf', { page, total: totalPages })}</span>
                 {page < totalPages && <TransitionLink href={pageHref(page + 1)} className="btn-ghost !px-6 !py-3">{t('next')}</TransitionLink>}
               </nav>
             )}

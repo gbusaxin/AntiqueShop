@@ -61,7 +61,7 @@ export function FavoritesClient({ locale }: { locale: Locale }) {
     return (
       <div className="cat-fade grid gap-8 py-16 md:grid-cols-12 md:py-24">
         <div className="md:col-span-7">
-          <p className="heading-display text-4xl italic leading-tight text-foreground md:text-5xl">{t('empty')}</p>
+          <p className="heading-display text-4xl leading-tight text-foreground md:text-5xl">{t('empty')}</p>
         </div>
         <div className="md:col-span-4 md:col-start-9 md:pt-3">
           <p className="max-w-sm text-[0.9375rem] leading-relaxed text-muted-foreground">{t('emptyHint')}</p>

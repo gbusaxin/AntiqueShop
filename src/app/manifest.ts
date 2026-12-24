@@ -3,13 +3,13 @@ import { SITE_NAME } from '@/lib/seo'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${SITE_NAME} — Antiques & Fine Art`,
+    name: `${SITE_NAME} — Porcelain & Antiques`,
     short_name: SITE_NAME,
-    description: 'Antique and vintage porcelain, crystal, silver and fine art — one-of-a-kind pieces.',
+    description: 'Antique and vintage porcelain, crystal, pewter and clocks — one-of-a-kind pieces.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#F2EDE2',
-    theme_color: '#F2EDE2',
+    background_color: '#0F442E',
+    theme_color: '#0F442E',
     icons: [{ src: '/brand-icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
   }
 }

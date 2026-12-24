@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import { createClient } from '@supabase/supabase-js'
 import { getTranslations } from 'next-intl/server'
+import { formatYear } from '@/lib/formatYear'
 import { getLocalizedField } from '@/lib/getLocalizedField'
 import { formatPrice } from '@/lib/getPriceForRegion'
 import { OG_SIZE, renderProductOgImage } from '@/lib/og/productOgImage'
@@ -33,31 +34,28 @@ async function toDataUri(url: string | undefined): Promise<string | undefined> {
 export default async function ProductOgImage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
-  const [{ data }, t, catalog] = await Promise.all([
+  const [{ data }, catalog] = await Promise.all([
     supabase
       .from('products')
       .select('name_ru, name_en, name_de, images, price_eur, year_circa, material')
       .eq('slug', slug)
       .maybeSingle(),
-    getTranslations({ locale, namespace: 'product' }),
     getTranslations({ locale, namespace: 'catalog' }),
   ])
 
   const localeStr = locale === 'ru' ? 'ru-RU' : locale === 'de' ? 'de-DE' : 'en-GB'
-  const eyebrow = catalog('eyebrow')
   const footnote = new URL(getSiteUrl()).host
 
   if (!data) {
-    return renderProductOgImage({ name: 'VintagEmpire', price: '', eyebrow, footnote })
+    return renderProductOgImage({ name: 'VintagEmpire', price: '', footnote })
   }
 
   const name = getLocalizedField(data as unknown as Record<string, string | null | undefined>, 'name', locale as Locale)
   const material = data.material && catalog.has(`materials.${data.material}`) ? catalog(`materials.${data.material}`) : data.material
-  const details = [data.year_circa ? t('circa', { year: data.year_circa }) : null, material].filter(Boolean).join(' · ')
+  const details = [data.year_circa ? formatYear(data.year_circa, locale, true) : null, material].filter(Boolean).join(' · ')
 
   return renderProductOgImage({
     name,
-    eyebrow,
     details: details || undefined,
     price: formatPrice(data.price_eur, 'EUR', localeStr),
     image: await toDataUri(Array.isArray(data.images) ? data.images[0] : undefined),

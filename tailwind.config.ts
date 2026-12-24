@@ -13,8 +13,7 @@ const config: Config = {
         input: 'var(--input)',
         ring: 'var(--accent)',
         primary: { DEFAULT: 'rgb(var(--primary-rgb) / <alpha-value>)', foreground: 'var(--primary-foreground)' },
-        // Storefront palette — theme-aware (see globals.css). `gold` is the heritage green now; brass is for the crest
-        brass: 'rgb(var(--brass-rgb) / <alpha-value>)',
+        // Storefront palette — theme-aware (see globals.css). `gold` is the green now
         gold: {
           DEFAULT: 'rgb(var(--gold-rgb) / <alpha-value>)',
           rich: 'rgb(var(--gold-rich-rgb) / <alpha-value>)',
@@ -54,8 +53,8 @@ const config: Config = {
       },
       // One book face for the storefront; Inter stays for the admin only
       fontFamily: {
-        serif: ['var(--font-garamond)', 'EB Garamond', 'Georgia', 'serif'],
-        display: ['var(--font-garamond)', 'EB Garamond', 'Georgia', 'serif'],
+        serif: ['var(--font-vollkorn)', 'Georgia', 'serif'],
+        display: ['var(--font-vollkorn)', 'Georgia', 'serif'],
         sans: ['var(--font-inter)', 'Inter', 'sans-serif'],
       },
       // Two tracking steps only: `label` for small caps, `wide-sm` for quieter ones

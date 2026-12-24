@@ -9,11 +9,9 @@ import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 
 /** An index section: roman numeral, small caps label, hairline beneath — like a printed catalogue's contents */
 function FilterGroup({
-  numeral,
   label,
   children,
 }: {
-  numeral: string
   label: string
   children: React.ReactNode
 }) {
@@ -26,13 +24,12 @@ function FilterGroup({
         aria-expanded={open}
         className="group flex w-full items-baseline gap-3 py-3 text-left smallcaps text-foreground transition-colors hover:text-gold"
       >
-        <span aria-hidden="true" className="w-5 font-display text-[0.9375rem] normal-case italic tracking-normal text-gold">{numeral}</span>
         <span className="flex-1">{label}</span>
         <ChevronDown size={12} aria-hidden="true" className={`self-center text-gold/70 transition-transform duration-500 ease-lux ${open ? 'rotate-180' : ''}`} />
       </button>
       <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-lux ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
         <div className="overflow-hidden" inert={!open || undefined}>
-          <div className="pb-2 pl-8 pt-1">{children}</div>
+          <div className="pb-2 pt-1">{children}</div>
         </div>
       </div>
     </div>
@@ -63,7 +60,7 @@ function CheckItem({
       </Checkbox.Root>
       <label
         htmlFor={id}
-        className="cursor-pointer font-display text-[1.0625rem] leading-tight text-muted-foreground transition-[color,transform] duration-500 ease-lux hover:text-foreground peer-data-[state=checked]:translate-x-0.5 peer-data-[state=checked]:italic peer-data-[state=checked]:text-foreground"
+        className="cursor-pointer font-display text-[1.0625rem] leading-tight text-muted-foreground transition-[color,transform] duration-500 ease-lux hover:text-foreground peer-data-[state=checked]:translate-x-0.5 peer-data-[state=checked]:text-foreground"
       >
         {label}
       </label>
@@ -152,7 +149,7 @@ export function FilterSidebar({
         </button>
       )}
 
-      <FilterGroup numeral="I" label={common('search')}>
+      <FilterGroup label={common('search')}>
         <form role="search" className="relative" onSubmit={(event) => { event.preventDefault(); updateParam('search', searchInput.trim() || null) }}>
           <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} className="field-lux !pr-11" />
           <button
@@ -167,7 +164,7 @@ export function FilterSidebar({
 
 
       {showMaterials && (
-        <FilterGroup numeral="II" label={t('filters.material')}>
+        <FilterGroup label={t('filters.material')}>
           {materials.map(({ value, label }) => (
             <CheckItem
               key={value}
@@ -179,7 +176,7 @@ export function FilterSidebar({
         </FilterGroup>
       )}
 
-      <FilterGroup numeral={showMaterials ? 'III' : 'II'} label={t('priceCurrency', { currency: 'EUR' })}>
+      <FilterGroup label={t('priceCurrency', { currency: 'EUR' })}>
         <div className="grid grid-cols-2 gap-2 pb-3">
           <input type="number" min="0" aria-label={t('minimumPrice')} placeholder={t('min')} value={priceFrom} onChange={(e) => setPriceFrom(e.target.value)} onBlur={() => updateParam('price_min', priceFrom || null)} className="field-lux" />
           <input type="number" min="0" aria-label={t('maximumPrice')} placeholder={t('max')} value={priceTo} onChange={(e) => setPriceTo(e.target.value)} onBlur={() => updateParam('price_max', priceTo || null)} className="field-lux" />

@@ -42,7 +42,6 @@ export default async function AccountOrdersPage({
   const pageSize = 10
   const t = await getTranslations({ locale, namespace: 'account.orders' })
   const statusT = await getTranslations({ locale, namespace: 'orders.status' })
-  const navT = await getTranslations({ locale, namespace: 'nav' })
   const commonT = await getTranslations({ locale, namespace: 'common' })
 
   const supabase = await createClient()
@@ -69,8 +68,7 @@ export default async function AccountOrdersPage({
     <div className="min-h-screen bg-background pt-20 text-foreground">
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-10">
-          <p className="eyebrow">{navT('account')}</p>
-          <h1 className="heading-display mt-4 text-5xl text-foreground">{t('title')}</h1>
+          <h1 className="heading-display text-5xl text-foreground">{t('title')}</h1>
         </div>
 
         {!typedOrders.length ? (

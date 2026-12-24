@@ -42,7 +42,6 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
     <div className="min-h-screen bg-background pt-24 text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
         <header className="max-w-3xl pb-12 sm:pb-16">
-          <p className="eyebrow mb-5">{t('eyebrow')}</p>
           <h1 className="heading-display text-5xl sm:text-7xl">{t('title')}</h1>
           <p className="mt-6 max-w-xl text-base leading-8 text-[var(--fg-muted)]">{t('description')}</p>
         </header>
