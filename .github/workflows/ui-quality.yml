@@ -23,11 +23,32 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
 
 jobs:
-  build:
-    name: Production build
+  # Without the Supabase keys the build answers 500 on every page, so nothing below can run.
+  # A job's `if` cannot read secrets: this one looks, and the rest is skipped instead of failing on every push.
+  keys:
+    name: Supabase keys
     runs-on: ubuntu-latest
     # Secrets are not available to PRs from forks
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    outputs:
+      present: ${{ steps.keys.outputs.present }}
+    steps:
+      - id: keys
+        run: |
+          if [ -n "$NEXT_PUBLIC_SUPABASE_URL" ] && [ -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=UI quality skipped::Add the repository secrets NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Settings > Secrets and variables > Actions to turn this check on."
+          fi
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+
+  build:
+    name: Production build
+    needs: keys
+    if: needs.keys.outputs.present == 'true'
+    runs-on: ubuntu-latest
     outputs:
       playwright: ${{ steps.playwright.outputs.version }}
     steps:
@@ -45,13 +66,7 @@ jobs:
         run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
 
       - name: Build
-        # Inlined into the middleware at build time: if empty, createServerClient throws and every page answers 500
-        run: |
-          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then
-            echo "::error::Repository secrets NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are empty: the build would answer 500 on every page. Add them in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-          npm run build
+        run: npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
