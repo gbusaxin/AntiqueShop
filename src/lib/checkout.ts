@@ -58,6 +58,7 @@ export type CheckoutErrorCode =
   | 'provider_error'
   | 'server_error'
   | 'rate_limited'
+  | 'paused'
 
 export function checkoutError(code: CheckoutErrorCode, status: number, headers?: HeadersInit) {
   return NextResponse.json({ error: code }, { status, headers })
@@ -127,7 +128,8 @@ export async function prepareOrder(
 
   // The provider follows the shipping country — the same rule the checkout form shows the buyer
   const region = getRegionFromCountryCode(shippingAddress.country)
-  const availability = getProviderAvailability()
+  const availability = await getProviderAvailability()
+  if (availability.paused) return checkoutError('paused', 503)
   if (
     getPaymentProvider(region, availability) !== provider ||
     !isMethodAllowed(paymentMethodId, region, availability, shippingAddress.country)

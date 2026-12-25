@@ -79,22 +79,30 @@ export async function POST(request: Request) {
   }
 
   let processedBuffer: Buffer
+  let filename = `${crypto.randomUUID()}.webp`
   try {
-    processedBuffer = await sharp(buffer)
+    // rotate(): a phone stores an upright photo lying on its side, with a note to turn it
+    const image = sharp(buffer).rotate()
+    const { hasAlpha } = await image.metadata()
+    const cutOut = hasAlpha && !(await image.stats()).isOpaque
+    // Without the empty margins the piece stands right on the shelf
+    if (cutOut) image.trim({ background: 'transparent' })
+    const { data, info } = await image
       .resize(MAX_DIMENSION, MAX_DIMENSION, { fit: 'inside', withoutEnlargement: true })
       .webp({ quality: WEBP_QUALITY })
-      .toBuffer()
+      .toBuffer({ resolveWithObject: true })
+    processedBuffer = data
+    // lib/cutout.ts knows a piece without a background, and its proportions, by this name
+    if (cutOut) filename = `cutout-${info.width}x${info.height}-${filename}`
   } catch (err) {
     console.error('[upload] sharp processing failed', err)
     return NextResponse.json({ error: 'Image processing failed' }, { status: 400 })
   }
 
-  const filename = `products/${crypto.randomUUID()}.webp`
-
   const supabase = createAdminClient()
   const { data, error } = await supabase.storage
     .from('products-images')
-    .upload(filename, processedBuffer, {
+    .upload(`products/${filename}`, processedBuffer, {
       contentType: 'image/webp',
       upsert: false,
     })

@@ -13,7 +13,7 @@ import { Piece } from '@/components/ui/Piece'
 import { useRegionStore } from '@/store/regionStore'
 import { formatPrice } from '@/lib/getPriceForRegion'
 import { getLocalizedField } from '@/lib/getLocalizedField'
-import { getPaymentProvidersForRegion, type ProviderAvailability } from '@/lib/getPaymentProvidersForRegion'
+import { getPaymentMethodsForRegion, METHOD_LABEL_KEYS, type ProviderAvailability } from '@/lib/getPaymentProvidersForRegion'
 import type { Locale } from '@/types'
 
 interface CartContentProps {
@@ -30,7 +30,6 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
   const hydrated = useCartHydrated()
   useFreshCart(locale)
   const { region } = useRegionStore()
-  const providers = getPaymentProvidersForRegion(region, paymentAvailability)
   const reduceMotion = useReducedMotion()
 
   const localeStr = locale === 'ru' ? 'ru-RU' : locale === 'de' ? 'de-DE' : 'en-GB'
@@ -108,32 +107,23 @@ export function CartContent({ locale, paymentAvailability }: CartContentProps) {
           </div>
           <p className="mt-4 leading-snug text-muted-foreground">{checkoutT('shipping_note')}</p>
 
-          <Link href="/checkout" className="btn-lux mt-6 w-full !min-h-14 !text-lg">{t('checkout')}</Link>
+          {paymentAvailability.paused ? (
+            <>
+              <button type="button" disabled className="btn-lux mt-6 w-full !min-h-14 !text-lg">{t('checkout')}</button>
+              <p className="mt-3 leading-snug">{checkoutT('errors.paused')}</p>
+            </>
+          ) : (
+            <Link href="/checkout" className="btn-lux mt-6 w-full !min-h-14 !text-lg">{t('checkout')}</Link>
+          )}
 
           <div className="mt-8">
             <p className="mb-1 font-medium">{t('acceptedPayments')}</p>
             {/* A plain run of names separated by commas, no chips */}
             <div className="flex flex-wrap leading-relaxed text-muted-foreground [&>span:not(:last-child)]:after:mr-1.5 [&>span:not(:last-child)]:after:content-[',']">
-              {providers.includes('stripe') && (
-                <>
-                  <span>{paymentT('card')}</span>
-                  <span>{paymentT('applePay')}</span>
-                  <span>{paymentT('googlePay')}</span>
-                  {region === 'EU' && (
-                    <>
-                      <span>{paymentT('sepa')}</span>
-                      <span>{paymentT('klarna')}</span>
-                    </>
-                  )}
-                </>
-              )}
-              {providers.includes('yookassa') && (
-                <>
-                  <span>{paymentT('mir')}</span>
-                  <span>{paymentT('sbp')}</span>
-                  <span>{paymentT('yooMoney')}</span>
-                </>
-              )}
+              {/* The country isn't known yet: every buyer in the EU sees Klarna, as one in Germany would */}
+              {getPaymentMethodsForRegion(region, paymentAvailability, region === 'EU' ? 'DE' : undefined).map((method) => (
+                <span key={method.id}>{paymentT(METHOD_LABEL_KEYS.get(method.id) ?? method.id)}</span>
+              ))}
             </div>
           </div>
         </div>

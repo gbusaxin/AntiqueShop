@@ -67,7 +67,7 @@ function getRedis(): Redis | null {
 
 /** Shared (multi-instance) limiter for the scopes worth a Redis call, using the caller's own limit */
 function getRedisLimiter(key: string, maxRequests: number, windowMs: number): Ratelimit | null {
-  if (!/^(contact|checkout|auth):/.test(key)) return null
+  if (!/^(contact|checkout|auth|withdrawal):/.test(key)) return null
   const r = getRedis()
   if (!r) return null
   const id = `${maxRequests}:${windowMs}`

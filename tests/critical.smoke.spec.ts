@@ -1,5 +1,7 @@
 import { test, expect, type APIResponse } from '@playwright/test'
 import { loadEnvConfig } from '@next/env'
+import { cutout } from '../src/lib/cutout'
+import { getPaymentMethodsForRegion, getPaymentProvider, isMethodAllowed } from '../src/lib/getPaymentProvidersForRegion'
 
 /**
  * Deploy smoke: the customer pages respond and the security fences hold.
@@ -91,6 +93,58 @@ test.describe('pages respond', () => {
       expect(await res.text()).toContain('name="robots" content="noindex')
     }
   })
+})
+
+test('payment methods switched off in /admin/payments are neither offered nor accepted', () => {
+  const offered = (region: 'EU' | 'CIS', country: string, disabled: string[]) =>
+    getPaymentMethodsForRegion(region, { yookassa: true, disabled }, country).map((method) => method.id)
+
+  expect(offered('CIS', 'RU', [])).toEqual(['bank_card', 'sbp', 'yoo_money', 'mir'])
+  expect(offered('CIS', 'RU', ['mir'])).toEqual(['bank_card', 'sbp', 'yoo_money'])
+  expect(offered('EU', 'DE', ['mir', 'klarna'])).toEqual(['card', 'apple_pay', 'google_pay', 'sepa'])
+  expect(isMethodAllowed('mir', 'CIS', { yookassa: true, disabled: ['mir'] }, 'RU')).toBe(false)
+
+  // Without a single YooKassa method these buyers pay through Stripe instead of facing an empty list
+  const noYookassa = { yookassa: true, disabled: ['bank_card', 'sbp', 'yoo_money', 'mir'] }
+  expect(getPaymentProvider('CIS', noYookassa)).toBe('stripe')
+  expect(isMethodAllowed('card', 'CIS', noYookassa, 'RU')).toBe(true)
+})
+
+test('withdrawing from a contract (EU law): a button on every page, no account, no half-empty statements', async ({ request }) => {
+  const LABELS = [['ru', 'Отказаться от договора', 'Подтвердить отказ'], ['en', 'Withdraw from contract', 'Confirm withdrawal'], ['de', 'Vertrag widerrufen', 'Widerruf bestätigen']]
+  for (const [locale, open, confirm] of LABELS) {
+    const footer = (await (await request.get(`/${locale}/contacts`)).text()).split('data-testid="site-footer"')[1]
+    expect(footer).toContain(`href="/${locale}/withdrawal"`)
+    expect(footer).toContain(open)
+    const page = await request.get(`/${locale}/withdrawal`, { maxRedirects: 0 })
+    expect(page.status()).toBe(200)
+    expect(await page.text()).toContain(confirm)
+  }
+  const statement = { name: 'Anna', order: '1A2B3C4D', email: 'anna@example.com' }
+  for (const data of [{ ...statement, name: ' ' }, { ...statement, order: '' }, { ...statement, email: 'anna' }, 'text']) {
+    expect((await request.post('/api/withdrawal', { data })).status(), JSON.stringify(data)).toBe(400)
+  }
+})
+
+test('a withdrawal ends with a receipt to keep', async ({ page }) => {
+  await page.route('**/api/withdrawal', (route) => route.fulfill({ json: { received: '25 December 2026 at 14:05:33 CET', emailed: false } }))
+  await page.goto('/en/withdrawal')
+  await page.getByRole('button', { name: 'Confirm withdrawal' }).click()
+  await expect(page.locator('main form [role=alert]')).toHaveCount(3)
+  await page.locator('main input[name=name]').fill('Ann')
+  await page.locator('main input[name=order]').fill('1A2B3C4D')
+  await page.locator('main input[name=email]').fill('ann@example.com')
+  await page.getByRole('button', { name: 'Confirm withdrawal' }).click()
+  await expect(page.getByRole('heading', { name: 'We have received your withdrawal' })).toBeFocused()
+  await expect(page.locator('main dt')).toHaveText(['Your Name', 'Order Number', 'Email', 'Received'])
+  await expect(page.locator('main dd')).toHaveText(['Ann', '1A2B3C4D', 'ann@example.com', '25 December 2026 at 14:05:33 CET'])
+  await expect(page.getByText('We could not send the confirmation email.')).toBeVisible()
+})
+
+test('a photo uploaded without its background stands on the shelf as it is', () => {
+  const uploaded = 'https://example.supabase.co/storage/v1/object/public/products-images/products/cutout-600x900-3f0c.webp'
+  expect(cutout(uploaded)).toEqual({ src: uploaded, ratio: 600 / 900 })
+  expect(cutout(uploaded.replace('cutout-600x900-', ''))).toBeUndefined()
 })
 
 test.describe('security regressions', () => {

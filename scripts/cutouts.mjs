@@ -15,7 +15,7 @@ const { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: apikey } =
 
 const response = await fetch(`${url}/rest/v1/products?select=images&is_available=eq.true`, { headers: { apikey } })
 if (!response.ok) throw new Error(`Products: HTTP ${response.status}`)
-const photos = (await response.json()).map((product) => product.images?.[0]).filter((photo) => photo && !(parse(photo).name in sizes))
+const photos = (await response.json()).map((product) => product.images?.[0]).filter((photo) => photo && !parse(photo).name.startsWith('cutout-') && !(parse(photo).name in sizes))
 console.log(`${photos.length} new photos`)
 
 const tmp = mkdtempSync(join(tmpdir(), 'cutouts-'))

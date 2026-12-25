@@ -238,7 +238,8 @@
       "provider_error": "Der Zahlungsanbieter antwortet nicht. Bitte versuchen Sie es erneut oder wählen Sie eine andere Zahlungsart.",
       "server_error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es in einer Minute erneut.",
       "rate_limited": "Zu viele Versuche. Bitte warten Sie kurz und versuchen Sie es erneut.",
-      "network": "Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung."
+      "network": "Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung.",
+      "paused": "Bestellungen sind vorübergehend nicht möglich. Ihre Stücke bleiben im Warenkorb, Sie können später bestellen."
     },
     "methodHints": {
       "sepa": "Lastschrift von Ihrem Bankkonto (IBAN). Der Betrag geht innerhalb von 2–14 Bankarbeitstagen ein; wir legen das Stück für Sie zurück und versenden es nach Zahlungseingang.",
@@ -435,6 +436,21 @@
       "title": "Datenschutzerklärung"
     }
   },
+  "withdrawal": {
+    "title": "Vertrag widerrufen",
+    "intro": "Sie haben es sich anders überlegt? Füllen Sie das Formular aus. Wir bestätigen Ihnen sofort per E-Mail, dass Ihr Widerruf eingegangen ist. Gründe müssen Sie nicht nennen.",
+    "terms": "Fristen und Bedingungen der Rückgabe stehen in unseren <offer>Verkaufsbedingungen</offer>.",
+    "order": "Bestellnummer und, falls Sie nicht alles zurückgeben, welche Stücke",
+    "nameRequired": "Bitte geben Sie Ihren Namen an",
+    "orderRequired": "Bitte geben Sie die Bestellnummer an. Falls Sie sie nicht zur Hand haben, nennen Sie Datum und Stück",
+    "confirm": "Widerruf bestätigen",
+    "error": "Ihr Widerruf konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie uns eine E-Mail.",
+    "receivedTitle": "Ihr Widerruf ist eingegangen",
+    "received": "Eingegangen",
+    "emailed": "Die Bestätigung haben wir Ihnen per E-Mail gesendet.",
+    "notEmailed": "Die Bestätigung per E-Mail konnte nicht gesendet werden. Bitte speichern Sie diese Seite. Die E-Mail senden wir Ihnen später.",
+    "note": "Dies bestätigt den Eingang Ihres Widerrufs. Zu Rückgabe und Erstattung schreiben wir Ihnen gesondert."
+  },
   "admin": {
     "title": "Verwaltung",
     "products": {
@@ -507,7 +523,6 @@
     "card": "Karte",
     "applePay": "Apple Pay",
     "googlePay": "Google Pay",
-    "sepa": "SEPA",
     "klarna": "Klarna",
     "sbp": "SBP",
     "yooMoney": "YooMoney",

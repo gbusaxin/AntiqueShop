@@ -9,6 +9,7 @@ const BREADCRUMBS: Record<string, string[]> = {
   '/admin/products': ['Products'],
   '/admin/categories': ['Categories'],
   '/admin/orders': ['Orders'],
+  '/admin/payments': ['Payments'],
   '/admin/content': ['Content'],
   '/admin/contacts': ['Contacts'],
 }

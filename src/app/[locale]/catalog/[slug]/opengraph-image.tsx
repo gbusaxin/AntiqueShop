@@ -19,19 +19,23 @@ export const revalidate = 3600
 
 const ALLOWED_IMAGE_HOST = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//
 
+async function download(photo: string | undefined) {
+  if (!photo || !ALLOWED_IMAGE_HOST.test(photo)) return undefined
+  const res = await fetch(photo, { signal: AbortSignal.timeout(5000) })
+  return res.ok ? Buffer.from(await res.arrayBuffer()) : undefined
+}
+
 /** The piece as it stands in the shop, or else its photo. Satori cannot decode WebP (our upload format), hence PNG and JPEG. */
 async function toImage(photo: string | undefined) {
   const piece = cutout(photo)
   try {
-    if (piece) {
-      const { data, info } = await sharp(join(process.cwd(), 'public', piece.src)).resize(500, 430, { fit: 'inside' }).png().toBuffer({ resolveWithObject: true })
-      return { src: `data:image/png;base64,${data.toString('base64')}`, width: info.width, height: info.height }
-    }
-    if (!photo || !ALLOWED_IMAGE_HOST.test(photo)) return undefined
-    const res = await fetch(photo, { signal: AbortSignal.timeout(5000) })
-    if (!res.ok) return undefined
-    const jpeg = await sharp(Buffer.from(await res.arrayBuffer())).resize(330, 430, { fit: 'cover' }).jpeg({ quality: 86 }).toBuffer()
-    return { src: `data:image/jpeg;base64,${jpeg.toString('base64')}`, width: 330, height: 430 }
+    const file = piece?.src.startsWith('/') ? join(process.cwd(), 'public', piece.src) : await download(photo)
+    if (!file) return undefined
+    const image = piece
+      ? sharp(file).resize(500, 430, { fit: 'inside' }).png()
+      : sharp(file).resize(330, 430, { fit: 'cover' }).jpeg({ quality: 86 })
+    const { data, info } = await image.toBuffer({ resolveWithObject: true })
+    return { src: `data:image/${info.format};base64,${data.toString('base64')}`, width: info.width, height: info.height }
   } catch {
     return undefined
   }

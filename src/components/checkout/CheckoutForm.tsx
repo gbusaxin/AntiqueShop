@@ -16,43 +16,19 @@ import { useRegionStore } from '@/store/regionStore'
 import {
   getPaymentMethodsForRegion,
   getPaymentProvider,
+  METHOD_LABEL_KEYS,
   type ProviderAvailability,
 } from '@/lib/getPaymentProvidersForRegion'
 import { formatPrice } from '@/lib/getPriceForRegion'
 import { getRegionFromCountryCode } from '@/lib/region'
 import { getLocalizedField } from '@/lib/getLocalizedField'
+import { FieldError, InputField } from '@/components/ui/InputField'
 import { Piece } from '@/components/ui/Piece'
 import { CountryCombobox } from '@/components/checkout/CountryCombobox'
 import { trackEcommerce } from '@/lib/analytics'
 import type { Locale, PaymentMethod } from '@/types'
 
 const STATE_COUNTRIES = ['US', 'CA', 'AU']
-
-function FieldError({ message, id }: { message?: string; id?: string }) {
-  if (!message) return null
-  return <p id={id} role="alert" className="mt-1 text-[0.9375rem] text-red-700 dark:text-red-400">{message}</p>
-}
-
-function InputField({
-  label,
-  error,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
-  const id = useId()
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block smallcaps text-muted-foreground">{label}</label>
-      <input
-        {...props}
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className="field-lux !px-4 !py-3 !text-sm"
-      />
-      <FieldError id={`${id}-error`} message={error} />
-    </div>
-  )
-}
 
 interface CheckoutFormProps {
   locale: Locale
@@ -74,15 +50,9 @@ function detectWallets(): WalletSupport {
   return { apple_pay: apple, google_pay: !isSafari }
 }
 
-// Payment method id → key in the `payment` messages namespace
-const METHOD_LABEL_KEYS = new Map<string, string>([
-  ['card', 'card'], ['apple_pay', 'applePay'], ['google_pay', 'googlePay'], ['sepa', 'sepaDebit'], ['klarna', 'klarna'],
-  ['bank_card', 'bankCard'], ['sbp', 'sbp'], ['yoo_money', 'yooMoney'], ['mir', 'mir'],
-])
-
 const CHECKOUT_ERRORS = [
   'invalid_request', 'method_unavailable', 'not_available', 'reserved', 'price_changed',
-  'not_configured', 'provider_error', 'server_error', 'rate_limited',
+  'not_configured', 'provider_error', 'server_error', 'rate_limited', 'paused',
 ] as const
 type CheckoutErrorCode = (typeof CHECKOUT_ERRORS)[number] | 'network'
 

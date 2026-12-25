@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { CheckoutForm } from '@/components/checkout/CheckoutForm'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getProviderAvailability } from '@/lib/paymentConfig'
+import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/types'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
@@ -23,12 +24,15 @@ export default async function CheckoutPage({
 }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'checkout' })
+  const paymentAvailability = await getProviderAvailability()
+  // The cart says why, beside its switched-off button
+  if (paymentAvailability.paused) redirect({ href: '/cart', locale })
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PageHeader title={t('title')} />
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
-        <CheckoutForm locale={locale as Locale} paymentAvailability={getProviderAvailability()} />
+        <CheckoutForm locale={locale as Locale} paymentAvailability={paymentAvailability} />
       </div>
     </div>
   )

@@ -34,7 +34,7 @@ interface PhotoGalleryProps {
 export function PhotoGallery({ images: photos, alt, productId }: PhotoGalleryProps) {
   // The piece as it stood in the catalogue comes first, then every photo as it was taken
   const piece = cutout(photos[0])
-  const images = piece ? [piece.src, ...photos] : photos
+  const images = piece && piece.src !== photos[0] ? [piece.src, ...photos] : photos
   const view = (index: number) => ({ src: images.at(index) ?? images[0], ratio: index === 0 ? piece?.ratio : undefined })
   const [selected, setSelected] = useState(0)
   // The photo being replaced stays underneath while the new one crossfades in over it.

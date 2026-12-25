@@ -6,6 +6,8 @@ TODO: Migrate to zod@4.x in a separate PR; it introduces breaking changes. The c
 
 On the shop's shelves a piece stands without its photo's background. The cut-outs are files in `public/cutouts`, one per main photo. After adding products or changing a main photo, run `npm run cutouts` on a Mac with Xcode, look at the new files, commit and push. Until then the shop shows the photo itself. If a cut-out came out badly, set it to `null` in `src/lib/cutouts.json` and delete its file.
 
+Or skip the script: cut the piece out on an iPhone or Mac, upload the picture without its background in the product form and make it the main photo. Making another photo the main one undoes it.
+
 ## Deploy (Railway + Supabase)
 
 The app builds from the root `Dockerfile` (Next.js `standalone` output, non-root user, listens on Railway's `PORT`).

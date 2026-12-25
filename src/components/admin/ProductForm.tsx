@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { cutout } from '@/lib/cutout'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
@@ -72,6 +73,7 @@ const UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 const UPLOAD_MAX_SIZE = 10 * 1024 * 1024
 const MAX_IMAGES = 30
 const invalidCls = 'border-red-600 dark:border-red-400'
+const withoutBackground = (url: string) => cutout(url)?.src === url
 
 export function ProductForm({ categories, initialData, mode }: ProductFormProps) {
   const router = useRouter()
@@ -297,7 +299,7 @@ export function ProductForm({ categories, initialData, mode }: ProductFormProps)
           <div className="mb-4 flex flex-wrap gap-3">
             {uploadedImages.map((url, index) => (
               <div key={url} className="relative group">
-                <Image src={url} alt="" width={96} height={96} className="h-24 w-24 border border-[var(--border)] object-cover" />
+                <Image src={url} alt="" width={96} height={96} className={`h-24 w-24 border border-[var(--border)] ${withoutBackground(url) ? 'object-contain' : 'object-cover'}`} />
                 <button type="button" aria-label="Remove image" onClick={() => setUploadedImages((previous) => previous.filter((image) => image !== url))} className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-800 text-xs text-white hover:bg-red-950">×</button>
                 {/* The shop shows the first photo on cards, in the cart and in feeds */}
                 <button
@@ -309,6 +311,7 @@ export function ProductForm({ categories, initialData, mode }: ProductFormProps)
                 >
                   {index === 0 ? 'Main photo' : 'Make main'}
                 </button>
+                {withoutBackground(url) && <p className="text-center text-[11px] text-[var(--fg-muted)]">No background</p>}
               </div>
             ))}
           </div>
@@ -318,6 +321,9 @@ export function ProductForm({ categories, initialData, mode }: ProductFormProps)
           {uploading ? 'Uploading…' : '+ Upload Photos'}
         </label>
         <p className="mt-2 text-[11px] text-[var(--fg-muted)]">JPEG, PNG, WEBP, AVIF — max 10 MB each, up to {MAX_IMAGES} photos</p>
+        <p className="mt-1 max-w-[65ch] text-[11px] text-[var(--fg-muted)]">
+          To stand the piece on the shelf without its background, cut it out on your iPhone or Mac, upload that picture and make it the main photo. It worked if “No background” appears under it.
+        </p>
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-6">

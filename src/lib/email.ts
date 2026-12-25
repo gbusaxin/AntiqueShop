@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { Resend } from 'resend'
 import { errorSummary } from '@/lib/checkoutMoney'
 import { formatPrice } from '@/lib/getPriceForRegion'
@@ -14,6 +15,15 @@ function getResend(): Resend | null {
 const FROM = `VintagEmpire <${process.env.EMAIL_FROM ?? 'gbusaxin@gmail.com'}>`
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'gbusaxin@gmail.com'
 
+/** Resend answers a refused e-mail with an error instead of throwing it. Returns whether the e-mail went out. */
+async function send(name: string, email: { to: string; subject: string } & ({ html: string } | { text: string })): Promise<boolean> {
+  const client = getResend()
+  if (!client || !email.to) return false
+  const { error } = await client.emails.send({ from: FROM, ...email }).catch((error: unknown) => ({ error }))
+  if (error) console.error(`[email] ${name} failed`, errorSummary(error))
+  return !error
+}
+
 export async function sendOrderConfirmation(opts: {
   to: string
   orderNumber: string
@@ -21,9 +31,6 @@ export async function sendOrderConfirmation(opts: {
   totalEur: number
   locale: string
 }) {
-  const client = getResend()
-  if (!client) return
-
   const itemsHtml = opts.items
     .map(
       (i) =>
@@ -46,8 +53,7 @@ export async function sendOrderConfirmation(opts: {
   const subject = subjects[opts.locale] ?? subjects.en
   const greeting = greetings[opts.locale] ?? greetings.en
 
-  await client.emails.send({
-    from: FROM,
+  await send('sendOrderConfirmation', {
     to: opts.to,
     subject,
     html: `
@@ -66,7 +72,7 @@ export async function sendOrderConfirmation(opts: {
         <p style="margin-top:32px;color:#5A5A5A;font-size:14px">Your order will be processed within 24 hours.</p>
       </div>
     `,
-  }).catch((err) => console.error('[email] sendOrderConfirmation failed', errorSummary(err)))
+  })
 }
 
 export async function notifyAdminNewOrder(opts: {
@@ -76,11 +82,7 @@ export async function notifyAdminNewOrder(opts: {
   provider: string
   customerEmail: string
 }) {
-  const client = getResend()
-  if (!client || !ADMIN_EMAIL) return
-
-  await client.emails.send({
-    from: FROM,
+  await send('notifyAdminNewOrder', {
     to: ADMIN_EMAIL,
     subject: `New order #${opts.orderNumber} — ${formatPrice(opts.totalEur, 'EUR', 'en')}`,
     html: `
@@ -95,7 +97,7 @@ export async function notifyAdminNewOrder(opts: {
         </ul>
       </div>
     `,
-  }).catch((err) => console.error('[email] notifyAdminNewOrder failed', errorSummary(err)))
+  })
 }
 
 /** Money arrived for an order that can't be fulfilled as is: somebody has to refund or resolve it by hand */
@@ -108,11 +110,7 @@ export async function notifyAdminPaymentProblem(opts: {
   subject?: string
   action?: string
 }) {
-  const client = getResend()
-  if (!client || !ADMIN_EMAIL) return
-
-  await client.emails.send({
-    from: FROM,
+  await send('notifyAdminPaymentProblem', {
     to: ADMIN_EMAIL,
     subject: opts.subject ?? `ACTION NEEDED: payment for order #${opts.orderNumber} must be refunded or resolved`,
     html: `
@@ -127,29 +125,49 @@ export async function notifyAdminPaymentProblem(opts: {
         <p>${opts.action ?? 'The order was not marked paid. Refund the payment in the provider dashboard or arrange it with the buyer.'}</p>
       </div>
     `,
-  }).catch((err) => console.error('[email] notifyAdminPaymentProblem failed', errorSummary(err)))
+  })
 }
 
+/** Plain text on purpose: visitors write what goes in here, and as HTML it could pass for a letter from the shop */
 export async function notifyAdminContactRequest(opts: {
   name: string
   email: string
   message: string
+  subject?: string
 }) {
-  const client = getResend()
-  if (!client || !ADMIN_EMAIL) return
-
-  await client.emails.send({
-    from: FROM,
+  await send('notifyAdminContactRequest', {
     to: ADMIN_EMAIL,
-    subject: `New contact request from ${opts.name}`,
-    html: `
-      <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:40px 20px;color:#1A1A1A">
-        <h2>New contact request</h2>
-        <p><strong>Name:</strong> ${opts.name}</p>
-        <p><strong>Email:</strong> ${opts.email}</p>
-        <p><strong>Message:</strong></p>
-        <p style="white-space:pre-wrap;color:#5A5A5A">${opts.message}</p>
-      </div>
-    `,
-  }).catch((err) => console.error('[email] notifyAdminContactRequest failed', errorSummary(err)))
+    subject: opts.subject ?? `New contact request from ${opts.name}`,
+    text: `Name: ${opts.name}\nEmail: ${opts.email}\n\n${opts.message}`,
+  })
+}
+
+/** The buyer's statement back with its date and time, as the law asks. It confirms the receipt, never the refund. */
+export async function sendWithdrawalReceipt(opts: {
+  to: string
+  locale: string
+  name: string
+  order: string
+  received: string
+}): Promise<boolean> {
+  const { to, locale } = opts
+  const [t, formT, ordersT] = await Promise.all([
+    getTranslations({ locale, namespace: 'withdrawal' }),
+    getTranslations({ locale, namespace: 'contacts.form' }),
+    getTranslations({ locale, namespace: 'account.orders' }),
+  ])
+  return send('sendWithdrawalReceipt', {
+    to,
+    subject: t('receivedTitle'),
+    text: `${t('receivedTitle')}.
+
+${formT('name')}: ${opts.name}
+${ordersT('orderNumber')}: ${opts.order}
+${formT('email')}: ${to}
+${t('received')}: ${opts.received}
+
+${t('note')}
+
+VintagEmpire`,
+  })
 }

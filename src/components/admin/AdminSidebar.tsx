@@ -9,6 +9,7 @@ import {
   ShoppingCart,
   FileText,
   MessageSquare,
+  CreditCard,
 } from 'lucide-react'
 
 const NAV_ITEMS = [
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { href: '/admin/products', label: 'Products', icon: Package, exact: false },
   { href: '/admin/categories', label: 'Categories', icon: FolderTree, exact: false },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingCart, exact: false },
+  { href: '/admin/payments', label: 'Payments', icon: CreditCard, exact: false },
   { href: '/admin/content', label: 'Content', icon: FileText, exact: false },
   { href: '/admin/contacts', label: 'Contacts', icon: MessageSquare, exact: false },
 ]

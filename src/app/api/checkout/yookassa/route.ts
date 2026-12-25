@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const { allowed, retryAfter } = await rateLimit(`checkout:yk:${ip}`, 10, 60 * 60 * 1000)
   if (!allowed) return checkoutError('rate_limited', 429, { 'Retry-After': String(retryAfter) })
 
-  if (!getProviderAvailability().yookassa) {
+  if (!(await getProviderAvailability()).yookassa) {
     console.error('[yookassa checkout] YOOKASSA_SHOP_ID / YOOKASSA_SECRET_KEY are not set')
     return checkoutError('not_configured', 503)
   }

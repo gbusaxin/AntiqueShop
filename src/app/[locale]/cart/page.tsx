@@ -28,7 +28,7 @@ export default async function CartPage({
     <div className="min-h-screen bg-background text-foreground">
       <PageHeader title={t('title')} />
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 md:pb-28 lg:px-8">
-        <CartContent locale={locale as Locale} paymentAvailability={getProviderAvailability()} />
+        <CartContent locale={locale as Locale} paymentAvailability={await getProviderAvailability()} />
       </div>
     </div>
   )

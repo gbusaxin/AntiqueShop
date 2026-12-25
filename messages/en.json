@@ -238,7 +238,8 @@
       "provider_error": "The payment provider didn’t respond. Please try again or choose another method.",
       "server_error": "Something went wrong. Please try again in a minute.",
       "rate_limited": "Too many attempts. Please wait a little and try again.",
-      "network": "No connection. Check your internet and try again."
+      "network": "No connection. Check your internet and try again.",
+      "paused": "Purchases are paused for the moment. Your pieces stay in the cart, and you can order later."
     },
     "methodHints": {
       "sepa": "Direct debit from your bank account (IBAN). Funds arrive within 2–14 banking days; we’ll keep the piece aside for you and ship once payment is received.",
@@ -435,6 +436,21 @@
       "title": "Privacy Policy"
     }
   },
+  "withdrawal": {
+    "title": "Withdraw from contract",
+    "intro": "Changed your mind? Fill in the form, and we will confirm by email straight away that we received your withdrawal. You do not have to give a reason.",
+    "terms": "Time limits and conditions for returns are in our <offer>Terms of Sale</offer>.",
+    "order": "Order number, and which pieces if you are not returning everything",
+    "nameRequired": "Enter your name",
+    "orderRequired": "Enter the order number. If you do not have it to hand, give the date and the piece",
+    "confirm": "Confirm withdrawal",
+    "error": "We could not send your withdrawal. Please try again or email us.",
+    "receivedTitle": "We have received your withdrawal",
+    "received": "Received",
+    "emailed": "We have emailed you the confirmation.",
+    "notEmailed": "We could not send the confirmation email. Please save this page; we will email you later.",
+    "note": "This confirms that your withdrawal has arrived. We will write to you separately about the return and the refund."
+  },
   "admin": {
     "title": "Administration",
     "products": {
@@ -507,7 +523,6 @@
     "card": "Card",
     "applePay": "Apple Pay",
     "googlePay": "Google Pay",
-    "sepa": "SEPA",
     "klarna": "Klarna",
     "sbp": "SBP",
     "yooMoney": "YooMoney",

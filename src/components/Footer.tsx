@@ -27,6 +27,7 @@ export function Footer() {
   const t = useTranslations('home')
   const tNav = useTranslations('nav')
   const tLegal = useTranslations('legal')
+  const tWithdrawal = useTranslations('withdrawal')
   const tRegion = useTranslations('region')
   const tCookie = useTranslations('cookie')
 
@@ -44,6 +45,8 @@ export function Footer() {
             <li><a href="mailto:gbusaxin@gmail.com" className={`break-all ${linkClass}`}>gbusaxin@gmail.com</a></li>
             <li><Link href="/legal/offer" className={linkClass}>{tLegal('offer.title')}</Link></li>
             <li><Link href="/legal/privacy" className={linkClass}>{tLegal('privacy.title')}</Link></li>
+            {/* A button on every page: EU law wants it to stand out from the other links */}
+            <li className="mt-3 sm:col-span-2"><Link href="/withdrawal" className="btn-ghost">{tWithdrawal('title')}</Link></li>
           </ul>
         </div>
 

@@ -102,7 +102,8 @@ export function ContentEditor({ item }: { item: ContentItem }) {
       const res = await fetch(`/api/admin/content/${id ?? item.page_key}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ page_key: item.page_key, ...draft, metadata: item.page_key === 'contacts' ? mapValidation.data : metadata }),
+        // Only the contacts have details to save here; the public offer's metadata holds the switches from /admin/payments
+        body: JSON.stringify({ page_key: item.page_key, ...draft, metadata: item.page_key === 'contacts' ? mapValidation.data : undefined }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.item) throw new Error(typeof data.error === 'string' ? data.error : `Failed to save content (${res.status})`)
